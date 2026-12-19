@@ -495,7 +495,7 @@
   </div>
 
   <script>
-    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycby016zcNKfnBRcWvnfimZ2RTtCMtxkirf7LdktPBq45iTxpSBrRNCtPDnghRCsj1B99/exec';
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbygCeA2wJuDqM-WuMufEb3TKaLzXXAvoSPCUEbqLN-OH94Fr7qbz6Sia3hdXdPIJ1pL/exec';
 
     const COURSES = [
       { id: 'dpharma', name: 'D. Pharma', semesters: 4, passcode: 'dpharma@limit', desc: 'Diploma in Pharmacy' },
@@ -587,6 +587,51 @@
       }
     }
 
+    async function pullRemoteSession(courseObj) {
+      const targetCourse = courseObj || currentCourse;
+      if (!targetCourse || !APPS_SCRIPT_URL) return null;
+      try {
+        const url = `${APPS_SCRIPT_URL}?action=get_session&course=${encodeURIComponent(targetCourse.id)}&_=${Date.now()}`;
+        const res = await fetch(url, { method: 'GET' });
+        if (!res.ok) return null;
+        const data = await res.json();
+        if (data && data.ok) {
+          if (data.session) {
+            localStorage.setItem(`limit_${targetCourse.id}_session`, JSON.stringify(data.session));
+          }
+          if (Array.isArray(data.sessionsList)) {
+            localStorage.setItem(`limit_${targetCourse.id}_sessions_list`, JSON.stringify(data.sessionsList));
+          }
+          return data;
+        }
+      } catch (_) {
+        // Fallback to localStorage when offline or CORS-blocked
+      }
+      return null;
+    }
+
+    async function pushRemoteSession(courseObj, sess, list) {
+      const targetCourse = courseObj || currentCourse;
+      if (!targetCourse || !APPS_SCRIPT_URL) return;
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 8000);
+        await fetch(APPS_SCRIPT_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          signal: controller.signal,
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'save_session',
+            course: targetCourse.id,
+            session: sess,
+            sessionsList: list
+          })
+        }).catch(() => {});
+        clearTimeout(timer);
+      } catch (_) {}
+    }
+
     function selectCourse(courseId) {
       currentCourse = COURSES.find(c => c.id === courseId);
       isAdminUnlocked = false;
@@ -606,19 +651,17 @@
       fillSemesterSelect(document.getElementById('subjMgrSem'));
       updateActiveSessionBanner();
       showRoleChooser();
-    }
 
-    function backToCourses() {
-      currentCourse = null;
-      document.getElementById('portalShell').classList.add('hidden');
-      document.getElementById('courseGridSection').classList.remove('hidden');
-      document.getElementById('backToCoursesBtn').classList.add('hidden');
-      document.getElementById('headerCourseBadge').classList.add('hidden');
-    }
-
-    function hideAllPanels() {
-      ['panel-roles', 'panel-student', 'panel-presenter', 'panel-admin'].forEach(id => {
-        document.getElementById(id).classList.add('hidden');
+      const selectedCourse = currentCourse;
+      pullRemoteSession(selectedCourse).then(data => {
+        if (!data || currentCourse?.id !== selectedCourse.id) return;
+        updateActiveSessionBanner();
+        if (!document.getElementById('panel-student').classList.contains('hidden')) {
+          renderStudentView();
+        }
+        if (isAdminUnlocked && !document.getElementById('panel-admin').classList.contains('hidden')) {
+          renderConfiguredSessions();
+        }
       });
     }
 
@@ -723,13 +766,12 @@
       document.getElementById('stuNoSessionWarn').classList.toggle('hidden', hasSession);
 
       if (hasSession) {
-      students[email] = { name, email, semester: sem, password: pass };
-      writeJSON(keyFor('students'), students);
-      localStorage.setItem(keyFor('student_registered_once'), '1');
-      localStorage.setItem(keyFor('logged_student'), email);
-      showToast('Password set! You are now signed in.');
-      renderStudentView();
-    }
+        document.getElementById('stuSessType').textContent = sess.sessionType || 'Presentation';
+        document.getElementById('stuSessPresenter').textContent = sess.presenterName;
+        document.getElementById('stuSessSem').textContent = semLabel(Number(sess.semester));
+        document.getElementById('stuSessSubj').textContent = sess.subject || '—';
+        document.getElementById('stuSessTopic').textContent = [sess.topic, sess.time].filter(Boolean).join(' • ') || '—';
+      }
 
       const activeQs = getActiveQuestions();
       currentRatings = {};
@@ -990,30 +1032,13 @@
         showToast('Invalid Admin passcode for ' + currentCourse.name + '.', true);
       }
     }
-
-    function lockAdmin() {
-      isAdminUnlocked = false;
-      document.getElementById('departmentHeaderBar').classList.add('hidden');
-      document.getElementById('adminLockBox').classList.remove('hidden');
-      document.getElementById('adminDashboardBox').classList.add('hidden');
-      showToast('Admin dashboard locked.');
-    }
-
-    function downloadPresenterPrivacyCsv(email) {
-      const rows = readJSON(keyFor('feedbacks'), []).filter(f => f.presenterEmail && f.presenterEmail.toLowerCase() === email.toLowerCase());
-      const headers = ['Unique ID', 'Semester', 'Subject', 'Topic', 'Q1', 'Q2', 'Q3', 'Q4', 'Q5', 'Average'];
-      const lines = rows.map(r => [r.id, semLabel(Number(r.semester)), r.subject, r.topic, r.q1, r.q2, r.q3, r.q4, r.q5, r.avg].map(csvEscape).join(','));
-      downloadCSV([headers.join(','), ...lines].join('\n'), `${currentCourse.id}_presenter_stats.csv`);
-    }
-
-    function downloadPresenterOwnCsv() {
-      if (verifiedPresenterEmail) downloadPresenterPrivacyCsv(verifiedPresenterEmail);
-    }
-
-    function syncSheetData() {
+    async function syncSheetData() {
       updateSyncTimestamp();
+      await pullRemoteSession(currentCourse);
+      updateActiveSessionBanner();
+      renderConfiguredSessions();
       renderAdminDashboard();
-      showToast('Google Sheet status synced.');
+      showToast('Google Sheet synced.');
     }
 
     function renderConfiguredSessions() {
@@ -1026,7 +1051,13 @@
         return;
       }
       box.innerHTML = list.map((s, idx) => {
-        const isActive = active && active.presenterEmail === s.presenterEmail && active.subject === s.subject && active.topic === s.topic;
+        const isActive = !!(
+          active &&
+          String(active.presenterEmail || '').toLowerCase() === String(s.presenterEmail || '').toLowerCase() &&
+          String(active.presenterName || '').toLowerCase() === String(s.presenterName || '').toLowerCase() &&
+          String(active.subject || '') === String(s.subject || '') &&
+          String(active.topic || '') === String(s.topic || '')
+        );
         return `
           <div class="rounded-2xl border ${isActive ? 'border-[#1e3a8a] bg-[#eff6ff]' : 'border-[#e2e8f0] bg-[#f8fafc]'} p-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
             <div>
@@ -1047,17 +1078,28 @@
     function activateConfiguredSession(idx) {
       const list = readJSON(keyFor('sessions_list'), []);
       if (!list[idx]) return;
-      writeJSON(keyFor('session'), list[idx]);
+      const chosen = list[idx];
+      writeJSON(keyFor('session'), chosen);
+      pushRemoteSession(currentCourse, chosen, list);
       updateActiveSessionBanner();
       renderConfiguredSessions();
       updateSyncTimestamp();
-      showToast('Activated session for ' + list[idx].presenterName + '.');
+      showToast('Activated session for ' + chosen.presenterName + '.');
     }
 
     function removeConfiguredSession(idx) {
       const list = readJSON(keyFor('sessions_list'), []);
-      list.splice(idx, 1);
+      const removed = list.splice(idx, 1)[0];
       writeJSON(keyFor('sessions_list'), list);
+      const active = readJSON(keyFor('session'), null);
+      let nextActive = active;
+      if (removed && active && active.presenterEmail === removed.presenterEmail && active.topic === removed.topic) {
+        nextActive = list[0] || null;
+        if (nextActive) writeJSON(keyFor('session'), nextActive);
+        else localStorage.removeItem(keyFor('session'));
+      }
+      pushRemoteSession(currentCourse, nextActive, list);
+      updateActiveSessionBanner();
       renderConfiguredSessions();
       updateSyncTimestamp();
       showToast('Session removed.');
@@ -1437,11 +1479,14 @@
       const sess = { sessionType, presenterName, presenterEmail, semester, subject, topic, date, startTime, endTime, time };
       writeJSON(keyFor('session'), sess);
       const list = readJSON(keyFor('sessions_list'), []);
-      const exists = list.some(s => s.presenterEmail === presenterEmail && s.subject === subject && s.topic === topic);
-      if (!exists) {
-        list.unshift(sess);
-        writeJSON(keyFor('sessions_list'), list);
-      }
+      const filteredList = list.filter(s => !(
+        String(s.presenterEmail || '').toLowerCase() === presenterEmail &&
+        String(s.subject || '') === subject &&
+        String(s.topic || '') === topic
+      ));
+      filteredList.unshift(sess);
+      writeJSON(keyFor('sessions_list'), filteredList);
+      pushRemoteSession(currentCourse, sess, filteredList);
       updateActiveSessionBanner();
       renderConfiguredSessions();
       renderStudentView();
