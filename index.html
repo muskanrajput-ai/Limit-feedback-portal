@@ -1,0 +1,1728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LIMIT Feedback Portal — Laureate Institute of Management &amp; Information Technology</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background-color: #f6f1eb;
+      color: #261d17;
+      overflow-x: hidden;
+    }
+
+    .campus-backdrop {
+      background-image:
+        linear-gradient(135deg, rgba(24, 34, 66, 0.88), rgba(90, 26, 26, 0.82)),
+        url('https://tse3.mm.bing.net/th/id/OIP.GkPCRusxu5uaLwhXMSrtlQHaFj?r=0&rs=1&pid=ImgDetMain&o=7&rm=3');
+      background-size: cover;
+      background-position: center;
+    }
+
+    .rating-btn.active {
+      background-color: #1e3a8a;
+      color: #ffffff;
+      border-color: #1e3a8a;
+      box-shadow: 0 6px 16px rgba(30, 58, 138, 0.25);
+    }
+
+    .rating-btn.active span {
+      color: #dbeafe;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- Pinned Header (Always visible on every view) -->
+  <header class="sticky top-0 z-40 bg-gradient-to-r from-white via-[#fffdf9] to-white backdrop-blur border-b-4 border-[#1e3a8a] shadow-md">
+    <div class="h-1 w-full bg-gradient-to-r from-[#991b1b] via-[#d97706] to-[#1e3a8a]"></div>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 sm:py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="flex items-center gap-3.5 sm:gap-4 min-w-0">
+        <div class="shrink-0 rounded-2xl bg-white p-1.5 shadow-md ring-2 ring-[#1e3a8a]/15 border border-[#e5d8ca]">
+          <img
+            src="https://laureateimit.com/wp-content/uploads/2021/03/cropped-logo-LIMIT.png"
+            alt="LIMIT Logo"
+            class="h-14 w-14 sm:h-16 sm:w-16 object-contain"
+            onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2264%22 height=%2264%22 viewBox=%220 0 64 64%22><rect width=%2264%22 height=%2264%22 rx=%2212%22 fill=%22%231e3a8a%22/><text x=%2232%22 y=%2240%22 text-anchor=%22middle%22 fill=%22white%22 font-family=%22Arial%22 font-size=%2216%22 font-weight=%22bold%22>LIMIT</text></svg>';"
+          />
+        </div>
+        <div class="min-w-0">
+          <div class="text-sm sm:text-xl lg:text-2xl font-extrabold tracking-tight bg-gradient-to-r from-[#0f172a] via-[#1e3a8a] to-[#7f1d1d] bg-clip-text text-transparent leading-tight break-words">
+            Laureate Institute of Management &amp; Information Technology
+          </div>
+          <div class="flex flex-wrap items-center gap-2 mt-1.5">
+            <span class="inline-flex items-center px-3.5 py-1 rounded-full bg-gradient-to-r from-[#1e3a8a] to-[#1d4ed8] text-white text-[11px] sm:text-xs font-extrabold tracking-[0.12em] uppercase shadow-sm ring-1 ring-white/40">
+              Feedback Portal
+            </span>
+            <span id="headerCourseBadge" class="hidden px-2.5 py-0.5 rounded-full bg-[#991b1b]/10 text-[#991b1b] border border-[#991b1b]/20 text-[11px] sm:text-xs font-bold"></span>
+          </div>
+        </div>
+      </div>
+
+      <button
+        id="backToCoursesBtn"
+        type="button"
+        onclick="backToCourses()"
+        class="hidden self-end sm:self-auto shrink-0 px-4 py-2.5 rounded-xl bg-[#efe4d8] hover:bg-[#e3d2c0] text-[#261d17] text-xs sm:text-sm font-bold shadow-sm border border-[#d6c7b8] transition"
+      >
+        Change Dept
+      </button>
+    </div>
+  </header>
+
+  <!-- Toast / Status Notification Banner -->
+  <div class="max-w-7xl w-full mx-auto px-4 sm:px-6 pt-4">
+    <div id="toastBanner" class="hidden rounded-2xl px-4 py-3 text-sm font-medium border flex items-center justify-between gap-3">
+      <span id="toastMessage"></span>
+      <button type="button" onclick="hideToast()" class="text-xs font-bold underline shrink-0">Dismiss</button>
+    </div>
+  </div>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 space-y-6">
+    <!-- Entrance / Department Selection View -->
+    <section id="courseGridSection" class="space-y-6">
+      <div class="campus-backdrop rounded-3xl p-6 sm:p-10 text-white shadow-lg">
+        <div class="max-w-3xl space-y-3">
+          <div class="inline-block px-3 py-1 rounded-full bg-white/15 text-xs font-bold uppercase tracking-wider">
+            Welcome to LIMIT
+          </div>
+          <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight">
+            LIMIT Feedback Portal
+          </h1>
+          <p class="text-sm sm:text-base text-white/90 leading-relaxed">
+            Offline-first department feedback portal. Select your department below; each course stores its own students, subjects, active session, and records locally.
+          </p>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-3xl border border-[#e5d8ca] p-5 sm:p-7 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-5">
+          <div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-[#261d17]">Select Department / Course</h2>
+            <p class="text-xs sm:text-sm text-[#786457]">D. Pharma, B. Pharma, M. Pharma, BCA, and BBA are completely isolated.</p>
+          </div>
+        </div>
+        <div id="courseGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- Department Workspace Shell -->
+    <section id="portalShell" class="hidden space-y-6">
+      <!-- Active Department & Role Tabs -->
+      <div class="bg-white rounded-3xl border border-[#e5d8ca] p-5 sm:p-6 shadow-sm flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+          <div class="text-xs font-bold uppercase tracking-wider text-[#786457]">Active Department</div>
+          <div class="flex flex-wrap items-center gap-3 mt-1">
+            <h2 id="activeCourseTitle" class="text-2xl sm:text-3xl font-extrabold text-[#1e293b]"></h2>
+            <span id="activeSessionBanner" class="px-3 py-1 rounded-full bg-[#f3ece4] text-[#4a3b31] text-xs font-semibold">
+              No active session set yet.
+            </span>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="tab-student" type="button" onclick="switchTab('student')" class="px-4 py-2.5 rounded-xl bg-[#1e3a8a] text-white text-sm font-bold transition">
+            Student
+          </button>
+          <button id="tab-presenter" type="button" onclick="switchTab('presenter')" class="px-4 py-2.5 rounded-xl bg-[#efe4d8] text-[#3b2f28] text-sm font-bold transition">
+            Presenter
+          </button>
+          <button id="tab-admin" type="button" onclick="switchTab('admin')" class="px-4 py-2.5 rounded-xl bg-[#efe4d8] text-[#3b2f28] text-sm font-bold transition">
+            Admin
+          </button>
+        </div>
+      </div>
+
+      <!-- STUDENT PANEL -->
+      <div id="panel-student" class="space-y-6">
+        <!-- Auth Card -->
+        <div id="studentAuthCard" class="campus-backdrop rounded-3xl p-6 sm:p-8 text-white shadow-md">
+          <div class="max-w-2xl space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 id="studentAuthHeading" class="text-xl sm:text-2xl font-extrabold">Student Registration &amp; Login</h3>
+                <p id="studentAuthSub" class="text-xs sm:text-sm text-white/85">
+                  First-time students set a password once. Returning students sign in with Name, Email, and Password.
+                </p>
+              </div>
+              <button
+                id="studentModeToggleBtn"
+                type="button"
+                onclick="toggleStudentAuthMode()"
+                class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-xs sm:text-sm font-bold transition"
+              >
+                Already Registered? Login
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <input id="stuName" type="text" placeholder="Full Name" class="w-full px-4 py-3 rounded-xl bg-white text-[#1e293b] text-sm font-medium outline-none" />
+              <input id="stuEmail" type="email" placeholder="Student Email Address" class="w-full px-4 py-3 rounded-xl bg-white text-[#1e293b] text-sm font-medium outline-none" />
+              <select id="stuSemester" class="w-full px-4 py-3 rounded-xl bg-white text-[#1e293b] text-sm font-medium outline-none">
+                <option value="">Select Semester</option>
+                <option value="Semester 1">Semester 1</option>
+                <option value="Semester 2">Semester 2</option>
+                <option value="Semester 3">Semester 3</option>
+                <option value="Semester 4">Semester 4</option>
+                <option value="Semester 5">Semester 5</option>
+                <option value="Semester 6">Semester 6</option>
+                <option value="Semester 7">Semester 7</option>
+                <option value="Semester 8">Semester 8</option>
+              </select>
+              <input id="stuPassword" type="password" placeholder="Set Password" class="w-full px-4 py-3 rounded-xl bg-white text-[#1e293b] text-sm font-medium outline-none" />
+              <input id="stuConfirmPass" type="password" placeholder="Confirm Password" class="w-full px-4 py-3 rounded-xl bg-white text-[#1e293b] text-sm font-medium outline-none sm:col-span-2" />
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3 pt-1">
+              <button
+                id="studentAuthSubmitBtn"
+                type="button"
+                onclick="handleStudentAuth()"
+                class="px-5 py-3 rounded-xl bg-[#2563eb] hover:bg-[#1d4ed8] text-white text-sm font-bold transition"
+              >
+                Register &amp; Continue
+              </button>
+              <button
+                type="button"
+                onclick="requestPasswordRecovery()"
+                class="px-4 py-3 rounded-xl bg-white/15 hover:bg-white/25 text-white text-sm font-semibold transition"
+              >
+                Forgot Password?
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Active Student Feedback Workspace -->
+        <div id="studentFeedbackWorkspace" class="hidden bg-white rounded-3xl border border-[#e5d8ca] p-5 sm:p-8 shadow-sm space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-[#efe4d8] pb-4">
+            <div>
+              <div class="text-xs font-bold uppercase tracking-wider text-[#1e3a8a]">Signed In Student</div>
+              <div id="studentSessionInfo" class="text-base sm:text-lg font-extrabold text-[#1e293b]"></div>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="studentStatsPill" class="px-3 py-1.5 rounded-full bg-[#eff6ff] text-[#1e3a8a] text-xs font-bold">0 submitted</span>
+              <button
+                type="button"
+                onclick="logoutStudent()"
+                class="px-3.5 py-2 rounded-xl bg-[#efe4d8] hover:bg-[#e3d2c0] text-[#3b2f28] text-xs sm:text-sm font-bold transition"
+              >
+                Logout
+              </button>
+            </div>
+          </div>
+
+          <!-- Auto-filled Admin Session Details -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="p-4 rounded-2xl bg-[#faf6f2] border border-[#e8dcd0]">
+              <div class="text-xs font-bold uppercase text-[#786457]">Presenter Name (Admin Set)</div>
+              <div id="autoPresenterName" class="text-sm font-bold text-[#1e293b] mt-1">Waiting for Admin...</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-[#faf6f2] border border-[#e8dcd0]">
+              <div class="text-xs font-bold uppercase text-[#786457]">Subject / Topic (Admin Set)</div>
+              <div id="autoSubjectTopic" class="text-sm font-bold text-[#1e293b] mt-1">Waiting for Admin...</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-[#faf6f2] border border-[#e8dcd0]">
+              <div class="text-xs font-bold uppercase text-[#786457]">Timing &amp; Type (Admin Set)</div>
+              <div id="autoSessionTiming" class="text-sm font-bold text-[#1e293b] mt-1">Waiting for Admin...</div>
+            </div>
+          </div>
+
+          <!-- 5 Horizontal 1-5 Rating Cards -->
+          <div id="studentQuestionsContainer" class="space-y-4"></div>
+
+          <!-- Comments & Submit -->
+          <div class="space-y-3 pt-2">
+            <label for="feedbackComments" class="block text-sm font-bold text-[#1e293b]">Comments / Suggestions</label>
+            <textarea
+              id="feedbackComments"
+              rows="3"
+              placeholder="Write constructive feedback or suggestions for the presenter..."
+              class="w-full px-4 py-3 rounded-2xl border border-[#d6c7b8] bg-[#fcfaf8] text-sm text-[#1e293b] outline-none focus:border-[#1e3a8a]"
+            ></textarea>
+            <button
+              type="button"
+              onclick="submitStudentFeedback()"
+              class="w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-[#1e3a8a] hover:bg-[#172554] text-white text-sm font-bold shadow transition"
+            >
+              Submit Feedback
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PRESENTER PANEL -->
+      <div id="panel-presenter" class="hidden space-y-6">
+        <div class="bg-white rounded-3xl border border-[#e5d8ca] p-5 sm:p-8 shadow-sm space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+              <h3 class="text-xl font-extrabold text-[#1e293b]">Presenter Login (OTP Verification)</h3>
+              <p class="text-xs sm:text-sm text-[#786457]">
+                Only the presenter email registered by Admin for the active session can verify OTP. Works offline with local OTP unless Admin manually enters a webhook.
+              </p>
+            </div>
+            <span id="presenterRegisteredBadge" class="px-3 py-1 rounded-full bg-[#f3ece4] text-[#4a3b31] text-xs font-bold">
+              No presenter email configured
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <input
+              id="presenterEmailInput"
+              type="email"
+              placeholder="Enter registered presenter email"
+              class="md:col-span-2 px-4 py-3 rounded-xl border border-[#d6c7b8] text-sm outline-none focus:border-[#1e3a8a]"
+            />
+            <button
+              type="button"
+              onclick="sendPresenterOTP()"
+              class="px-5 py-3 rounded-xl bg-[#1e3a8a] hover:bg-[#172554] text-white text-sm font-bold transition"
+            >
+              Send OTP
+            </button>
+          </div>
+
+          <div id="presenterOtpBox" class="hidden grid-cols-1 md:grid-cols-3 gap-3 pt-1">
+            <input
+              id="presenterOtpInput"
+              type="text"
+              maxlength="6"
+              placeholder="Enter 6-digit OTP"
+              class="md:col-span-2 px-4 py-3 rounded-xl border border-[#d6c7b8] text-sm outline-none focus:border-[#1e3a8a]"
+            />
+            <button
+              type="button"
+              onclick="verifyPresenterOTP()"
+              class="px-5 py-3 rounded-xl bg-[#15803d] hover:bg-[#166534] text-white text-sm font-bold transition"
+            >
+              Verify &amp; Login
+            </button>
+          </div>
+
+          <div id="presenterReportArea" class="hidden space-y-5 pt-4 border-t border-[#efe4d8]">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <div>
+                <h4 class="text-lg font-extrabold text-[#1e293b]">Your Statistics &amp; Anonymous Feedback</h4>
+                <p class="text-xs text-[#786457]">Privacy-safe export: Unique ID, Semester, Subject, Topic, Q1–Q5, and Average only (no reviewer name/email).</p>
+              </div>
+              <button
+                type="button"
+                onclick="downloadPresenterCSV()"
+                class="px-4 py-2.5 rounded-xl bg-[#15803d] hover:bg-[#166534] text-white text-xs sm:text-sm font-bold transition"
+              >
+                Download Your Stat (CSV)
+              </button>
+            </div>
+
+            <div id="presenterSummaryCards" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+            <div id="presenterQuestionAverages" class="grid grid-cols-2 sm:grid-cols-5 gap-2"></div>
+
+            <div class="overflow-x-auto rounded-2xl border border-[#e5d8ca]">
+              <table class="w-full text-left text-xs sm:text-sm">
+                <thead class="bg-[#faf6f2] text-[#4a3b31] font-bold">
+                  <tr>
+                    <th class="px-4 py-3">Unique ID</th>
+                    <th class="px-4 py-3">Semester</th>
+                    <th class="px-4 py-3">Subject</th>
+                    <th class="px-4 py-3">Topic</th>
+                    <th class="px-4 py-3">Q1</th>
+                    <th class="px-4 py-3">Q2</th>
+                    <th class="px-4 py-3">Q3</th>
+                    <th class="px-4 py-3">Q4</th>
+                    <th class="px-4 py-3">Q5</th>
+                    <th class="px-4 py-3">Average</th>
+                  </tr>
+                </thead>
+                <tbody id="presenterTableBody" class="divide-y divide-[#efe4d8]"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ADMIN PANEL -->
+      <div id="panel-admin" class="hidden space-y-6">
+        <!-- Admin Lock Gate -->
+        <div id="adminLockGate" class="bg-white rounded-3xl border border-[#e5d8ca] p-6 sm:p-8 shadow-sm max-w-xl space-y-4">
+          <h3 class="text-xl font-extrabold text-[#1e293b]">Admin Unlock</h3>
+          <p class="text-sm text-[#786457]">Enter the department administrator passcode to access session controls, rankings, and Excel records.</p>
+          <div class="flex flex-col sm:flex-row gap-3">
+            <input
+              id="adminPasscodeInput"
+              type="password"
+              placeholder="Enter Admin Passcode"
+              class="flex-1 px-4 py-3 rounded-xl border border-[#d6c7b8] text-sm outline-none focus:border-[#1e3a8a]"
+            />
+            <button
+              type="button"
+              onclick="unlockAdmin()"
+              class="px-6 py-3 rounded-xl bg-[#1e3a8a] hover:bg-[#172554] text-white text-sm font-bold transition"
+            >
+              Unlock Admin
+            </button>
+          </div>
+        </div>
+
+        <!-- Unlocked Admin Dashboard -->
+        <div id="adminDashboard" class="hidden space-y-6">
+          <!-- VERY TOP (Admin-only): Semester & Subject Filter Bar -->
+          <div class="bg-white rounded-3xl border border-[#e5d8ca] p-5 sm:p-6 shadow-sm space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+              <div>
+                <h3 class="text-lg sm:text-xl font-extrabold text-[#1e293b]">Semester &amp; Subject Filter</h3>
+                <p class="text-xs sm:text-sm text-[#786457]">Filter department analytics and top presenter by semester and subject.</p>
+              </div>
+              <button
+                type="button"
+                onclick="lockAdmin()"
+                class="px-3.5 py-2 rounded-xl bg-[#efe4d8] hover:bg-[#e3d2c0] text-[#3b2f28] text-xs font-bold self-start sm:self-auto"
+              >
+                Lock Admin
+              </button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <select id="adminTopSemesterFilter" onchange="renderAdminAll()" class="px-4 py-3 rounded-xl border border-[#d6c7b8] text-sm font-medium bg-white">
+                <option value="ALL">All Semesters</option>
+                <option value="Semester 1">Semester 1</option>
+                <option value="Semester 2">Semester 2</option>
+                <option value="Semester 3">Semester 3</option>
+                <option value="Semester 4">Semester 4</option>
+                <option value="Semester 5">Semester 5</option>
+                <option value="Semester 6">Semester 6</option>
+                <option value="Semester 7">Semester 7</option>
+                <option value="Semester 8">Semester 8</option>
+              </select>
+              <select id="adminTopSubjectFilter" onchange="renderAdminAll()" class="px-4 py-3 rounded-xl border border-[#d6c7b8] text-sm font-medium bg-white">
+                <option value="ALL">All Subjects</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- KPI Cards -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white rounded-2xl border border-[#e5d8ca] p-5 shadow-sm">
+              <div class="text-xs font-bold uppercase text-[#786457]">Total Submissions</div>
+              <div id="kpiTotalSubmissions" class="text-2xl sm:text-3xl font-extrabold text-[#1e3a8a] mt-1">0</div>
+            </div>
+            <div class="bg-white rounded-2xl border border-[#e5d8ca] p-5 shadow-sm">
+              <div class="text-xs font-bold uppercase text-[#786457]">Average Overall Score</div>
+              <div id="kpiAvgScore" class="text-2xl sm:text-3xl font-extrabold text-[#1e3a8a] mt-1">0.00</div>
+            </div>
+            <div class="bg-white rounded-2xl border border-[#e5d8ca] p-5 shadow-sm">
+              <div class="text-xs font-bold uppercase text-[#786457]">Unique Reviewers</div>
+              <div id="kpiUniqueReviewers" class="text-2xl sm:text-3xl font-extrabold text-[#1e3a8a] mt-1">0</div>
+            </div>
+            <div class="bg-white rounded-2xl border border-[#e5d8ca] p-5 shadow-sm bg-gradient-to-br from-emerald-50 to-white">
+              <div class="text-xs font-bold uppercase text-emerald-800">#1 Top Performer</div>
+              <div id="kpiTopPerformer" class="text-xl sm:text-2xl font-extrabold text-emerald-900 mt-1 truncate">No data yet</div>
+            </div>
+          </div>
+
+          <!-- Configure Active Session & Permanent Subject Manager -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-white rounded-3xl border border-[#e5d8ca] p-5 sm:p-6 shadow-sm space-y-4">
+              <h3 class="text-lg font-extrabold text-[#1e293b]">Configure Active Session</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <input id="cfgPresenterName" type="text" placeholder="Presenter Name" class="px-4 py-2.5 rounded-xl border border-[#d6c7b8] text-sm" />
+                <input id="cfgPresenterEmail" type="email" placeholder="Presenter Email (for OTP)" class="px-4 py-2.5 rounded-xl border border-[#d6c7b8] text-sm" />
+                <select id="cfgFeedbackType" class="px-4 py-2.5 rounded-xl border border-[#d6c7b8] text-sm bg-white">
+                  <option value="Presentation">Presentation</option>
+                  <option value="Lab Session">Lab Session</option>
+                  <option value="Workshop">Workshop</option>
+                  <option value="Seminar">Seminar</option>
+                </select>
+                <select id="cfgSemester" class="px-4 py-2.5 rounded-xl border border-[#d6c7b8] text-sm bg-white">
+                  <option value="Semester 1">Semester 1</option>
+                  <option value="Semester 2">Semester 2</option>
+                  <option value="Semester 3">Semester 3</option>
+                  <option value="Semester 4">Semester 4</option>
+                  <option value="Semester 5">Semester 5</option>
+                  <option value="Semester 6">Semester 6</option>
+                  <option value="Semester 7">Semester 7</option>
+                  <option value="Semester 8">Semester 8</option>
+                </select>
+                <select id="cfgSubject" class="px-4 py-2.5 rounded-xl border border-[#d6c7b8] text-sm bg-white"></select>
+                <input id="cfgTopic" type="text" placeholder="Topic Name" class="px-4 py-2.5 rounded-xl border border-[#d6c7b8] text-sm" />
+                <input id="cfgTiming" type="text" placeholder="Timing (e.g., 10:30 - 11:00)" class="sm:col-span-2 px-4 py-2.5 rounded-xl border border-[#d6c7b8] text-sm" />
+                <input
+                  id="cfgOtpWebhook"
+                  type="url"
+                  value=""
+                  placeholder="Optional Manual OTP Webhook URL (leave blank for offline mode)"
+                  class="sm:col-span-2 px-4 py-2.5 rounded-xl border border-[#d6c7b8] text-sm"
+                />
+              </div>
+              <button
+                type="button"
+                onclick="saveActiveSession()"
+                class="w-full py-3 rounded-xl bg-[#1e3a8a] hover:bg-[#172554] text-white text-sm font-bold transition"
+              >
+                Save &amp; Activate Session
+              </button>
+            </div>
+
+            <div class="bg-white rounded-3xl border border-[#e5d8ca] p-5 sm:p-6 shadow-sm space-y-4">
+              <h3 class="text-lg font-extrabold text-[#1e293b]">Permanent Subject Manager</h3>
+              <p class="text-xs text-[#786457]">Subjects stay saved permanently per department and sync with session and filter dropdowns.</p>
+              <div class="flex gap-2">
+                <input id="newSubjectInput" type="text" placeholder="Add permanent subject (e.g., Computer Networks)" class="flex-1 px-4 py-2.5 rounded-xl border border-[#d6c7b8] text-sm" />
+                <button type="button" onclick="addPermanentSubject()" class="px-4 py-2.5 rounded-xl bg-[#15803d] hover:bg-[#166534] text-white text-sm font-bold shrink-0">
+                  + Add Subject
+                </button>
+              </div>
+              <div class="flex gap-2">
+                <select id="manageSubjectSelect" class="flex-1 px-4 py-2.5 rounded-xl border border-[#d6c7b8] text-sm bg-white"></select>
+                <button type="button" onclick="deleteSelectedSubject()" class="px-4 py-2.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-sm font-bold shrink-0">
+                  Delete Selected Subject
+                </button>
+              </div>
+              <div id="subjectChips" class="flex flex-wrap gap-2 pt-1"></div>
+            </div>
+          </div>
+
+          <!-- Presenter Performance Ranking Leaderboard -->
+          <div class="bg-white rounded-3xl border border-[#e5d8ca] p-5 sm:p-6 shadow-sm space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h3 class="text-lg sm:text-xl font-extrabold text-[#1e293b]">Presenter Performance Ranking (Highest to Lowest)</h3>
+                <p class="text-xs text-[#786457]">Grouped by presenter email so renaming a presenter never breaks historical stats.</p>
+              </div>
+              <span id="leaderboardCountBadge" class="px-3 py-1 rounded-full bg-[#eff6ff] text-[#1e3a8a] text-xs font-bold">0 Presenters</span>
+            </div>
+            <div id="leaderboardContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+          </div>
+
+          <!-- On-Page Excel Sheet -->
+          <div class="bg-white rounded-3xl border border-[#e5d8ca] p-5 sm:p-6 shadow-sm space-y-4">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+              <div>
+                <h3 class="text-lg sm:text-xl font-extrabold text-[#1e293b]">Results &amp; On-Page Excel Sheet</h3>
+                <p class="text-xs text-[#786457]">Records remain stored locally per department until Admin deletes a row or clears all rows.</p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" onclick="exportAdminCSV()" class="px-4 py-2 rounded-xl bg-[#15803d] text-white text-xs font-bold">Download CSV</button>
+                <button type="button" onclick="copyAdminTable()" class="px-4 py-2 rounded-xl bg-[#efe4d8] text-[#3b2f28] text-xs font-bold">Copy Table</button>
+                <button type="button" onclick="clearAllRows()" class="px-4 py-2 rounded-xl bg-red-50 text-red-700 border border-red-200 text-xs font-bold">Clear All Rows</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <select id="filterMonth" onchange="renderAdminTable()" class="px-3 py-2.5 rounded-xl border border-[#d6c7b8] text-sm bg-white">
+                <option value="ALL">All Months</option>
+              </select>
+              <select id="filterPresenter" onchange="renderAdminTable()" class="px-3 py-2.5 rounded-xl border border-[#d6c7b8] text-sm bg-white">
+                <option value="ALL">All Presenters</option>
+              </select>
+              <select id="filterReviewer" onchange="renderAdminTable()" class="px-3 py-2.5 rounded-xl border border-[#d6c7b8] text-sm bg-white">
+                <option value="ALL">All Reviewers</option>
+              </select>
+              <input id="adminSearchInput" type="text" oninput="renderAdminTable()" placeholder="Search ID, email, presenter, subject..." class="px-3 py-2.5 rounded-xl border border-[#d6c7b8] text-sm" />
+            </div>
+
+            <div class="overflow-x-auto rounded-2xl border border-[#e5d8ca]">
+              <table class="w-full text-left text-xs">
+                <thead class="bg-[#faf6f2] text-[#4a3b31] font-bold">
+                  <tr>
+                    <th class="px-3 py-3">ID</th>
+                    <th class="px-3 py-3">Email</th>
+                    <th class="px-3 py-3">Class</th>
+                    <th class="px-3 py-3">Sem</th>
+                    <th class="px-3 py-3">Password</th>
+                    <th class="px-3 py-3">Presenter</th>
+                    <th class="px-3 py-3">Q1</th>
+                    <th class="px-3 py-3">Q2</th>
+                    <th class="px-3 py-3">Q3</th>
+                    <th class="px-3 py-3">Q4</th>
+                    <th class="px-3 py-3">Q5</th>
+                    <th class="px-3 py-3">Overall</th>
+                    <th class="px-3 py-3">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="adminTableBody" class="divide-y divide-[#efe4d8]"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Customize 5 Rating Questions + Student Passwords / Recovery -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-white rounded-3xl border border-[#e5d8ca] p-5 sm:p-6 shadow-sm space-y-4">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="text-lg font-extrabold text-[#1e293b]">Customize Rating Questions</h3>
+                <div class="flex gap-2">
+                  <button type="button" onclick="addCustomQuestion()" class="px-3 py-1.5 rounded-xl bg-[#15803d] text-white text-xs font-bold">+ Add Question</button>
+                  <button type="button" onclick="resetDefaultQuestions()" class="px-3 py-1.5 rounded-xl bg-[#efe4d8] text-[#3b2f28] text-xs font-bold">Reset Default</button>
+                </div>
+              </div>
+              <div id="customQuestionsEditor" class="space-y-3"></div>
+            </div>
+
+            <div class="bg-white rounded-3xl border border-[#e5d8ca] p-5 sm:p-6 shadow-sm space-y-4">
+              <h3 class="text-lg font-extrabold text-[#1e293b]">Registered Students &amp; Password Recovery</h3>
+              <div id="recoveryRequestsBox" class="space-y-2"></div>
+              <div class="overflow-x-auto rounded-2xl border border-[#e5d8ca]">
+                <table class="w-full text-left text-xs">
+                  <thead class="bg-[#faf6f2] text-[#4a3b31] font-bold">
+                    <tr>
+                      <th class="px-3 py-2.5">Name</th>
+                      <th class="px-3 py-2.5">Email</th>
+                      <th class="px-3 py-2.5">Semester</th>
+                      <th class="px-3 py-2.5">Password</th>
+                    </tr>
+                  </thead>
+                  <tbody id="registeredStudentsBody" class="divide-y divide-[#efe4d8]"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Presenter View Stats Modal -->
+  <div id="presenterStatsModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl border border-[#e5d8ca] max-w-xl w-full p-6 space-y-4 shadow-xl">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <div class="text-xs font-bold uppercase text-[#1e3a8a]">Presenter Statistics</div>
+          <h4 id="statsModalTitle" class="text-xl font-extrabold text-[#1e293b]"></h4>
+          <p id="statsModalSubtitle" class="text-xs text-[#786457]"></p>
+        </div>
+        <button type="button" onclick="closeStatsModal()" class="px-3 py-1.5 rounded-xl bg-[#efe4d8] text-xs font-bold">Close</button>
+      </div>
+      <div id="statsModalBody" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+      <div id="statsModalQuestions" class="grid grid-cols-5 gap-2 text-center"></div>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_QUESTIONS = [
+      { title: '1. Subject Knowledge & Clarity', hint: 'Accuracy of concepts, examples, and depth of understanding.' },
+      { title: '2. Communication & Confidence', hint: 'Voice clarity, pace, eye contact, and stage presence.' },
+      { title: '3. Structure & Organization', hint: 'Logical flow, introduction, transitions, and conclusion.' },
+      { title: '4. Visual Aids & Slides', hint: 'Readability, relevance, and cleanliness of presentation slides.' },
+      { title: '5. Engagement & Time Management', hint: 'Ability to keep audience engaged and finish on time.' }
+    ];
+
+    const RATING_LABELS = {
+      1: 'Poor',
+      2: 'Fair',
+      3: 'Good',
+      4: 'Very Good',
+      5: 'Excellent'
+    };
+
+    let currentCourse = localStorage.getItem('limit_current_course') || '';
+    let isAdminUnlocked = false;
+    let isStudentLoginMode = false;
+    let loggedInStudentEmail = '';
+    let verifiedPresenterEmail = '';
+    let pendingPresenterOTP = null;
+    let currentRatings = {};
+
+    function courseKey(suffix) {
+      return `limit_${(currentCourse || 'global').replace(/\s+/g, '_').toLowerCase()}_${suffix}`;
+    }
+
+    function readJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (_) {
+        return fallback;
+      }
+    }
+
+    function showToast(message, type = 'info') {
+      const banner = document.getElementById('toastBanner');
+      const msg = document.getElementById('toastMessage');
+      if (!banner || !msg) return;
+
+      msg.textContent = message;
+      banner.className = 'rounded-2xl px-4 py-3 text-sm font-medium border flex items-center justify-between gap-3';
+      if (type === 'success') {
+        banner.classList.add('bg-emerald-50', 'text-emerald-900', 'border-emerald-200');
+      } else if (type === 'error') {
+        banner.classList.add('bg-red-50', 'text-red-900', 'border-red-200');
+      } else {
+        banner.classList.add('bg-[#eff6ff]', 'text-[#1e3a8a]', 'border-blue-200');
+      }
+      banner.classList.remove('hidden');
+    }
+
+    function hideToast() {
+      const banner = document.getElementById('toastBanner');
+      if (banner) banner.classList.add('hidden');
+    }
+
+    const COURSES = [
+      { code: 'D. Pharma', name: 'Diploma in Pharmacy', semesters: 4, desc: '4 Semesters • Isolated D. Pharma students, presenters, subjects & records.' },
+      { code: 'B. Pharma', name: 'Bachelor of Pharmacy', semesters: 8, desc: '8 Semesters • Isolated B. Pharma students, presenters, subjects & records.' },
+      { code: 'M. Pharma', name: 'Master of Pharmacy', semesters: 4, desc: '4 Semesters • Isolated M. Pharma students, presenters, subjects & records.' },
+      { code: 'BCA', name: 'Bachelor of Computer Applications', semesters: 6, desc: '6 Semesters • Isolated BCA students, presenters, subjects & records.' },
+      { code: 'BBA', name: 'Bachelor of Business Administration', semesters: 6, desc: '6 Semesters • Isolated BBA students, presenters, subjects & records.' }
+    ];
+
+    function getCourseSemesterCount(courseCode = currentCourse) {
+      const course = COURSES.find((c) => c.code === courseCode);
+      return course ? course.semesters : 6;
+    }
+
+    function getOrdinal(n) {
+      const suffixes = ['th', 'st', 'nd', 'rd'];
+      const v = n % 100;
+      return n + (suffixes[(v - 20) % 10] || suffixes[v] || suffixes[0]);
+    }
+
+    function getCourseSemesterOptions(courseCode = currentCourse) {
+      const count = getCourseSemesterCount(courseCode);
+      return Array.from({ length: count }, (_, idx) => `${getOrdinal(idx + 1)} Semester`);
+    }
+
+    function syncSemesterDropdowns() {
+      const semList = getCourseSemesterOptions(currentCourse);
+      const optionsHtml = semList.map((s) => `<option value="${s}">${s}</option>`).join('');
+
+      const stuSem = document.getElementById('stuSemester');
+      if (stuSem) {
+        const prev = stuSem.value;
+        stuSem.innerHTML = `<option value="">Select Semester</option>${optionsHtml}`;
+        if (semList.includes(prev)) stuSem.value = prev;
+      }
+
+      const cfgSem = document.getElementById('cfgSemester');
+      if (cfgSem) {
+        const prev = cfgSem.value;
+        cfgSem.innerHTML = optionsHtml;
+        if (semList.includes(prev)) cfgSem.value = prev;
+      }
+
+      const adminTopSem = document.getElementById('adminTopSemesterFilter');
+      if (adminTopSem) {
+        const prev = adminTopSem.value;
+        adminTopSem.innerHTML = `<option value="ALL">All Semesters</option>${optionsHtml}`;
+        if (prev === 'ALL' || semList.includes(prev)) adminTopSem.value = prev;
+      }
+    }
+
+    function writeJSON(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch (_) {}
+    }
+
+    function downloadCSVWithBOM(filename, lines) {
+      const csv = '\uFEFF' + lines.join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function getSubjects() {
+      const list = readJSON(courseKey('subjects'), null);
+      if (Array.isArray(list) && list.length) return list;
+      const defaults = currentCourse.includes('Pharma')
+        ? ['Pharmaceutics', 'Pharmacology', 'Pharmaceutical Chemistry']
+        : ['Computer Networks', 'Database Management Systems', 'Business Management'];
+      writeJSON(courseKey('subjects'), defaults);
+      return defaults;
+    }
+
+    function getQuestions() {
+      const list = readJSON(courseKey('questions'), null);
+      if (Array.isArray(list) && list.length) return list;
+      writeJSON(courseKey('questions'), DEFAULT_QUESTIONS);
+      return [...DEFAULT_QUESTIONS];
+    }
+
+    function getSession() {
+      return readJSON(courseKey('active_session'), null);
+    }
+
+    function getFeedbackRows() {
+      return readJSON(courseKey('feedback_rows'), []);
+    }
+
+    function getStudents() {
+      return readJSON(courseKey('students'), {});
+    }
+
+    function getRecoveryRequests() {
+      return readJSON(courseKey('recovery_requests'), []);
+    }
+
+    function renderCourseGrid() {
+      const grid = document.getElementById('courseGrid');
+      const gridSection = document.getElementById('courseGridSection');
+      const portalShell = document.getElementById('portalShell');
+      const backBtn = document.getElementById('backToCoursesBtn');
+      const badge = document.getElementById('headerCourseBadge');
+
+      if (grid) {
+        grid.innerHTML = COURSES.map((c) => `
+          <button
+            type="button"
+            onclick="selectCourse('${c.code}')"
+            class="text-left p-5 rounded-2xl border border-[#e5d8ca] bg-[#faf6f2] hover:bg-white hover:border-[#1e3a8a] hover:shadow-md transition flex flex-col justify-between gap-3"
+          >
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="inline-block px-2.5 py-0.5 rounded-lg bg-[#1e3a8a]/10 text-[#1e3a8a] text-xs font-extrabold">${c.code}</span>
+                <span class="inline-block px-2.5 py-0.5 rounded-full bg-[#efe4d8] text-[#3b2f28] text-[11px] font-bold">${c.semesters} Semesters</span>
+              </div>
+              <div class="text-base font-extrabold text-[#1e293b] mt-2">${c.name}</div>
+              <div class="text-xs text-[#786457] mt-1">${c.desc}</div>
+            </div>
+            <div class="text-xs font-bold text-[#1e3a8a]">Open Department →</div>
+          </button>
+        `).join('');
+      }
+
+      const validCourse = COURSES.some((c) => c.code === currentCourse);
+      if (validCourse) {
+        gridSection?.classList.add('hidden');
+        portalShell?.classList.remove('hidden');
+        backBtn?.classList.remove('hidden');
+        if (badge) {
+          badge.textContent = currentCourse;
+          badge.classList.remove('hidden');
+        }
+        const title = document.getElementById('activeCourseTitle');
+        if (title) title.textContent = currentCourse;
+        renderAll();
+      } else {
+        currentCourse = '';
+        localStorage.removeItem('limit_current_course');
+        gridSection?.classList.remove('hidden');
+        portalShell?.classList.add('hidden');
+        backBtn?.classList.add('hidden');
+        badge?.classList.add('hidden');
+      }
+    }
+
+    function selectCourse(code) {
+      currentCourse = code;
+      localStorage.setItem('limit_current_course', code);
+      isAdminUnlocked = false;
+      loggedInStudentEmail = '';
+      verifiedPresenterEmail = '';
+      pendingPresenterOTP = null;
+      currentRatings = {};
+      switchTab('student');
+      renderCourseGrid();
+      showToast(`Entered ${code} department workspace.`, 'info');
+    }
+
+    function backToCourses() {
+      currentCourse = '';
+      localStorage.removeItem('limit_current_course');
+      isAdminUnlocked = false;
+      loggedInStudentEmail = '';
+      verifiedPresenterEmail = '';
+      renderCourseGrid();
+    }
+
+    function switchTab(tab) {
+      ['student', 'presenter', 'admin'].forEach((t) => {
+        const panel = document.getElementById(`panel-${t}`);
+        const btn = document.getElementById(`tab-${t}`);
+        panel?.classList.toggle('hidden', t !== tab);
+        if (btn) {
+          btn.className = t === tab
+            ? 'px-4 py-2.5 rounded-xl bg-[#1e3a8a] text-white text-sm font-bold transition'
+            : 'px-4 py-2.5 rounded-xl bg-[#efe4d8] text-[#3b2f28] text-sm font-bold transition';
+        }
+      });
+      renderAll();
+    }
+
+    function renderAll() {
+      if (!currentCourse) return;
+      syncSemesterDropdowns();
+      renderSessionBanner();
+      renderStudentPanel();
+      renderPresenterPanel();
+      renderAdminAll();
+    }
+
+    function renderSessionBanner() {
+      const session = getSession();
+      const banner = document.getElementById('activeSessionBanner');
+      if (!banner) return;
+      if (!session) {
+        banner.textContent = 'No active session set yet.';
+        return;
+      }
+      banner.textContent = `${session.feedbackType || 'Presentation'} • ${session.presenterName || 'Presenter'} (${session.subject || 'Subject'}) • ${session.timing || ''}`;
+    }
+
+    /* ---------------- STUDENT ---------------- */
+    function toggleStudentAuthMode() {
+      isStudentLoginMode = !isStudentLoginMode;
+      const confirmEl = document.getElementById('stuConfirmPass');
+      const heading = document.getElementById('studentAuthHeading');
+      const sub = document.getElementById('studentAuthSub');
+      const toggleBtn = document.getElementById('studentModeToggleBtn');
+      const submitBtn = document.getElementById('studentAuthSubmitBtn');
+
+      if (isStudentLoginMode) {
+        confirmEl?.classList.add('hidden');
+        if (heading) heading.textContent = 'Student Login';
+        if (sub) sub.textContent = 'Sign in using your registered Name, Email, Semester, and Password.';
+        if (toggleBtn) toggleBtn.textContent = 'New Student? Register';
+        if (submitBtn) submitBtn.textContent = 'Login & Continue';
+      } else {
+        confirmEl?.classList.remove('hidden');
+        if (heading) heading.textContent = 'Student Registration & Login';
+        if (sub) sub.textContent = 'First-time students set a password once. Returning students sign in with Name, Email, and Password.';
+        if (toggleBtn) toggleBtn.textContent = 'Already Registered? Login';
+        if (submitBtn) submitBtn.textContent = 'Register & Continue';
+      }
+    }
+
+    function handleStudentAuth() {
+      const name = document.getElementById('stuName')?.value.trim() || '';
+      const email = (document.getElementById('stuEmail')?.value.trim() || '').toLowerCase();
+      const semester = document.getElementById('stuSemester')?.value || '';
+      const password = document.getElementById('stuPassword')?.value || '';
+      const confirmPass = document.getElementById('stuConfirmPass')?.value || '';
+
+      if (!name || !email || !semester || !password) {
+        showToast('Please fill Name, Email, Semester, and Password.', 'error');
+        return;
+      }
+
+      const students = getStudents();
+      if (!isStudentLoginMode) {
+        if (password !== confirmPass) {
+          showToast('Password and Confirm Password do not match.', 'error');
+          return;
+        }
+        students[email] = { name, email, semester, password };
+        writeJSON(courseKey('students'), students);
+        loggedInStudentEmail = email;
+        showToast('Account registered locally. You can now submit feedback.', 'success');
+      } else {
+        const record = students[email];
+        if (!record) {
+          showToast('Email not registered in this department. Please register first.', 'error');
+          return;
+        }
+        if (record.password !== password) {
+          showToast('Incorrect password.', 'error');
+          return;
+        }
+        record.name = name;
+        record.semester = semester;
+        students[email] = record;
+        writeJSON(courseKey('students'), students);
+        loggedInStudentEmail = email;
+        showToast('Logged in successfully.', 'success');
+      }
+      renderStudentPanel();
+      renderRecoveryAndStudents();
+    }
+
+    function requestPasswordRecovery() {
+      const email = (document.getElementById('stuEmail')?.value.trim() || '').toLowerCase();
+      if (!email) {
+        showToast('Enter your registered email address first.', 'error');
+        return;
+      }
+      const reqs = getRecoveryRequests();
+      reqs.push({ email, requestedAt: new Date().toLocaleString() });
+      writeJSON(courseKey('recovery_requests'), reqs);
+      showToast('Password recovery request logged for department Admin.', 'info');
+      renderRecoveryAndStudents();
+    }
+
+    function logoutStudent() {
+      loggedInStudentEmail = '';
+      currentRatings = {};
+      renderStudentPanel();
+    }
+
+    function renderStudentPanel() {
+      const authCard = document.getElementById('studentAuthCard');
+      const workspace = document.getElementById('studentFeedbackWorkspace');
+      const students = getStudents();
+      const student = students[loggedInStudentEmail];
+
+      if (!student) {
+        authCard?.classList.remove('hidden');
+        workspace?.classList.add('hidden');
+        return;
+      }
+
+      authCard?.classList.add('hidden');
+      workspace?.classList.remove('hidden');
+
+      const info = document.getElementById('studentSessionInfo');
+      if (info) info.textContent = `${student.name} • ${student.email} • ${student.semester}`;
+
+      const rows = getFeedbackRows();
+      const myCount = rows.filter((r) => r.studentEmail === student.email).length;
+      const pill = document.getElementById('studentStatsPill');
+      if (pill) pill.textContent = `${myCount} submitted`;
+
+      const session = getSession();
+      document.getElementById('autoPresenterName').textContent = session?.presenterName || 'Waiting for Admin...';
+      document.getElementById('autoSubjectTopic').textContent = session
+        ? `${session.subject || 'Subject'} — ${session.topic || 'Topic'}`
+        : 'Waiting for Admin...';
+      document.getElementById('autoSessionTiming').textContent = session
+        ? `${session.timing || 'Timing TBD'} (${session.feedbackType || 'Presentation'})`
+        : 'Waiting for Admin...';
+
+      const questions = getQuestions();
+      const container = document.getElementById('studentQuestionsContainer');
+      if (container) {
+        container.innerHTML = questions.map((q, idx) => {
+          const selected = currentRatings[idx] || 0;
+          return `
+            <div class="p-4 sm:p-5 rounded-2xl border border-[#e5d8ca] bg-[#fcfaf8] space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div class="text-sm sm:text-base font-extrabold text-[#1e293b]">${q.title}</div>
+                  <div class="text-xs text-[#786457]">${q.hint || ''}</div>
+                </div>
+                <span class="px-3 py-1 rounded-full bg-[#efe4d8] text-[#3b2f28] text-xs font-bold">
+                  ${selected ? `${selected} / 5` : 'Select 1–5'}
+                </span>
+              </div>
+              <div class="grid grid-cols-5 gap-2">
+                ${[1, 2, 3, 4, 5].map((val) => `
+                  <button
+                    type="button"
+                    onclick="setQuestionRating(${idx}, ${val})"
+                    class="rating-btn ${selected === val ? 'active' : ''} py-2.5 px-2 rounded-xl border border-[#d6c7b8] bg-white text-center transition"
+                  >
+                    <div class="text-sm sm:text-base font-extrabold">${val}</div>
+                    <span class="block text-[10px] sm:text-xs text-[#786457]">${RATING_LABELS[val]}</span>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function setQuestionRating(idx, value) {
+      currentRatings[idx] = value;
+      renderStudentPanel();
+    }
+
+    function submitStudentFeedback() {
+      const students = getStudents();
+      const student = students[loggedInStudentEmail];
+      if (!student) {
+        showToast('Please log in first.', 'error');
+        return;
+      }
+
+      const session = getSession();
+      if (!session || !session.presenterName) {
+        showToast('Admin has not configured an active session yet.', 'error');
+        return;
+      }
+
+      const questions = getQuestions();
+      const ratings = questions.map((_, idx) => currentRatings[idx] || 0);
+      if (ratings.some((r) => r < 1 || r > 5)) {
+        showToast('Please rate all questions from 1 to 5.', 'error');
+        return;
+      }
+
+      const overall = +(ratings.reduce((a, b) => a + b, 0) / ratings.length).toFixed(2);
+      const now = new Date();
+      const comments = document.getElementById('feedbackComments')?.value.trim() || '';
+
+      const row = {
+        uniqueId: `FB-${Date.now()}`,
+        date: now.toLocaleDateString(),
+        month: now.toLocaleString('default', { month: 'short', year: 'numeric' }),
+        studentName: student.name,
+        studentEmail: student.email,
+        studentPassword: student.password,
+        className: currentCourse,
+        semester: session.semester || student.semester,
+        presenterName: session.presenterName,
+        presenterEmail: (session.presenterEmail || '').toLowerCase(),
+        subject: session.subject || 'General',
+        topic: session.topic || '',
+        timing: session.timing || '',
+        ratings,
+        overall,
+        comments
+      };
+
+      const rows = getFeedbackRows();
+      rows.push(row);
+      writeJSON(courseKey('feedback_rows'), rows);
+
+      // Optional manual webhook sync only if Admin explicitly entered a URL
+      const webhook = (session.otpWebhook || '').trim();
+      if (webhook) {
+        fetch(webhook, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'sync_feedback', course: currentCourse, row })
+        }).catch(() => {});
+      }
+
+      currentRatings = {};
+      const commentBox = document.getElementById('feedbackComments');
+      if (commentBox) commentBox.value = '';
+
+      showToast(`Feedback saved locally! Reference ID: ${row.uniqueId}`, 'success');
+      renderAll();
+    }
+
+    /* ---------------- PRESENTER ---------------- */
+    function renderPresenterPanel() {
+      const session = getSession();
+      const badge = document.getElementById('presenterRegisteredBadge');
+      if (badge) {
+        badge.textContent = session?.presenterEmail
+          ? `Registered: ${session.presenterEmail}`
+          : 'No presenter email configured';
+      }
+      if (verifiedPresenterEmail) {
+        renderPresenterReport();
+      }
+    }
+
+    async function sendPresenterOTP() {
+      const session = getSession();
+      const registeredEmail = (session?.presenterEmail || '').trim().toLowerCase();
+      if (!registeredEmail) {
+        showToast('Admin has not configured a presenter email for this active session.', 'error');
+        return;
+      }
+
+      const entered = (document.getElementById('presenterEmailInput')?.value || '').trim().toLowerCase();
+      if (!entered || entered !== registeredEmail) {
+        showToast('Email does not match the presenter email set by Admin for this session.', 'error');
+        return;
+      }
+
+      const otp = String(Math.floor(100000 + Math.random() * 900000));
+      pendingPresenterOTP = { email: entered, code: otp, expiresAt: Date.now() + 10 * 60 * 1000 };
+      document.getElementById('presenterOtpBox')?.classList.remove('hidden');
+      document.getElementById('presenterOtpBox')?.classList.add('grid');
+
+      const webhook = (session?.otpWebhook || '').trim();
+      if (webhook) {
+        try {
+          await fetch(webhook, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              action: 'send_otp',
+              to: entered,
+              otp,
+              course: currentCourse,
+              presenter: session.presenterName || ''
+            })
+          });
+          showToast(`OTP sent via manual webhook to ${entered}.`, 'success');
+          return;
+        } catch (_) {
+          showToast('Webhook request failed; falling back to local OTP.', 'error');
+        }
+      }
+
+      showToast(`Offline OTP generated for ${entered}: ${otp}`, 'info');
+    }
+
+    function verifyPresenterOTP() {
+      const code = (document.getElementById('presenterOtpInput')?.value || '').trim();
+      if (!pendingPresenterOTP || Date.now() > pendingPresenterOTP.expiresAt) {
+        showToast('OTP expired. Please request a new OTP.', 'error');
+        return;
+      }
+      if (code !== pendingPresenterOTP.code) {
+        showToast('Invalid OTP code.', 'error');
+        return;
+      }
+      verifiedPresenterEmail = pendingPresenterOTP.email;
+      pendingPresenterOTP = null;
+      document.getElementById('presenterReportArea')?.classList.remove('hidden');
+      showToast('Presenter verified.', 'success');
+      renderPresenterReport();
+    }
+
+    function computePresenterStats(emailOrName) {
+      const session = getSession();
+      const targetEmail = (emailOrName || '').toLowerCase();
+      const rows = getFeedbackRows().filter((r) => {
+        const rEmail = (r.presenterEmail || '').toLowerCase();
+        const rName = (r.presenterName || '').toLowerCase();
+        if (targetEmail && rEmail) return rEmail === targetEmail;
+        if (targetEmail && session?.presenterEmail && session.presenterEmail.toLowerCase() === targetEmail && session.presenterName) {
+          return rName === session.presenterName.toLowerCase();
+        }
+        return rName === targetEmail;
+      });
+
+      const count = rows.length;
+      const avg = count ? rows.reduce((s, r) => s + Number(r.overall || 0), 0) / count : 0;
+      const qAvgs = [0, 1, 2, 3, 4].map((i) => {
+        if (!count) return 0;
+        return rows.reduce((s, r) => s + Number(r.ratings?.[i] || 0), 0) / count;
+      });
+      const variance = count
+        ? rows.reduce((s, r) => s + Math.pow(Number(r.overall || 0) - avg, 2), 0) / count
+        : 0;
+      const consistency = count ? Math.max(0, Math.round((1 - Math.sqrt(variance) / 2) * 100)) : 0;
+      const displayName = (session?.presenterEmail && session.presenterEmail.toLowerCase() === targetEmail)
+        ? session.presenterName
+        : (rows[rows.length - 1]?.presenterName || emailOrName || 'Presenter');
+
+      return { rows, count, avg, qAvgs, consistency, displayName };
+    }
+
+    function renderPresenterReport() {
+      const session = getSession();
+      const key = verifiedPresenterEmail || session?.presenterEmail || session?.presenterName || '';
+      const stats = computePresenterStats(key);
+
+      const cards = document.getElementById('presenterSummaryCards');
+      if (cards) {
+        cards.innerHTML = `
+          <div class="p-4 rounded-2xl bg-[#faf6f2] border border-[#e5d8ca]">
+            <div class="text-xs text-[#786457] font-bold">Total Reviews</div>
+            <div class="text-2xl font-extrabold text-[#1e3a8a] mt-1">${stats.count}</div>
+          </div>
+          <div class="p-4 rounded-2xl bg-[#faf6f2] border border-[#e5d8ca]">
+            <div class="text-xs text-[#786457] font-bold">Average Rating</div>
+            <div class="text-2xl font-extrabold text-[#1e3a8a] mt-1">${stats.avg.toFixed(2)} / 5</div>
+          </div>
+          <div class="p-4 rounded-2xl bg-[#faf6f2] border border-[#e5d8ca]">
+            <div class="text-xs text-[#786457] font-bold">Consistency</div>
+            <div class="text-2xl font-extrabold text-emerald-700 mt-1">${stats.consistency}%</div>
+          </div>
+          <div class="p-4 rounded-2xl bg-[#faf6f2] border border-[#e5d8ca]">
+            <div class="text-xs text-[#786457] font-bold">Privacy Mode</div>
+            <div class="text-lg font-extrabold text-[#1e293b] mt-1">Anonymous</div>
+          </div>
+        `;
+      }
+
+      const qBox = document.getElementById('presenterQuestionAverages');
+      if (qBox) {
+        qBox.innerHTML = stats.qAvgs.map((v, i) => `
+          <div class="p-3 rounded-xl bg-[#eff6ff] text-center">
+            <div class="text-[11px] font-bold text-[#1e3a8a]">Q${i + 1} Avg</div>
+            <div class="text-base font-extrabold text-[#1e293b]">${v.toFixed(2)}</div>
+          </div>
+        `).join('');
+      }
+
+      const tbody = document.getElementById('presenterTableBody');
+      if (tbody) {
+        tbody.innerHTML = stats.rows.length
+          ? stats.rows.map((r) => `
+            <tr>
+              <td class="px-4 py-3 font-mono text-xs font-bold">${r.uniqueId}</td>
+              <td class="px-4 py-3">${r.semester || '-'}</td>
+              <td class="px-4 py-3">${r.subject || '-'}</td>
+              <td class="px-4 py-3">${r.topic || '-'}</td>
+              <td class="px-4 py-3">${r.ratings?.[0] ?? '-'}</td>
+              <td class="px-4 py-3">${r.ratings?.[1] ?? '-'}</td>
+              <td class="px-4 py-3">${r.ratings?.[2] ?? '-'}</td>
+              <td class="px-4 py-3">${r.ratings?.[3] ?? '-'}</td>
+              <td class="px-4 py-3">${r.ratings?.[4] ?? '-'}</td>
+              <td class="px-4 py-3 font-bold text-[#1e3a8a]">${r.overall}</td>
+            </tr>
+          `).join('')
+          : `<tr><td colspan="10" class="px-4 py-6 text-center text-[#786457]">No feedback records available yet.</td></tr>`;
+      }
+    }
+
+    function downloadPresenterCSVFor(emailOrName) {
+      const stats = computePresenterStats(decodeURIComponent(emailOrName));
+      const header = ['Unique ID', 'Semester', 'Subject', 'Topic', 'Q1', 'Q2', 'Q3', 'Q4', 'Q5', 'Average'];
+      const lines = [header.join(',')];
+      stats.rows.forEach((r) => {
+        lines.push([
+          r.uniqueId,
+          `"${(r.semester || '').replace(/"/g, '""')}"`,
+          `"${(r.subject || '').replace(/"/g, '""')}"`,
+          `"${(r.topic || '').replace(/"/g, '""')}"`,
+          r.ratings?.[0] ?? '',
+          r.ratings?.[1] ?? '',
+          r.ratings?.[2] ?? '',
+          r.ratings?.[3] ?? '',
+          r.ratings?.[4] ?? '',
+          r.overall
+        ].join(','));
+      });
+      downloadCSVWithBOM(`${currentCourse.replace(/\s+/g, '_')}_presenter_anonymous_stats.csv`, lines);
+    }
+
+    function downloadPresenterCSV() {
+      const session = getSession();
+      downloadPresenterCSVFor(verifiedPresenterEmail || session?.presenterEmail || session?.presenterName || '');
+    }
+
+    /* ---------------- ADMIN ---------------- */
+    function unlockAdmin() {
+      const code = (document.getElementById('adminPasscodeInput')?.value || '').trim();
+      if (code === 'admin123' || code === 'limit@admin') {
+        isAdminUnlocked = true;
+        document.getElementById('adminPasscodeInput').value = '';
+        showToast('Admin dashboard unlocked.', 'success');
+        renderAdminAll();
+      } else {
+        showToast('Invalid admin passcode.', 'error');
+      }
+    }
+
+    function lockAdmin() {
+      isAdminUnlocked = false;
+      renderAdminAll();
+    }
+
+    function syncSubjectDropdowns() {
+      const subjects = getSubjects();
+      const optionsHtml = subjects.map((s) => `<option value="${s}">${s}</option>`).join('');
+
+      const cfgSubject = document.getElementById('cfgSubject');
+      const manageSubject = document.getElementById('manageSubjectSelect');
+      const topFilter = document.getElementById('adminTopSubjectFilter');
+
+      if (cfgSubject) {
+        const prev = cfgSubject.value;
+        cfgSubject.innerHTML = optionsHtml;
+        if (subjects.includes(prev)) cfgSubject.value = prev;
+      }
+      if (manageSubject) {
+        const prev = manageSubject.value;
+        manageSubject.innerHTML = optionsHtml;
+        if (subjects.includes(prev)) manageSubject.value = prev;
+      }
+      if (topFilter) {
+        const prev = topFilter.value;
+        topFilter.innerHTML = `<option value="ALL">All Subjects</option>${optionsHtml}`;
+        if (prev === 'ALL' || subjects.includes(prev)) topFilter.value = prev;
+      }
+
+      const chips = document.getElementById('subjectChips');
+      if (chips) {
+        chips.innerHTML = subjects.map((s) => `
+          <span class="px-3 py-1 rounded-full bg-[#f3ece4] text-[#3b2f28] text-xs font-semibold">${s}</span>
+        `).join('');
+      }
+    }
+
+    function addPermanentSubject() {
+      const input = document.getElementById('newSubjectInput');
+      const val = (input?.value || '').trim();
+      if (!val) return;
+      const subjects = getSubjects();
+      if (!subjects.includes(val)) {
+        subjects.push(val);
+        writeJSON(courseKey('subjects'), subjects);
+      }
+      input.value = '';
+      syncSubjectDropdowns();
+      showToast(`Added subject "${val}".`, 'success');
+    }
+
+    function deleteSelectedSubject() {
+      const sel = document.getElementById('manageSubjectSelect');
+      const val = sel?.value;
+      if (!val) return;
+      const updated = getSubjects().filter((s) => s !== val);
+      writeJSON(courseKey('subjects'), updated);
+      syncSubjectDropdowns();
+      showToast(`Deleted subject "${val}".`, 'info');
+    }
+
+    function saveActiveSession() {
+      const prev = getSession() || {};
+      const validSemesters = getCourseSemesterOptions(currentCourse);
+      const selectedSem = document.getElementById('cfgSemester')?.value || validSemesters[0];
+      const session = {
+        presenterName: (document.getElementById('cfgPresenterName')?.value || '').trim(),
+        presenterEmail: (document.getElementById('cfgPresenterEmail')?.value || '').trim().toLowerCase(),
+        feedbackType: document.getElementById('cfgFeedbackType')?.value || 'Presentation',
+        semester: validSemesters.includes(selectedSem) ? selectedSem : validSemesters[0],
+        subject: document.getElementById('cfgSubject')?.value || '',
+        topic: (document.getElementById('cfgTopic')?.value || '').trim(),
+        timing: (document.getElementById('cfgTiming')?.value || '').trim(),
+        otpWebhook: (document.getElementById('cfgOtpWebhook')?.value || '').trim()
+      };
+      if (!session.presenterName) {
+        showToast('Please enter a Presenter Name.', 'error');
+        return;
+      }
+
+      // If presenter email matches existing records, keep historical rows linked while updating display name
+      if (session.presenterEmail && prev.presenterEmail && session.presenterEmail === prev.presenterEmail) {
+        const rows = getFeedbackRows().map((r) =>
+          (r.presenterEmail || '').toLowerCase() === session.presenterEmail
+            ? { ...r, presenterName: session.presenterName }
+            : r
+        );
+        writeJSON(courseKey('feedback_rows'), rows);
+      }
+
+      writeJSON(courseKey('active_session'), session);
+
+      if (session.otpWebhook) {
+        fetch(session.otpWebhook, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'sync_session', course: currentCourse, session })
+        }).catch(() => {});
+      }
+
+      showToast('Active session saved locally.', 'success');
+      renderAll();
+    }
+
+    function getFilteredAdminRows() {
+      const semFilter = document.getElementById('adminTopSemesterFilter')?.value || 'ALL';
+      const subFilter = document.getElementById('adminTopSubjectFilter')?.value || 'ALL';
+      return getFeedbackRows().filter((r) => {
+        if (semFilter !== 'ALL' && r.semester !== semFilter) return false;
+        if (subFilter !== 'ALL' && r.subject !== subFilter) return false;
+        return true;
+      });
+    }
+
+    function renderAdminAll() {
+      const gate = document.getElementById('adminLockGate');
+      const dash = document.getElementById('adminDashboard');
+      if (!isAdminUnlocked) {
+        gate?.classList.remove('hidden');
+        dash?.classList.add('hidden');
+        return;
+      }
+      gate?.classList.add('hidden');
+      dash?.classList.remove('hidden');
+
+      syncSubjectDropdowns();
+      const session = getSession();
+      if (session) {
+        const setVal = (id, v) => {
+          const el = document.getElementById(id);
+          if (el && !el.value) el.value = v || '';
+        };
+        setVal('cfgPresenterName', session.presenterName);
+        setVal('cfgPresenterEmail', session.presenterEmail);
+        setVal('cfgFeedbackType', session.feedbackType);
+        setVal('cfgSemester', session.semester);
+        setVal('cfgSubject', session.subject);
+        setVal('cfgTopic', session.topic);
+        setVal('cfgTiming', session.timing);
+        setVal('cfgOtpWebhook', session.otpWebhook || '');
+      }
+
+      const filtered = getFilteredAdminRows();
+      const total = filtered.length;
+      const avg = total
+        ? (filtered.reduce((sum, r) => sum + Number(r.overall || 0), 0) / total).toFixed(2)
+        : '0.00';
+      const uniqueReviewers = new Set(filtered.map((r) => r.studentEmail)).size;
+
+      // Group by presenterEmail (fallback to presenterName) so renaming never breaks historical stats
+      const map = new Map();
+      filtered.forEach((r) => {
+        const emailKey = (r.presenterEmail || '').trim().toLowerCase();
+        const groupKey = emailKey || `name:${(r.presenterName || 'Unknown').toLowerCase()}`;
+        const displayName = (session?.presenterEmail && session.presenterEmail.toLowerCase() === emailKey)
+          ? session.presenterName
+          : (r.presenterName || 'Unknown');
+        const item = map.get(groupKey) || {
+          key: emailKey || r.presenterName || 'Unknown',
+          name: displayName,
+          email: emailKey,
+          count: 0,
+          sum: 0,
+          qSums: [0, 0, 0, 0, 0]
+        };
+        item.name = displayName;
+        item.count += 1;
+        item.sum += Number(r.overall || 0);
+        for (let i = 0; i < 5; i++) item.qSums[i] += Number(r.ratings?.[i] || 0);
+        map.set(groupKey, item);
+      });
+
+      const ranked = Array.from(map.values())
+        .map((p) => ({ ...p, avg: p.sum / p.count }))
+        .sort((a, b) => b.avg - a.avg || b.count - a.count);
+
+      document.getElementById('kpiTotalSubmissions').textContent = total;
+      document.getElementById('kpiAvgScore').textContent = avg;
+      document.getElementById('kpiUniqueReviewers').textContent = uniqueReviewers;
+      document.getElementById('kpiTopPerformer').textContent = ranked[0]?.name || 'No data yet';
+      document.getElementById('leaderboardCountBadge').textContent = `${ranked.length} Presenters`;
+
+      const lbContainer = document.getElementById('leaderboardContainer');
+      if (lbContainer) {
+        lbContainer.innerHTML = ranked.length
+          ? ranked.map((p, i) => `
+            <div class="p-4 rounded-2xl border ${i === 0 ? 'border-amber-400 bg-amber-50/40' : 'border-[#e5d8ca] bg-[#faf6f2]'} space-y-3">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <span class="inline-block px-2.5 py-0.5 rounded-lg bg-[#1e3a8a] text-white text-xs font-extrabold">#${i + 1}</span>
+                  <div class="text-base font-extrabold text-[#1e293b] mt-1">${p.name}</div>
+                  <div class="text-xs text-[#786457]">${p.email ? `${p.email} • ` : ''}${p.count} review(s) • Avg ${p.avg.toFixed(2)} / 5.00</div>
+                </div>
+                <div class="flex flex-wrap gap-1.5">
+                  <button type="button" onclick="openStatsModal('${encodeURIComponent(p.key)}')" class="px-3 py-1.5 rounded-xl bg-white border border-[#d6c7b8] text-xs font-bold text-[#1e3a8a]">
+                    View Stats
+                  </button>
+                  <button type="button" onclick="downloadPresenterCSVFor('${encodeURIComponent(p.key)}')" class="px-3 py-1.5 rounded-xl bg-[#15803d] text-white text-xs font-bold">
+                    Download Your Stat
+                  </button>
+                </div>
+              </div>
+              <div class="grid grid-cols-5 gap-1 text-[11px] text-center bg-white rounded-xl p-2 border border-[#e8dcd0]">
+                ${p.qSums.map((qs, qi) => `<div><span class="font-bold">Q${qi + 1}:</span> ${(qs / p.count).toFixed(1)}</div>`).join('')}
+              </div>
+            </div>
+          `).join('')
+          : '<div class="text-sm text-[#786457]">No presenter feedback matches this filter.</div>';
+      }
+
+      populateAdminTableFilters(filtered);
+      renderAdminTable(filtered);
+      renderQuestionsEditor();
+      renderRecoveryAndStudents();
+    }
+
+    function openStatsModal(encodedKey) {
+      const key = decodeURIComponent(encodedKey);
+      const stats = computePresenterStats(key);
+      document.getElementById('statsModalTitle').textContent = stats.displayName;
+      document.getElementById('statsModalSubtitle').textContent = `${currentCourse} • ${key}`;
+      document.getElementById('statsModalBody').innerHTML = `
+        <div class="p-3 rounded-2xl bg-[#faf6f2] border border-[#e5d8ca]">
+          <div class="text-[11px] text-[#786457] font-bold">Reviews</div>
+          <div class="text-xl font-extrabold text-[#1e3a8a]">${stats.count}</div>
+        </div>
+        <div class="p-3 rounded-2xl bg-[#faf6f2] border border-[#e5d8ca]">
+          <div class="text-[11px] text-[#786457] font-bold">Average</div>
+          <div class="text-xl font-extrabold text-[#1e3a8a]">${stats.avg.toFixed(2)}</div>
+        </div>
+        <div class="p-3 rounded-2xl bg-[#faf6f2] border border-[#e5d8ca]">
+          <div class="text-[11px] text-[#786457] font-bold">Consistency</div>
+          <div class="text-xl font-extrabold text-emerald-700">${stats.consistency}%</div>
+        </div>
+      `;
+      document.getElementById('statsModalQuestions').innerHTML = stats.qAvgs.map((v, i) => `
+        <div class="p-2.5 rounded-xl bg-[#eff6ff]">
+          <div class="text-[11px] font-bold text-[#1e3a8a]">Q${i + 1}</div>
+          <div class="text-sm font-extrabold">${v.toFixed(2)}</div>
+        </div>
+      `).join('');
+      document.getElementById('presenterStatsModal')?.classList.remove('hidden');
+    }
+
+    function closeStatsModal() {
+      document.getElementById('presenterStatsModal')?.classList.add('hidden');
+    }
+
+    function populateAdminTableFilters(rows) {
+      const months = Array.from(new Set(rows.map((r) => r.month).filter(Boolean)));
+      const presenters = Array.from(new Set(rows.map((r) => r.presenterName).filter(Boolean)));
+      const reviewers = Array.from(new Set(rows.map((r) => r.studentEmail).filter(Boolean)));
+
+      const fill = (id, label, list) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const prev = el.value;
+        el.innerHTML = `<option value="ALL">${label}</option>${list.map((v) => `<option value="${v}">${v}</option>`).join('')}`;
+        if (prev === 'ALL' || list.includes(prev)) el.value = prev;
+      };
+      fill('filterMonth', 'All Months', months);
+      fill('filterPresenter', 'All Presenters', presenters);
+      fill('filterReviewer', 'All Reviewers', reviewers);
+    }
+
+    function renderAdminTable(baseRows = null) {
+      const rows = baseRows || getFilteredAdminRows();
+      const month = document.getElementById('filterMonth')?.value || 'ALL';
+      const presenter = document.getElementById('filterPresenter')?.value || 'ALL';
+      const reviewer = document.getElementById('filterReviewer')?.value || 'ALL';
+      const search = (document.getElementById('adminSearchInput')?.value || '').trim().toLowerCase();
+
+      const visible = rows.filter((r) => {
+        if (month !== 'ALL' && r.month !== month) return false;
+        if (presenter !== 'ALL' && r.presenterName !== presenter) return false;
+        if (reviewer !== 'ALL' && r.studentEmail !== reviewer) return false;
+        if (search) {
+          const hay = `${r.uniqueId} ${r.studentEmail} ${r.presenterName} ${r.subject} ${r.semester}`.toLowerCase();
+          if (!hay.includes(search)) return false;
+        }
+        return true;
+      });
+
+      const tbody = document.getElementById('adminTableBody');
+      if (!tbody) return;
+      tbody.innerHTML = visible.length
+        ? visible.map((r) => `
+          <tr>
+            <td class="px-3 py-2.5 font-mono font-bold">${r.uniqueId}</td>
+            <td class="px-3 py-2.5">${r.studentEmail}</td>
+            <td class="px-3 py-2.5">${r.className}</td>
+            <td class="px-3 py-2.5">${r.semester}</td>
+            <td class="px-3 py-2.5 font-mono">${r.studentPassword || ''}</td>
+            <td class="px-3 py-2.5">${r.presenterName}</td>
+            <td class="px-3 py-2.5">${r.ratings?.[0] ?? ''}</td>
+            <td class="px-3 py-2.5">${r.ratings?.[1] ?? ''}</td>
+            <td class="px-3 py-2.5">${r.ratings?.[2] ?? ''}</td>
+            <td class="px-3 py-2.5">${r.ratings?.[3] ?? ''}</td>
+            <td class="px-3 py-2.5">${r.ratings?.[4] ?? ''}</td>
+            <td class="px-3 py-2.5 font-bold text-[#1e3a8a]">${r.overall}</td>
+            <td class="px-3 py-2.5">
+              <button type="button" onclick="deleteFeedbackRow('${r.uniqueId}')" class="px-2.5 py-1 rounded-lg bg-red-50 text-red-700 font-bold hover:bg-red-100">
+                Delete
+              </button>
+            </td>
+          </tr>
+        `).join('')
+        : `<tr><td colspan="13" class="px-4 py-6 text-center text-[#786457]">No feedback rows found.</td></tr>`;
+    }
+
+    function deleteFeedbackRow(uniqueId) {
+      const updated = getFeedbackRows().filter((r) => r.uniqueId !== uniqueId);
+      writeJSON(courseKey('feedback_rows'), updated);
+      showToast(`Deleted row ${uniqueId}.`, 'info');
+      renderAdminAll();
+    }
+
+    function clearAllRows() {
+      writeJSON(courseKey('feedback_rows'), []);
+      showToast('Cleared all feedback rows for this department.', 'info');
+      renderAdminAll();
+    }
+
+    function exportAdminCSV() {
+      const rows = getFeedbackRows();
+      const header = ['ID', 'Date', 'Month', 'Name', 'Email', 'Password', 'Class', 'Semester', 'Presenter', 'Presenter Email', 'Subject', 'Topic', 'Q1', 'Q2', 'Q3', 'Q4', 'Q5', 'Overall', 'Comments'];
+      const lines = [header.join(',')];
+      rows.forEach((r) => {
+        lines.push([
+          r.uniqueId, r.date, r.month,
+          `"${(r.studentName || '').replace(/"/g, '""')}"`,
+          r.studentEmail, r.studentPassword || '', r.className, r.semester,
+          `"${(r.presenterName || '').replace(/"/g, '""')}"`,
+          r.presenterEmail || '',
+          `"${(r.subject || '').replace(/"/g, '""')}"`,
+          `"${(r.topic || '').replace(/"/g, '""')}"`,
+          r.ratings?.[0] ?? '', r.ratings?.[1] ?? '', r.ratings?.[2] ?? '', r.ratings?.[3] ?? '', r.ratings?.[4] ?? '',
+          r.overall,
+          `"${(r.comments || '').replace(/"/g, '""')}"`
+        ].join(','));
+      });
+      downloadCSVWithBOM(`${currentCourse.replace(/\s+/g, '_')}_feedback_sheet.csv`, lines);
+    }
+
+    function copyAdminTable() {
+      const rows = getFeedbackRows();
+      const text = rows.map((r) => `${r.uniqueId}\t${r.studentEmail}\t${r.semester}\t${r.presenterName}\t${r.overall}`).join('\n');
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Table summary copied to clipboard.', 'success');
+      } catch (_) {
+        showToast('Copy failed in this browser.', 'error');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function renderQuestionsEditor() {
+      const box = document.getElementById('customQuestionsEditor');
+      if (!box) return;
+      const questions = getQuestions();
+      box.innerHTML = questions.map((q, idx) => `
+        <div class="p-3 rounded-2xl border border-[#e5d8ca] bg-[#faf6f2] space-y-2">
+          <input
+            type="text"
+            value="${q.title.replace(/"/g, '&quot;')}"
+            onchange="updateQuestion(${idx}, 'title', this.value)"
+            class="w-full px-3 py-2 rounded-xl border border-[#d6c7b8] bg-white text-sm font-semibold"
+          />
+          <input
+            type="text"
+            value="${(q.hint || '').replace(/"/g, '&quot;')}"
+            onchange="updateQuestion(${idx}, 'hint', this.value)"
+            class="w-full px-3 py-2 rounded-xl border border-[#d6c7b8] bg-white text-xs"
+          />
+        </div>
+      `).join('');
+    }
+
+    function updateQuestion(idx, field, val) {
+      const qs = getQuestions();
+      if (!qs[idx]) return;
+      qs[idx][field] = val;
+      writeJSON(courseKey('questions'), qs);
+      renderStudentPanel();
+    }
+
+    function addCustomQuestion() {
+      const qs = getQuestions();
+      qs.push({ title: `${qs.length + 1}. Additional Criterion`, hint: 'Custom evaluation criterion added by Admin.' });
+      writeJSON(courseKey('questions'), qs);
+      renderQuestionsEditor();
+      renderStudentPanel();
+    }
+
+    function resetDefaultQuestions() {
+      writeJSON(courseKey('questions'), [...DEFAULT_QUESTIONS]);
+      renderQuestionsEditor();
+      renderStudentPanel();
+      showToast('Rating questions reset to default.', 'info');
+    }
+
+    function renderRecoveryAndStudents() {
+      const reqBox = document.getElementById('recoveryRequestsBox');
+      const reqs = getRecoveryRequests();
+      if (reqBox) {
+        reqBox.innerHTML = reqs.length
+          ? reqs.map((r) => `<div class="px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">Recovery requested: <strong>${r.email}</strong> (${r.requestedAt})</div>`).join('')
+          : '<div class="text-xs text-[#786457]">No pending password recovery requests.</div>';
+      }
+
+      const students = Object.values(getStudents());
+      const body = document.getElementById('registeredStudentsBody');
+      if (body) {
+        body.innerHTML = students.length
+          ? students.map((s) => `
+            <tr>
+              <td class="px-3 py-2.5">${s.name}</td>
+              <td class="px-3 py-2.5">${s.email}</td>
+              <td class="px-3 py-2.5">${s.semester}</td>
+              <td class="px-3 py-2.5 font-mono">${s.password}</td>
+            </tr>
+          `).join('')
+          : `<tr><td colspan="4" class="px-3 py-4 text-center text-[#786457]">No students registered yet.</td></tr>`;
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderCourseGrid();
+    });
+  </script>
+</body>
+</html>
