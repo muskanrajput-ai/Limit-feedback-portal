@@ -742,6 +742,16 @@
           })
         });
       } catch (_) {}
+      // Fallback GET sync in case mobile/proxy drops POST body on Apps Script redirect
+      try {
+        const payload = encodeURIComponent(JSON.stringify({
+          session: session || null,
+          sessionsList: sessionsList || []
+        }));
+        if (payload.length < 3500) {
+          await fetchJsonp(`${APPS_SCRIPT_URL}?action=save_session&course=${encodeURIComponent(currentCourse)}&payload=${payload}&_=${Date.now()}`);
+        }
+      } catch (_) {}
     }
 
     // Subjects & Questions
@@ -1167,6 +1177,12 @@
               headers: { 'Content-Type': 'text/plain;charset=utf-8' },
               body: JSON.stringify({ action: 'submit_feedback', course: currentCourse, record })
             });
+          } catch (_) {}
+          try {
+            const recPayload = encodeURIComponent(JSON.stringify(record));
+            if (recPayload.length < 3500) {
+              await fetchJsonp(`${APPS_SCRIPT_URL}?action=submit_feedback&course=${encodeURIComponent(currentCourse)}&record=${recPayload}&_=${Date.now()}`);
+            }
           } catch (_) {}
         }
       } finally {
