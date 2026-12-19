@@ -352,7 +352,9 @@
               <select id="cfgSemester" onchange="syncSessionSubjectDropdown()" class="px-4 py-2.5 rounded-xl border border-[#d6c7b8] text-sm bg-white"></select>
               <select id="cfgSubject" class="px-4 py-2.5 rounded-xl border border-[#d6c7b8] text-sm bg-white"></select>
               <input id="cfgTopic" type="text" placeholder="Topic Name" class="px-4 py-2.5 rounded-xl border border-[#d6c7b8] text-sm" />
-              <input id="cfgTime" type="text" placeholder="Date / Time (e.g. 10:05 AM - 10:15 AM)" class="px-4 py-2.5 rounded-xl border border-[#d6c7b8] text-sm" />
+              <input id="cfgDate" type="date" class="px-4 py-2.5 rounded-xl border border-[#d6c7b8] text-sm bg-white" />
+              <input id="cfgStartTime" type="time" class="px-4 py-2.5 rounded-xl border border-[#d6c7b8] text-sm bg-white" />
+              <input id="cfgEndTime" type="time" class="px-4 py-2.5 rounded-xl border border-[#d6c7b8] text-sm bg-white" />
             </div>
             <button type="button" onclick="saveActiveSession()" class="px-6 py-3 rounded-xl bg-[#7f1d1d] hover:bg-[#991b1b] text-white text-sm font-bold transition shadow-sm">
               Save &amp; Activate Session
@@ -483,7 +485,7 @@
   </div>
 
   <script>
-    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzHor77IcEKd3Ef5f0AnsO3eSyPb5xCP5YRsA1usWWaQWe5ipj7rsgT9fYHqvMHK_5W/exec';
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycby016zcNKfnBRcWvnfimZ2RTtCMtxkirf7LdktPBq45iTxpSBrRNCtPDnghRCsj1B99/exec';
 
     const COURSES = [
       { id: 'dpharma', name: 'D. Pharma', semesters: 4, passcode: 'dpharma@limit', desc: 'Diploma in Pharmacy' },
@@ -780,13 +782,19 @@
       writeJSON(keyFor('feedbacks'), feedbacks);
 
       try {
-        fetch(APPS_SCRIPT_URL, {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 8000);
+        await fetch(APPS_SCRIPT_URL, {
           method: 'POST',
           mode: 'no-cors',
-          headers: { 'Content-Type': 'application/json' },
+          signal: controller.signal,
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({ action: 'sync_feedback', course: currentCourse.name, ...record })
-        });
-      } catch (e) {}
+        }).catch(() => {});
+        clearTimeout(timer);
+      } catch (e) {
+        // Offline-first portal: local storage already saved the feedback safely
+      }
 
       document.getElementById('stuComments').value = '';
       renderStudentView();
@@ -823,6 +831,7 @@
       };
 
       try {
+        // Primary POST to Apps Script (no-cors avoids browser preflight blocks on redirects)
         await fetch(APPS_SCRIPT_URL, {
           method: 'POST',
           mode: 'no-cors',
@@ -830,11 +839,11 @@
           body: JSON.stringify(payload)
         });
 
-        // Secondary GET beacon in case the Apps Script doPost route is not bound
+        // Secondary GET fallback in case the deployed script only implements doGet
         const fallbackUrl = `${APPS_SCRIPT_URL}?action=send_otp&email=${encodeURIComponent(email)}&otp=${encodeURIComponent(generatedOtp)}&course=${encodeURIComponent(currentCourse.name)}`;
-        fetch(fallbackUrl, { mode: 'no-cors' }).catch(() => {});
+        await fetch(fallbackUrl, { mode: 'no-cors' }).catch(() => {});
 
-        showToast('OTP request sent to ' + email + ' via feedbackportal23@gmail.com. Check Inbox & Spam (if still missing, re-deploy Apps Script with "Who has access: Anyone").');
+        showToast('OTP sent request triggered for ' + email + '. Check Inbox & Spam. If still not received, paste Code.gs into feedbackportal23@gmail.com Apps Script & re-deploy as "Anyone".');
       } catch (err) {
         showToast('Could not reach OTP mail service. Check your internet connection.', true);
       }
@@ -1089,7 +1098,9 @@
         document.getElementById('cfgPresenterEmail').value = sess.presenterEmail || '';
         document.getElementById('cfgSemester').value = sess.semester || '';
         document.getElementById('cfgTopic').value = sess.topic || '';
-        document.getElementById('cfgTime').value = sess.time || '';
+        document.getElementById('cfgDate').value = sess.date || '';
+        document.getElementById('cfgStartTime').value = sess.startTime || '';
+        document.getElementById('cfgEndTime').value = sess.endTime || '';
         const typeSel = document.getElementById('cfgSessionType');
         const customInput = document.getElementById('cfgCustomType');
         const standardTypes = ['Presentation', 'Workshop', 'Seminar', 'Guest Lecture'];
@@ -1103,7 +1114,12 @@
         toggleCustomSessionType();
       }
       syncSessionSubjectDropdown();
-      if (sess && sess.subject) document.getElementById('cfgSubject').value = sess.subject;
+      if (sess && sess.subject) {
+        const subjSel = document.getElementById('cfgSubject');
+        if ([...subjSel.options].some(o => o.value === sess.subject)) {
+          subjSel.value = sess.subject;
+        }
+      }
       if (!document.getElementById('subjMgrSem').value) document.getElementById('subjMgrSem').value = '1';
       renderSubjectList();
       renderConfiguredSessions();
@@ -1116,79 +1132,221 @@
       return readJSON(keyFor('subjects_by_sem'), {});
     }
 
+    function normalizeSemKey(sem) {
+      return String(sem || '').trim();
+    }
+
     function syncSessionSubjectDropdown() {
-      const sem = document.getElementById('cfgSemester').value;
-      const list = (getSubjectsBySem()[sem] || []);
+      const sem = normalizeSemKey(document.getElementById('cfgSemester').value);
+      const map = getSubjectsBySem();
+      const list = Array.isArray(map[sem]) ? map[sem] : [];
       const sel = document.getElementById('cfgSubject');
-      sel.innerHTML = list.length
-        ? list.map(s => `<option value="${s}">${s}</option>`).join('')
-        : '<option value="">No subjects in this semester</option>';
+      if (!sel) return;
+
+      if (list.length) {
+        sel.innerHTML = list.map(s => `<option value="${s.replace(/"/g, '&quot;')}">${s}</option>`).join('');
+      } else if (sem) {
+        sel.innerHTML = `<option value="">No subjects in ${semLabel(Number(sem))} (Add below)</option>`;
+      } else {
+        sel.innerHTML = '<option value="">Select Semester first</option>';
+      }
     }
 
     function renderSubjectList() {
-      const sem = document.getElementById('subjMgrSem').value || '1';
-      const list = getSubjectsBySem()[sem] || [];
+      const sem = normalizeSemKey(document.getElementById('subjMgrSem').value || '1');
+      const map = getSubjectsBySem();
+      const list = Array.isArray(map[sem]) ? map[sem] : [];
       const box = document.getElementById('subjMgrList');
+      if (!box) return;
       if (!list.length) {
         box.innerHTML = `<span class="text-xs text-[#786457]">No subjects added for ${semLabel(Number(sem))} yet.</span>`;
         return;
       }
-      box.innerHTML = list.map((s, idx) => `
-        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#faf6f1] text-[#261d17] text-xs font-bold border border-[#d6c7b8]">
-          ${s}
-          <button type="button" onclick="editSemesterSubject('${sem}', ${idx})" class="text-[#786457] hover:text-[#261d17] font-bold underline text-[10px]">Edit</button>
-          <button type="button" onclick="deleteSemesterSubject('${sem}', '${s.replace(/'/g, "\\'")}')" class="text-[#991b1b] hover:text-[#7f1d1d] font-extrabold">×</button>
+      box.innerHTML = list.map((subj, idx) => `
+        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#faf6f1] border border-[#d6c7b8] text-xs font-bold text-[#261d17]">
+          ${subj}
+          <button type="button" onclick="editSemesterSubject('${sem}', ${idx})" class="text-[#1e3a8a] hover:underline font-bold">Edit</button>
+          <button type="button" onclick="deleteSemesterSubject('${sem}', ${idx})" class="text-[#991b1b] hover:text-[#7f1d1d] font-extrabold">×</button>
         </span>
       `).join('');
     }
 
-    function editSemesterSubject(sem, idx) {
-      const map = getSubjectsBySem();
-      const oldName = (map[sem] || [])[idx];
-      if (!oldName) return;
-      const newName = window.prompt(`Rename subject for ${semLabel(Number(sem))}:`, oldName);
-      if (newName === null) return;
-      const trimmed = newName.trim();
-      if (!trimmed) return showToast('Subject name cannot be empty.', true);
-      map[sem][idx] = trimmed;
-      writeJSON(keyFor('subjects_by_sem'), map);
-      const sess = readJSON(keyFor('session'), null);
-      if (sess && String(sess.semester) === String(sem) && sess.subject === oldName) {
-        sess.subject = trimmed;
-        writeJSON(keyFor('session'), sess);
-        updateActiveSessionBanner();
-      }
-      renderSubjectList();
-      syncSessionSubjectDropdown();
-      onAdminFilterSemChange();
-      updateSyncTimestamp();
-      showToast(`Updated "${oldName}" to "${trimmed}".`);
-    }
-
     function addSemesterSubject() {
-      const sem = document.getElementById('subjMgrSem').value;
-      const name = document.getElementById('subjMgrInput').value.trim();
-      if (!sem || !name) return showToast('Select a semester and enter a subject name.', true);
+      const sem = normalizeSemKey(document.getElementById('subjMgrSem').value || '1');
+      const input = document.getElementById('subjMgrInput');
+      const name = input ? input.value.trim() : '';
+      if (!name) return showToast('Please enter a subject name.', true);
       const map = getSubjectsBySem();
-      map[sem] = map[sem] || [];
-      if (map[sem].includes(name)) return showToast('Subject already exists in this semester.', true);
-      map[sem].push(name);
+      const list = Array.isArray(map[sem]) ? map[sem] : [];
+      if (!list.some(s => s.toLowerCase() === name.toLowerCase())) {
+        list.push(name);
+      }
+      map[sem] = list;
       writeJSON(keyFor('subjects_by_sem'), map);
-      document.getElementById('subjMgrInput').value = '';
+      input.value = '';
       renderSubjectList();
-      syncSessionSubjectDropdown();
-      onAdminFilterSemChange();
+
+      // Keep session semester in sync with the semester where subject was added if not yet chosen
+      const cfgSemEl = document.getElementById('cfgSemester');
+      if (!cfgSemEl.value) {
+        cfgSemEl.value = sem;
+      }
+      if (normalizeSemKey(cfgSemEl.value) === sem) {
+        syncSessionSubjectDropdown();
+      }
+      updateSyncTimestamp();
       showToast(`Added "${name}" to ${semLabel(Number(sem))}.`);
     }
 
-    function deleteSemesterSubject(sem, name) {
+    function editSemesterSubject(sem, idx) {
+      const semKey = normalizeSemKey(sem);
       const map = getSubjectsBySem();
-      map[sem] = (map[sem] || []).filter(s => s !== name);
+      const list = Array.isArray(map[semKey]) ? map[semKey] : [];
+      const currentName = list[idx];
+      if (!currentName) return;
+      const updated = prompt('Edit subject name:', currentName);
+      if (updated === null) return;
+      const clean = updated.trim();
+      if (!clean) return showToast('Subject name cannot be empty.', true);
+      list[idx] = clean;
+      map[semKey] = list;
+      writeJSON(keyFor('subjects_by_sem'), map);
+      const sess = readJSON(keyFor('session'), null);
+      if (sess && normalizeSemKey(sess.semester) === semKey && sess.subject === currentName) {
+        sess.subject = clean;
+        writeJSON(keyFor('session'), sess);
+        updateActiveSessionBanner();
+        renderStudentView();
+      }
+      renderSubjectList();
+      if (normalizeSemKey(document.getElementById('cfgSemester').value) === semKey) {
+        syncSessionSubjectDropdown();
+      }
+      updateSyncTimestamp();
+      showToast(`Updated subject to "${clean}".`);
+    }
+
+    function deleteSemesterSubject(sem, idx) {
+      const semKey = normalizeSemKey(sem);
+      const map = getSubjectsBySem();
+      const list = Array.isArray(map[semKey]) ? map[semKey] : [];
+      const removed = list.splice(idx, 1)[0];
+      map[semKey] = list;
       writeJSON(keyFor('subjects_by_sem'), map);
       renderSubjectList();
-      syncSessionSubjectDropdown();
+      if (normalizeSemKey(document.getElementById('cfgSemester').value) === semKey) {
+        syncSessionSubjectDropdown();
+      }
+      updateSyncTimestamp();
+      showToast(`Removed "${removed || 'subject'}" from ${semLabel(Number(semKey))}.`);
+    }
+
+    function onAdminFilterSemChange() {
+      const semVal = document.getElementById('adminFilterSem').value || 'ALL';
+      const feedbacks = readJSON(keyFor('feedbacks'), []);
+      const subjects = [...new Set(
+        feedbacks
+          .filter(f => semVal === 'ALL' || String(f.semester) === String(semVal))
+          .map(f => f.subject)
+          .filter(Boolean)
+      )];
+      const subjSel = document.getElementById('adminFilterSubj');
+      const prev = subjSel.value;
+      subjSel.innerHTML = '<option value="ALL">All Subjects</option>' + subjects.map(s => `<option value="${s}">${s}</option>`).join('');
+      if ([...subjSel.options].some(o => o.value === prev)) subjSel.value = prev;
+      renderAdminDashboard();
+    }
+
+    function getFilteredFeedbacks() {
+      const semVal = document.getElementById('adminFilterSem').value || 'ALL';
+      const subjVal = document.getElementById('adminFilterSubj').value || 'ALL';
+      return readJSON(keyFor('feedbacks'), []).filter(f => {
+        const semOk = semVal === 'ALL' || String(f.semester) === String(semVal);
+        const subjOk = subjVal === 'ALL' || f.subject === subjVal;
+        return semOk && subjOk;
+      });
+    }
+
+    function renderAdminDashboard() {
+      const rows = getFilteredFeedbacks();
+      const total = rows.length;
+      const avg = total ? (rows.reduce((s, r) => s + Number(r.avg || 0), 0) / total) : 0;
+      const uniqueReviewers = new Set(rows.map(r => (r.studentEmail || r.studentName || '').toLowerCase()).filter(Boolean)).size;
+
+      const byPresenter = {};
+      rows.forEach(r => {
+        const key = (r.presenterEmail || r.presenterName || 'unknown').toLowerCase();
+        if (!byPresenter[key]) byPresenter[key] = { email: r.presenterEmail || key, name: r.presenterName || key, rows: [] };
+        byPresenter[key].rows.push(r);
+      });
+
+      const ranked = Object.values(byPresenter)
+        .map(p => {
+          const stats = computePresenterStats(p.email, p.rows);
+          return { ...p, count: stats.count, overall: stats.overall, q: stats.q, topic: p.rows[p.rows.length - 1].topic || p.rows[p.rows.length - 1].subject || '' };
+        })
+        .sort((a, b) => b.overall - a.overall || b.count - a.count);
+
+      document.getElementById('kpiTotal').textContent = total;
+      document.getElementById('kpiAvg').textContent = avg.toFixed(2);
+      document.getElementById('kpiReviewers').textContent = uniqueReviewers;
+      document.getElementById('kpiTop').textContent = ranked.length ? `#1 ${ranked[0].name} (${ranked[0].overall.toFixed(2)})` : '—';
+      document.getElementById('leaderboardCountBadge').textContent = `${ranked.length} Presenter${ranked.length === 1 ? '' : 's'}`;
+
+      const lb = document.getElementById('adminLeaderboard');
+      if (!ranked.length) {
+        lb.innerHTML = '<p class="text-xs text-[#786457]">No feedback submissions for the selected filter yet.</p>';
+      } else {
+        lb.innerHTML = ranked.map((p, i) => {
+          const badge = i === 0 ? '#1 Top Performer' : i === 1 ? '#2 Runner-Up' : i === 2 ? '#3 Third Place' : `Rank #${i + 1}`;
+          return `
+            <div class="rounded-2xl border ${i === 0 ? 'border-[#f59e0b] bg-[#fffbeb]' : 'border-[#e2e8f0] bg-[#f8fafc]'} p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <div class="flex items-start gap-3">
+                <div class="h-9 w-9 rounded-xl ${i === 0 ? 'bg-[#d97706]' : 'bg-[#1e3a8a]'} text-white flex items-center justify-center text-xs font-extrabold shrink-0">#${i + 1}</div>
+                <div>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-sm font-extrabold text-[#0f172a]">${p.name}</span>
+                    <span class="px-2 py-0.5 rounded-full bg-white border border-[#e2e8f0] text-[10px] font-bold text-[#334155]">${badge}</span>
+                  </div>
+                  <div class="text-[11px] text-[#64748b] mt-0.5">${p.topic ? 'Topic: ' + p.topic + ' • ' : ''}${p.count} review(s)</div>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-base font-extrabold text-[#1e3a8a] mr-1">${p.overall.toFixed(2)} / 5.00</span>
+                <button type="button" onclick="openStatsModal('${p.email.replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-xl bg-[#eff6ff] hover:bg-[#dbeafe] text-[#1e3a8a] text-xs font-bold">View Stats</button>
+                <button type="button" onclick="downloadPresenterPrivacyCsv('${p.email.replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-xl bg-[#ecfdf5] hover:bg-[#d1fae5] text-[#047857] text-xs font-bold">Download Your Stat</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const tbody = document.getElementById('adminRecordsBody');
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="py-4 text-center text-[#786457]">No records found.</td></tr>';
+      } else {
+        tbody.innerHTML = rows.slice().reverse().map(r => `
+          <tr class="border-b border-[#f1f5f9]">
+            <td class="py-2.5 pr-3 font-mono font-bold text-[#1e3a8a]">${r.id}</td>
+            <td class="py-2.5 pr-3">${r.studentName || r.studentEmail}</td>
+            <td class="py-2.5 pr-3 font-semibold">${r.presenterName}</td>
+            <td class="py-2.5 pr-3">${semLabel(Number(r.semester))} • ${r.subject}</td>
+            <td class="py-2.5 pr-3 font-extrabold text-[#059669]">${Number(r.avg || 0).toFixed(2)}</td>
+            <td class="py-2.5 text-right">
+              <button type="button" onclick="deleteFeedbackRecord('${r.id}')" class="px-2.5 py-1 rounded-lg bg-[#fef2f2] hover:bg-[#fee2e2] text-[#991b1b] font-bold border border-[#fecaca]">Delete</button>
+            </td>
+          </tr>
+        `).join('');
+      }
+    }
+
+    function deleteFeedbackRecord(id) {
+      const all = readJSON(keyFor('feedbacks'), []);
+      const filtered = all.filter(r => r.id !== id);
+      writeJSON(keyFor('feedbacks'), filtered);
       onAdminFilterSemChange();
-      showToast(`Deleted "${name}" from ${semLabel(Number(sem))}.`);
+      updateSyncTimestamp();
+      showToast('Feedback record deleted.');
     }
 
     function saveActiveSession() {
@@ -1198,15 +1356,18 @@
       const presenterName = document.getElementById('cfgPresenterName').value.trim();
       const presenterEmail = document.getElementById('cfgPresenterEmail').value.trim().toLowerCase();
       const semester = document.getElementById('cfgSemester').value;
-      const subject = document.getElementById('cfgSubject').value;
+      const subject = document.getElementById('cfgSubject').value || document.getElementById('cfgTopic').value.trim() || 'General';
       const topic = document.getElementById('cfgTopic').value.trim();
-      const time = document.getElementById('cfgTime').value.trim();
+      const date = document.getElementById('cfgDate').value;
+      const startTime = document.getElementById('cfgStartTime').value;
+      const endTime = document.getElementById('cfgEndTime').value;
+      const time = [date, startTime && endTime ? `${startTime} - ${endTime}` : (startTime || endTime)].filter(Boolean).join(' • ');
 
-      if (!presenterName || !presenterEmail || !presenterEmail.includes('@') || !semester || !subject) {
-        return showToast('Please fill Presenter Name, valid Email, Semester, and Subject.', true);
+      if (!presenterName || !presenterEmail || !presenterEmail.includes('@') || !semester) {
+        return showToast('Please fill Presenter Name, valid Email, and Semester.', true);
       }
 
-      const sess = { sessionType, presenterName, presenterEmail, semester, subject, topic, time };
+      const sess = { sessionType, presenterName, presenterEmail, semester, subject, topic, date, startTime, endTime, time };
       writeJSON(keyFor('session'), sess);
       const list = readJSON(keyFor('sessions_list'), []);
       const exists = list.some(s => s.presenterEmail === presenterEmail && s.subject === subject && s.topic === topic);
@@ -1219,101 +1380,6 @@
       renderStudentView();
       updateSyncTimestamp();
       showToast('Active session saved for ' + presenterName + ' (' + sessionType + ').');
-    }
-
-    function onAdminFilterSemChange() {
-      const sem = document.getElementById('adminFilterSem').value;
-      const subjSel = document.getElementById('adminFilterSubj');
-      const map = getSubjectsBySem();
-      let subs = [];
-      if (sem === 'ALL') {
-        subs = [...new Set(Object.values(map).flat())];
-      } else {
-        subs = map[sem] || [];
-      }
-      subjSel.innerHTML = '<option value="ALL">All Subjects</option>' + subs.map(s => `<option value="${s}">${s}</option>`).join('');
-      renderAdminDashboard();
-    }
-
-    function getFilteredFeedbacks() {
-      const sem = document.getElementById('adminFilterSem').value;
-      const subj = document.getElementById('adminFilterSubj').value;
-      return readJSON(keyFor('feedbacks'), []).filter(f => {
-        if (sem !== 'ALL' && String(f.semester) !== String(sem)) return false;
-        if (subj !== 'ALL' && f.subject !== subj) return false;
-        return true;
-      });
-    }
-
-    function renderAdminDashboard() {
-      const rows = getFilteredFeedbacks();
-      const emails = [...new Set(rows.map(r => r.presenterEmail.toLowerCase()))];
-      const ranked = emails.map(e => ({ email: e, ...computePresenterStats(e, rows) })).sort((a, b) => b.overall - a.overall);
-
-      const totalEl = document.getElementById('kpiTotal');
-      if (totalEl) {
-        totalEl.textContent = rows.length;
-        const avgAll = rows.length ? (rows.reduce((s, r) => s + Number(r.avg || 0), 0) / rows.length) : 0;
-        document.getElementById('kpiAvg').textContent = avgAll.toFixed(2);
-        document.getElementById('kpiReviewers').textContent = new Set(rows.map(r => r.studentEmail)).size;
-        document.getElementById('kpiTop').textContent = ranked.length ? `#1 ${ranked[0].name} (${ranked[0].overall.toFixed(2)})` : '—';
-        document.getElementById('leaderboardCountBadge').textContent = `${ranked.length} Presenter(s)`;
-      }
-
-      const board = document.getElementById('adminLeaderboard');
-      if (!ranked.length) {
-        board.innerHTML = '<p class="text-xs text-[#786457]">No feedback records match the current filter.</p>';
-      } else {
-        board.innerHTML = ranked.map((p, idx) => {
-          const badge = idx === 0 ? '#1 Top Performer' : idx === 1 ? '#2 Runner-Up' : idx === 2 ? '#3 Third Place' : `Rank #${idx + 1}`;
-          const cardStyle = idx === 0 ? 'border-[#f59e0b] bg-[#fffbeb]' : idx === 1 ? 'border-[#cbd5e1] bg-[#f8fafc]' : idx === 2 ? 'border-[#fdba74] bg-[#fff7ed]' : 'border-[#e5d8ca] bg-[#faf6f1]';
-          const barColor = idx === 0 ? 'bg-[#f59e0b]' : 'bg-[#1e3a8a]';
-          const pct = Math.min(100, Math.round((p.overall / 5) * 100));
-          return `
-            <div class="rounded-2xl border ${cardStyle} p-4 space-y-2.5">
-              <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-                <div>
-                  <div class="flex flex-wrap items-center gap-2">
-                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold ${idx === 0 ? 'bg-[#f59e0b] text-white' : idx === 1 ? 'bg-[#334155] text-white' : idx === 2 ? 'bg-[#ea580c] text-white' : 'bg-[#e2e8f0] text-[#334155]'}">${badge}</span>
-                    <span class="font-extrabold text-[#0f172a]">${p.name}</span>
-                  </div>
-                  <div class="text-xs text-[#64748b] mt-0.5">${p.email} &bull; ${p.count} Review(s) &bull; Overall: <strong>${p.overall.toFixed(2)} / 5.00</strong></div>
-                </div>
-                <div class="flex gap-2 shrink-0">
-                  <button type="button" onclick="openStatsModal('${p.email}')" class="px-3.5 py-2 rounded-xl bg-[#1e3a8a] hover:bg-[#1d4ed8] text-white text-xs font-bold transition">View Stats</button>
-                  <button type="button" onclick="downloadPresenterPrivacyCsv('${p.email}')" class="px-3.5 py-2 rounded-xl bg-[#059669] hover:bg-[#047857] text-white text-xs font-bold transition">Download Your Stat</button>
-                </div>
-              </div>
-              <div class="h-2 w-full rounded-full bg-white/80 overflow-hidden">
-                <div class="h-full rounded-full ${barColor}" style="width:${pct}%"></div>
-              </div>
-            </div>
-          `;
-        }).join('');
-      }
-
-      const tbody = document.getElementById('adminRecordsBody');
-      if (!rows.length) {
-        tbody.innerHTML = '<tr><td colspan="6" class="py-4 text-center text-[#786457]">No records yet.</td></tr>';
-      } else {
-        tbody.innerHTML = rows.map(r => `
-          <tr class="border-b border-[#f1f5f9]">
-            <td class="py-2.5 pr-3 font-mono">${r.id}</td>
-            <td class="py-2.5 pr-3">${r.studentName}</td>
-            <td class="py-2.5 pr-3 font-semibold">${r.presenterName}</td>
-            <td class="py-2.5 pr-3">${semLabel(Number(r.semester))} / ${r.subject}</td>
-            <td class="py-2.5 pr-3 font-extrabold text-[#1e3a8a]">${Number(r.avg).toFixed(2)}</td>
-            <td class="py-2.5 text-right"><button type="button" onclick="deleteFeedbackRow('${r.id}')" class="text-[#991b1b] font-bold hover:underline">Delete</button></td>
-          </tr>
-        `).join('');
-      }
-    }
-
-    function deleteFeedbackRow(id) {
-      const next = readJSON(keyFor('feedbacks'), []).filter(r => r.id !== id);
-      writeJSON(keyFor('feedbacks'), next);
-      renderAdminDashboard();
-      showToast('Record ' + id + ' deleted.');
     }
 
     function openStatsModal(email) {
