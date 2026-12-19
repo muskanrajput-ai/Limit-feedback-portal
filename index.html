@@ -592,7 +592,7 @@
         const prevActive = getCurrentActiveSession(currentCourse);
         const res = await fetch(`${APPS_SCRIPT_URL}?action=get_session&course=${encodeURIComponent(currentCourse)}&_=${Date.now()}`);
         const data = await res.json();
-        if (Date.now() - lastLocalSessionWrite < 4000) return;
+        if (Date.now() - lastSessionActionAt < 4000) return;
         if (!data || !data.ok) return;
         if (Array.isArray(data.sessionsList)) writeJSON(keyFor('sessions_list'), data.sessionsList);
         if (data.session && data.session.presenterName) {
@@ -754,7 +754,7 @@
         list.unshift(session);
       }
       writeJSON(keyFor('sessions_list'), list);
-      lastLocalSessionWrite = Date.now();
+      lastSessionActionAt = Date.now();
       pushRemoteSession(getCurrentActiveSession(currentCourse), list);
       renderConfiguredSessions();
       updateActiveSessionBanner();
