@@ -265,7 +265,12 @@
         <div class="bg-white rounded-2xl border border-[#e5ddd2] p-6 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <h3 class="text-lg font-bold text-[#1f1b18]">Manage Sessions</h3>
-            <span class="text-xs font-semibold text-[#6b1414] bg-[#f4efe8] px-3 py-1 rounded-full">Live Auto-Sync Enabled</span>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-xs font-bold text-white bg-[#6b1414] px-3 py-1 rounded-full">
+                Submissions: <span id="manageSessionsSubCount">0</span>
+              </span>
+              <span class="text-xs font-semibold text-[#6b1414] bg-[#f4efe8] px-3 py-1 rounded-full">Live Auto-Sync Enabled</span>
+            </div>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
@@ -613,6 +618,10 @@
         const nextActive = getCurrentActiveSession(currentCourse);
         updateActiveSessionBanner();
 
+        if (isAdminLoggedIn) {
+          renderAdminView();
+        }
+
         const studentPanel = document.getElementById('panel-student');
         const isStudentOpen = studentPanel && !studentPanel.classList.contains('hidden');
         if (isStudentOpen && JSON.stringify(prevActive || null) !== JSON.stringify(nextActive || null)) {
@@ -630,6 +639,8 @@
               document.getElementById('stuSessSem').textContent = `${semLabel(nextActive.semester)} (Target)`;
               document.getElementById('stuSessSubj').textContent = nextActive.subject || '—';
               document.getElementById('stuSessTopic').textContent = [nextActive.topic, formatSessionTiming(nextActive)].filter(Boolean).join(' • ') || '—';
+              resetStudentFeedbackForm();
+              showToast(`Active session updated: ${nextActive.presenterName}`);
             }
           }
         }
@@ -1170,6 +1181,8 @@
         .sort((a, b) => b.avg - a.avg || b.count - a.count);
 
       document.getElementById('kpiTotalSubmissions').textContent = total;
+      const subBadge = document.getElementById('manageSessionsSubCount');
+      if (subBadge) subBadge.textContent = total;
       document.getElementById('kpiAvgScore').textContent = avg;
       document.getElementById('kpiTopPerformer').textContent = ranked.length ? `${ranked[0].name} (${ranked[0].avg.toFixed(2)})` : '—';
 
@@ -1376,9 +1389,8 @@
     setInterval(() => {
       if (!currentCourse) return;
       const studentPanel = document.getElementById('panel-student');
-      const adminPanel = document.getElementById('panel-admin');
       const isStudentOpen = studentPanel && !studentPanel.classList.contains('hidden');
-      const isAdminOpen = adminPanel && !adminPanel.classList.contains('hidden') && isAdminLoggedIn;
+      const isAdminOpen = isAdminLoggedIn;
       if (isStudentOpen || isAdminOpen) {
         pullRemoteSession().then(() => {
           if (isAdminOpen) renderAdminView();
