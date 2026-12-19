@@ -413,7 +413,7 @@
   </div>
 
   <script>
-    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbygCeA2wJuDqM-WuMufEb3TKaLzXXAvoSPCUEbqLN-OH94Fr7qbz6Sia3hdXdPIJ1pL/exec';
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwWYyVGfRC4ICIRBwbANfz4ckobxiX7pq5vewmCsS9fNotoL8I0RaPVik9n8LrH3q1b/exec';
     const COURSES = [
       { code: 'D. Pharma', name: 'Diploma in Pharmacy', semesters: 4, passcode: 'dpharma@limit' },
       { code: 'B. Pharma', name: 'Bachelor of Pharmacy', semesters: 8, passcode: 'bpharma@limit' },
@@ -607,6 +607,13 @@
         if (Date.now() - lastSessionActionAt < 4000) return;
         if (!data || !data.ok) return;
         if (Array.isArray(data.sessionsList)) writeJSON(keyFor('sessions_list'), data.sessionsList);
+        if (Array.isArray(data.feedbacks)) {
+          const localRecs = readJSON(keyFor('feedbacks'), []);
+          const byId = new Map();
+          data.feedbacks.forEach(r => { if (r && r.id) byId.set(String(r.id), r); });
+          localRecs.forEach(r => { if (r && r.id && !byId.has(String(r.id))) byId.set(String(r.id), r); });
+          writeJSON(keyFor('feedbacks'), Array.from(byId.values()));
+        }
         if (data.session && data.session.presenterName) {
           localStorage.removeItem(keyFor('session_cleared'));
           writeJSON(keyFor('active_session'), data.session);
@@ -1018,9 +1025,33 @@
         const vals = Object.values(currentRatings);
         const ratingsArr = getQuestionsList().map((_, idx) => Number(currentRatings[idx] || 0));
         const avg = Number((vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(2));
+        const sessionKey = String(
+          sess.id ||
+          `${sess.presenterEmail || sess.presenterName || ''}_${sess.semester || ''}_${sess.subject || ''}_${formatSessionTiming(sess)}`
+        ).trim().toLowerCase();
         const records = readJSON(keyFor('feedbacks'), []);
+        const alreadySubmitted = records.some(r => {
+          const sameStudent = String(r.studentEmail || '').trim().toLowerCase() === String(student.email || '').trim().toLowerCase();
+          if (!sameStudent) return false;
+          const recSessionKey = String(
+            r.sessionKey ||
+            `${r.presenterEmail || r.presenterName || ''}_${r.semester || ''}_${r.subject || ''}`
+          ).trim().toLowerCase();
+          return recSessionKey === sessionKey || (
+            String(r.presenterName || '').trim().toLowerCase() === String(sess.presenterName || '').trim().toLowerCase() &&
+            Number(r.semester) === Number(sess.semester) &&
+            String(r.subject || '').trim().toLowerCase() === String(sess.subject || '').trim().toLowerCase() &&
+            r.activeSessionId && sess.id && String(r.activeSessionId) === String(sess.id)
+          );
+        });
+        if (alreadySubmitted) {
+          return showToast('You have already submitted feedback for this active presenter session.', true);
+        }
+
         const record = {
           id: 'FB-' + Date.now().toString().slice(-6),
+          sessionKey,
+          activeSessionId: sess.id || '',
           studentName: student.name,
           studentEmail: student.email,
           semester: Number(sess.semester),
