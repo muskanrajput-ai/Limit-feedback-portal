@@ -267,25 +267,6 @@
             <h3 class="text-lg font-bold text-[#1f1b18]">Manage Sessions</h3>
             <span class="text-xs font-semibold text-[#6b1414] bg-[#f4efe8] px-3 py-1 rounded-full">Live Auto-Sync Enabled</span>
           </div>
-          <div class="bg-white rounded-2xl border border-[#e5ddd2] p-4">
-            <div class="text-xs uppercase font-bold text-[#6b5e53]">Average Score</div>
-            <div id="kpiAvgScore" class="text-2xl font-extrabold text-[#1f1b18] mt-1">0.00</div>
-          </div>
-          <div class="bg-white rounded-2xl border border-[#e5ddd2] p-4">
-            <div class="text-xs uppercase font-bold text-[#6b5e53]">#1 Top Performer</div>
-            <div id="kpiTopPerformer" class="text-sm font-extrabold text-[#15803d] mt-2 truncate">—</div>
-          </div>
-        </div>
-
-        <div class="bg-white rounded-2xl border border-[#e5ddd2] p-6 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <h2 class="text-xl font-bold">Manage Sessions</h2>
-            <div class="flex gap-2 flex-wrap">
-              <button type="button" onclick="syncSheetData()" class="px-3.5 py-2 rounded-xl border border-[#d9cfc2] text-sm font-medium">Sync Data</button>
-              <button type="button" onclick="downloadAdminCsv()" class="px-3.5 py-2 rounded-xl bg-[#15803d] text-white text-sm font-semibold">Download CSV</button>
-              <button type="button" onclick="logoutAdmin()" class="px-3.5 py-2 rounded-xl border border-[#d9cfc2] text-sm font-medium">Logout Admin</button>
-            </div>
-          </div>
 
           <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
             <select id="cfgType" class="px-3 py-2.5 rounded-xl border border-[#d9cfc2] bg-white">
@@ -618,6 +599,10 @@
           data.feedbacks.forEach(r => { if (r && r.id) byId.set(String(r.id), r); });
           localRecs.forEach(r => { if (r && r.id && !byId.has(String(r.id))) byId.set(String(r.id), r); });
           writeJSON(keyFor('feedbacks'), Array.from(byId.values()));
+        }
+        if (data.students && typeof data.students === 'object') {
+          const localStu = readJSON(keyFor('students'), {});
+          writeJSON(keyFor('students'), { ...data.students, ...localStu });
         }
         if (data.session && data.session.presenterName) {
           localStorage.removeItem(keyFor('session_cleared'));
@@ -1088,7 +1073,7 @@
         records.push(record);
         writeJSON(keyFor('feedbacks'), records);
         resetStudentFeedbackForm();
-        showToast('Feedback submitted successfully!');
+        showToast(`Feedback submitted successfully! (Total recorded: ${records.length})`);
 
         if (APPS_SCRIPT_URL) {
           try {
