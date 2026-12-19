@@ -682,10 +682,11 @@
       const sel = document.getElementById('cfgSubject');
       if (!subjects.length) {
         sel.innerHTML = '<option value="General">General (Add subjects in Manager)</option>';
-        return;
+      } else {
+        sel.innerHTML = subjects.map(s => `<option value="${s}">${s}</option>`).join('');
+        if (preferred && subjects.includes(preferred)) sel.value = preferred;
       }
-      sel.innerHTML = subjects.map(s => `<option value="${s}">${s}</option>`).join('');
-      if (preferred && subjects.includes(preferred)) sel.value = preferred;
+      renderConfiguredSessions();
     }
 
     function getQuestionsList() {
@@ -804,10 +805,12 @@
     }
     function renderConfiguredSessions() {
       const active = getCurrentActiveSession(currentCourse);
-      const list = readJSON(keyFor('sessions_list'), []);
+      const selectedSem = Number(document.getElementById('cfgSemester')?.value || 0);
+      const allList = readJSON(keyFor('sessions_list'), []);
+      const list = selectedSem ? allList.filter(s => Number(s.semester) === selectedSem) : allList;
       const el = document.getElementById('configuredSessionsList');
       if (!list.length) {
-        el.innerHTML = '<p class="text-xs text-[#6b5e53]">No sessions added yet.</p>';
+        el.innerHTML = `<p class="text-xs text-[#6b5e53]">No sessions added for ${selectedSem ? semLabel(selectedSem) : 'this semester'} yet.</p>`;
         return;
       }
       el.innerHTML = list.map(s => {
@@ -926,50 +929,54 @@
       btn.classList.add('active');
     }
     async function submitStudentFeedback() {
-      const sess = getCurrentActiveSession(currentCourse);
-      if (!sess) return showToast('No active presentation session is configured by the Admin yet.', true);
-      if (Object.values(currentRatings).some(v => v === 0)) return showToast('Please rate all questions (1–5).', true);
-      const loggedEmail = localStorage.getItem(keyFor('logged_student'));
-      const student = readJSON(keyFor('students'), {})[loggedEmail];
-      if (!student) return;
-      if (Number(student.semester) !== Number(sess.semester)) {
-        return showToast(`Active session is for ${semLabel(sess.semester)}.`, true);
-      }
-      if (isPresenterCurrentlyActive(student.email)) {
-        return showToast('Active presenter cannot submit feedback for their own session.', true);
-      }
+      const btn = document.querySelector('#studentFeedbackBox button[onclick="submitStudentFeedback()"]');
+      if (btn) btn.disabled = true;
+      try {
+        const sess = getCurrentActiveSession(currentCourse);
+        if (!sess) return showToast('No active presentation session is configured by the Admin yet.', true);
+        if (Object.values(currentRatings).some(v => v === 0)) return showToast('Please rate all questions (1–5).', true);
+        const loggedEmail = localStorage.getItem(keyFor('logged_student'));
+        const student = readJSON(keyFor('students'), {})[loggedEmail];
+        if (!student) return showToast('Please login again as a student.', true);
+        if (Number(student.semester) !== Number(sess.semester)) {
+          return showToast(`Active session is for ${semLabel(sess.semester)}.`, true);
+        }
+        if (isPresenterCurrentlyActive(student.email)) {
+          return showToast('Active presenter cannot submit feedback for their own session.', true);
+        }
 
-      const vals = Object.values(currentRatings);
-      const ratingsArr = getQuestionsList().map((_, idx) => Number(currentRatings[idx] || 0));
-      const avg = Number((vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(2));
-      const records = readJSON(keyFor('feedbacks'), []);
-      const record = {
-        id: 'FB-' + Date.now().toString().slice(-6),
-        studentName: student.name,
-        studentEmail: student.email,
-        semester: Number(sess.semester),
-        subject: sess.subject,
-        presenterName: sess.presenterName,
-        presenterEmail: (sess.presenterEmail || '').toLowerCase(),
-        ratings: ratingsArr,
-        avg,
-        comments: document.getElementById('stuComments').value.trim(),
-        createdAt: new Date().toLocaleString()
-      };
-      records.push(record);
-      writeJSON(keyFor('feedbacks'), records);
-      document.getElementById('stuComments').value = '';
-      showToast('Feedback submitted!');
+        const vals = Object.values(currentRatings);
+        const ratingsArr = getQuestionsList().map((_, idx) => Number(currentRatings[idx] || 0));
+        const avg = Number((vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(2));
+        const records = readJSON(keyFor('feedbacks'), []);
+        const record = {
+          id: 'FB-' + Date.now().toString().slice(-6),
+          studentName: student.name,
+          studentEmail: student.email,
+          semester: Number(sess.semester),
+          subject: sess.subject,
+          presenterName: sess.presenterName,
+          presenterEmail: (sess.presenterEmail || '').toLowerCase(),
+          ratings: ratingsArr,
+          avg,
+          comments: document.getElementById('stuComments').value.trim(),
+          createdAt: new Date().toLocaleString()
+        };
+        records.push(record);
+        writeJSON(keyFor('feedbacks'), records);
+        document.getElementById('stuComments').value = '';
+        showToast('Feedback submitted successfully!');
 
-      if (APPS_SCRIPT_URL) {
-        try {
-          await fetch(APPS_SCRIPT_URL, {
+        if (APPS_SCRIPT_URL) {
+          fetch(APPS_SCRIPT_URL, {
             method: 'POST',
             mode: 'no-cors',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             body: JSON.stringify({ action: 'submit_feedback', course: currentCourse, record })
-          });
-        } catch (_) {}
+          }).catch(() => {});
+        }
+      } finally {
+        if (btn) btn.disabled = false;
       }
     }
 
