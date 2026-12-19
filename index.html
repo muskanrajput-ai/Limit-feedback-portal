@@ -493,9 +493,14 @@
           const localStu = readJSON(keyFor('students'), {});
           writeJSON(keyFor('students'), { ...data.students, ...localStu });
         }
-        if (data.session && data.session.presenterName) {
+        const remoteSess =
+          (data.session && data.session.presenterName ? data.session : null) ||
+          (data.activeSession && data.activeSession.presenterName ? data.activeSession : null) ||
+          (Array.isArray(data.sessionsList) ? (data.sessionsList.find(s => s && s.active && s.presenterName) || null) : null);
+
+        if (remoteSess) {
           localStorage.removeItem(keyFor('session_cleared'));
-          writeJSON(keyFor('active_session'), data.session);
+          writeJSON(keyFor('active_session'), remoteSess);
         } else {
           localStorage.removeItem(keyFor('active_session'));
         }
@@ -526,8 +531,10 @@
             sessionSignature(prevActive) !== sessionSignature(nextActive) ||
             (nextActive ? renderedPresenter !== nextPresenter : renderedPresenter !== '' && renderedPresenter !== '—');
 
-          if (student && sessionChanged) {
-            document.getElementById('stuWelcomeText').textContent = `${student.name} (${student.email}) • ${semLabel(student.semester)}`;
+          if (sessionChanged) {
+            if (student) {
+              document.getElementById('stuWelcomeText').textContent = `${student.name} (${student.email}) • ${semLabel(student.semester)}`;
+            }
             const hasSession = !!nextActive;
             document.getElementById('stuSessionInfoCard').classList.toggle('hidden', !hasSession);
             document.getElementById('stuNoSessionWarn').classList.toggle('hidden', hasSession);
