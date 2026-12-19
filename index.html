@@ -197,6 +197,176 @@
         </div>
       </div>
     </section>
+
+    <!-- Presenter Panel -->
+    <section id="panel-presenter" class="hidden space-y-5">
+      <div id="presenterAuthBox" class="bg-white rounded-2xl border border-[#e5ddd2] p-6 max-w-xl mx-auto space-y-4">
+        <h2 class="text-xl font-bold">Presenter OTP Login</h2>
+        <p class="text-sm text-[#6b5e53]">Only Admin-registered presenter emails receive a 2-minute OTP from feedbackportal23@gmail.com.</p>
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input id="presenterEmailInput" type="email" placeholder="Presenter Email" class="flex-1 px-3.5 py-2.5 rounded-xl border border-[#d9cfc2]" />
+          <button type="button" onclick="sendPresenterOtp()" class="px-4 py-2.5 rounded-xl bg-[#15803d] text-white font-semibold hover:bg-[#166534]">
+            Send OTP
+          </button>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input id="presenterOtpInput" type="text" maxlength="6" placeholder="Enter 6-digit OTP" class="flex-1 px-3.5 py-2.5 rounded-xl border border-[#d9cfc2]" />
+          <button type="button" onclick="verifyPresenterOtp()" class="px-4 py-2.5 rounded-xl bg-[#1d4ed8] text-white font-semibold hover:bg-[#1e40af]">
+            Verify OTP
+          </button>
+        </div>
+      </div>
+
+      <div id="presenterDashboardBox" class="hidden bg-white rounded-2xl border border-[#e5ddd2] p-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-bold">Presenter Feedback Dashboard</h2>
+            <p id="presenterLoggedLabel" class="text-sm text-[#6b5e53]"></p>
+          </div>
+          <div class="flex gap-2">
+            <button type="button" onclick="downloadPresenterOwnCsv()" class="px-4 py-2 rounded-xl bg-[#15803d] text-white text-sm font-semibold">
+              Download CSV
+            </button>
+            <button type="button" onclick="presenterLogout()" class="px-4 py-2 rounded-xl border border-[#d9cfc2] text-sm font-medium">
+              Logout
+            </button>
+          </div>
+        </div>
+        <div id="presenterStatsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- Admin Panel -->
+    <section id="panel-admin" class="hidden space-y-5">
+      <div id="adminAuthBox" class="bg-white rounded-2xl border border-[#e5ddd2] p-6 max-w-md mx-auto space-y-3">
+        <h2 class="text-xl font-bold">Admin Login</h2>
+        <p id="adminDeptHint" class="text-xs text-[#6b5e53]">Enter passcode for selected department.</p>
+        <input id="adminPassInput" type="password" placeholder="Enter Department Admin Passcode" class="w-full px-3.5 py-2.5 rounded-xl border border-[#d9cfc2]" />
+        <button type="button" onclick="loginAdmin()" class="w-full py-2.5 rounded-xl bg-[#6b1414] text-white font-semibold hover:bg-[#520f0f]">
+          Login as Admin
+        </button>
+      </div>
+
+      <div id="adminDashboardBox" class="hidden space-y-6">
+        <!-- KPI Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="bg-white rounded-2xl border border-[#e5ddd2] p-5">
+            <div class="text-xs font-bold uppercase tracking-wider text-[#6b5e53]">Total Submissions</div>
+            <div id="kpiTotalSubmissions" class="text-3xl font-extrabold text-[#1f1b18] mt-1">0</div>
+          </div>
+          <div class="bg-white rounded-2xl border border-[#e5ddd2] p-5">
+            <div class="text-xs font-bold uppercase tracking-wider text-[#6b5e53]">Average Score</div>
+            <div id="kpiAvgScore" class="text-3xl font-extrabold text-[#6b1414] mt-1">0.00</div>
+          </div>
+          <div class="bg-white rounded-2xl border border-[#e5ddd2] p-5">
+            <div class="text-xs font-bold uppercase tracking-wider text-[#6b5e53]">#1 Top Performer</div>
+            <div id="kpiTopPerformer" class="text-2xl font-extrabold text-[#15803d] mt-1 truncate">—</div>
+          </div>
+        </div>
+
+        <!-- Manage Sessions -->
+        <div class="bg-white rounded-2xl border border-[#e5ddd2] p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h2 class="text-xl font-bold">Manage Sessions</h2>
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="adminSubmissionPill" class="text-xs font-bold px-3 py-1.5 rounded-full bg-[#6b1414] text-white">Submissions: 0</span>
+              <span class="text-xs font-semibold px-3 py-1.5 rounded-full bg-[#f0fdf4] text-[#15803d] border border-[#bbf7d0]">Live Auto-Sync Enabled</span>
+              <button type="button" onclick="syncSheetData()" class="px-3.5 py-2 rounded-xl border border-[#d9cfc2] text-sm font-medium hover:bg-[#faf7f2]">Sync Data</button>
+              <button type="button" onclick="downloadAdminCsv()" class="px-3.5 py-2 rounded-xl bg-[#15803d] text-white text-sm font-semibold">Download CSV</button>
+              <button type="button" onclick="logoutAdmin()" class="px-3.5 py-2 rounded-xl border border-[#d9cfc2] text-sm font-medium hover:bg-[#faf7f2]">Logout Admin</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <select id="cfgType" class="px-3 py-2.5 rounded-xl border border-[#d9cfc2] bg-white">
+              <option value="Presentation">Presentation</option>
+              <option value="Workshop">Workshop</option>
+              <option value="Seminar">Seminar</option>
+            </select>
+            <input id="cfgPresenter" type="text" placeholder="Presenter Name" class="px-3 py-2.5 rounded-xl border border-[#d9cfc2]" />
+            <input id="cfgEmail" type="email" placeholder="Presenter Email" class="px-3 py-2.5 rounded-xl border border-[#d9cfc2]" />
+            <select id="cfgSemester" onchange="syncSessionSubjectDropdown()" class="px-3 py-2.5 rounded-xl border border-[#d9cfc2] bg-white"></select>
+            <select id="cfgSubject" class="px-3 py-2.5 rounded-xl border border-[#d9cfc2] bg-white"></select>
+            <input id="cfgTopic" type="text" placeholder="Topic / Room (e.g. CRC)" class="px-3 py-2.5 rounded-xl border border-[#d9cfc2]" />
+            <input id="cfgDate" type="date" class="px-3 py-2.5 rounded-xl border border-[#d9cfc2] bg-white" />
+            <input id="cfgStartTime" type="time" class="px-3 py-2.5 rounded-xl border border-[#d9cfc2] bg-white" />
+            <input id="cfgEndTime" type="time" class="px-3 py-2.5 rounded-xl border border-[#d9cfc2] bg-white" />
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="saveActiveSession(true)" class="px-4 py-2.5 rounded-xl bg-[#6b1414] text-white text-sm font-semibold hover:bg-[#520f0f]">
+              Save &amp; Activate Session
+            </button>
+            <button type="button" onclick="saveActiveSession(false)" class="px-4 py-2.5 rounded-xl border border-[#d9cfc2] text-sm font-semibold hover:bg-[#faf7f2]">
+              Add to List (Inactive)
+            </button>
+            <button type="button" onclick="clearActiveSession()" class="px-4 py-2.5 rounded-xl border border-[#fecaca] text-[#991b1b] text-sm font-semibold hover:bg-[#fef2f2]">
+              Deactivate Current
+            </button>
+          </div>
+          <div id="configuredSessionsList" class="space-y-2 pt-2"></div>
+        </div>
+
+        <!-- Managers -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-white rounded-2xl border border-[#e5ddd2] p-6 space-y-3">
+            <h3 class="font-bold text-lg">Semester-wise Subject Manager</h3>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <select id="subjSemSelect" onchange="renderSubjectList()" class="px-3 py-2 rounded-xl border border-[#d9cfc2] bg-white"></select>
+              <input id="newSubjectInput" type="text" placeholder="New Subject Name" class="flex-1 px-3 py-2 rounded-xl border border-[#d9cfc2]" />
+              <button type="button" onclick="addSemesterSubject()" class="px-4 py-2 rounded-xl bg-[#15803d] text-white text-sm font-semibold">Add</button>
+            </div>
+            <div id="subjectListContainer" class="flex flex-wrap gap-2 pt-2"></div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-[#e5ddd2] p-6 space-y-3">
+            <h3 class="font-bold text-lg">Rating Questions Manager</h3>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input id="newQuestionInput" type="text" placeholder="Add new question (e.g. Q6 Q&A)" class="flex-1 px-3 py-2 rounded-xl border border-[#d9cfc2]" />
+              <button type="button" onclick="addRatingQuestion()" class="px-4 py-2 rounded-xl bg-[#1d4ed8] text-white text-sm font-semibold">Add</button>
+            </div>
+            <div id="questionListContainer" class="space-y-1.5 pt-2"></div>
+          </div>
+        </div>
+
+        <!-- Submitted Feedback Report -->
+        <div class="bg-white rounded-2xl border border-[#e5ddd2] p-6 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-bold text-lg">Submitted Feedback Report (Anonymous)</h3>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="adminFilterPresenter" onchange="renderAdminRecords()" class="px-3 py-1.5 rounded-xl border border-[#d9cfc2] bg-white text-sm">
+                <option value="ALL">All Presenters</option>
+              </select>
+              <button type="button" onclick="openLeaderboard()" class="px-3 py-1.5 rounded-xl bg-[#6b1414] text-white text-xs font-semibold">Leaderboard</button>
+              <button type="button" onclick="downloadStatsSummaryCsv()" class="px-3 py-1.5 rounded-xl border border-[#d9cfc2] text-xs font-semibold">Stats CSV</button>
+              <button type="button" onclick="askClearAllData()" class="px-3 py-1.5 rounded-xl border border-[#fecaca] text-[#991b1b] text-xs font-semibold">Clear All</button>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead>
+                <tr class="border-b">
+                  <th class="py-2">Unique ID</th><th>Presenter</th><th>Sem</th><th>Subject</th><th>Avg</th><th>%</th><th>Comments</th><th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="adminRecordsBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Student Passwords -->
+        <div class="bg-white rounded-2xl border border-[#e5ddd2] p-6 space-y-3">
+          <h3 class="font-bold text-lg">Student Passwords (Admin Only)</h3>
+          <p class="text-xs text-[#6b5e53]">Help students recover forgotten passwords here.</p>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead><tr class="border-b"><th class="py-2">Name</th><th>Email</th><th>Semester</th><th>Password</th></tr></thead>
+              <tbody id="adminStudentPasswordsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <!-- Presenter Bar Statistics Modal -->
@@ -242,11 +412,11 @@
   <script>
     const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzlh6zNy1ZJ4iHE1AeJOwGJ8PotFBVWG_l-hkrVK90jVwFeGhDfd8NZEbh99Yc0KfOw/exec';
     const COURSES = [
-      { code: 'D. Pharma', name: 'Diploma in Pharmacy', semesters: 4, passcode: 'dpharma@limit' },
-      { code: 'B. Pharma', name: 'Bachelor of Pharmacy', semesters: 8, passcode: 'bpharma@limit' },
-      { code: 'M. Pharma', name: 'Master of Pharmacy', semesters: 4, passcode: 'mpharma@limit' },
-      { code: 'BCA', name: 'Bachelor of Computer Applications', semesters: 6, passcode: 'bca@limit' },
-      { code: 'BBA', name: 'Bachelor of Business Administration', semesters: 6, passcode: 'bba@limit' }
+      { code: 'D. Pharma', name: 'Diploma in Pharmacy', semesters: 4, passcode: 'dpharma@2026' },
+      { code: 'B. Pharma', name: 'Bachelor of Pharmacy', semesters: 8, passcode: 'bpharma@2026' },
+      { code: 'M. Pharma', name: 'Master of Pharmacy', semesters: 4, passcode: 'mpharma@2026' },
+      { code: 'BCA', name: 'Bachelor of Computer Applications', semesters: 6, passcode: 'bca@2026' },
+      { code: 'BBA', name: 'Bachelor of Business Administration', semesters: 6, passcode: 'bba@2026' }
     ];
     const DEFAULT_QUESTIONS = [
       'Q1 Confidence',
@@ -338,7 +508,8 @@
       document.getElementById('btnChangeDept').classList.remove('hidden');
       document.getElementById('roleNavGroup').classList.remove('hidden');
       document.getElementById('roleNavGroup').classList.add('flex');
-      document.getElementById('adminDeptHint').textContent = `Enter passcode for ${course}.`;
+      const deptHint = document.getElementById('adminDeptHint');
+      if (deptHint) deptHint.textContent = `Enter passcode for ${course}.`;
 
       populateSemesterSelects();
       syncSessionSubjectDropdown();
@@ -480,11 +651,17 @@
 
         const studentPanel = document.getElementById('panel-student');
         const isStudentOpen = studentPanel && !studentPanel.classList.contains('hidden');
-        if (isStudentOpen && sessionSignature(prevActive) !== sessionSignature(nextActive)) {
+        if (isStudentOpen) {
           const loggedEmail = localStorage.getItem(keyFor('logged_student'));
           const students = readJSON(keyFor('students'), {});
           const student = loggedEmail ? students[loggedEmail] : null;
-          if (student) {
+          const renderedPresenter = (document.getElementById('stuSessPresenter')?.textContent || '').trim().toLowerCase();
+          const nextPresenter = String(nextActive?.presenterName || '').trim().toLowerCase();
+          const sessionChanged =
+            sessionSignature(prevActive) !== sessionSignature(nextActive) ||
+            (nextActive ? renderedPresenter !== nextPresenter : renderedPresenter !== '' && renderedPresenter !== '—');
+
+          if (student && sessionChanged) {
             document.getElementById('stuWelcomeText').textContent = `${student.name} (${student.email}) • ${semLabel(student.semester)}`;
             const hasSession = !!nextActive;
             document.getElementById('stuSessionInfoCard').classList.toggle('hidden', !hasSession);
@@ -498,6 +675,7 @@
               resetStudentFeedbackForm();
               showToast(`Active session updated: ${nextActive.presenterName}`);
             } else {
+              document.getElementById('stuSessPresenter').textContent = '—';
               resetStudentFeedbackForm();
               showToast('Active session deactivated by Admin.');
             }
@@ -592,16 +770,21 @@
       syncSessionSubjectDropdown();
     }
     function renderSubjectList() {
-      const sem = normalizeSemKey(document.getElementById('subjSemSelect').value);
+      const semSelect = document.getElementById('subjSemSelect');
+      const container = document.getElementById('subjectListContainer');
+      if (!semSelect || !container) return;
+      const sem = normalizeSemKey(semSelect.value);
       const list = getSubjectsBySem(sem);
-      document.getElementById('subjectListContainer').innerHTML = list.length
+      container.innerHTML = list.length
         ? list.map(s => `<span class="px-3 py-1 rounded-full bg-[#f4efe8] text-xs font-medium flex items-center gap-2">${s} <button type="button" onclick="deleteSemesterSubject('${sem}','${s.replace(/'/g, "\\'")}')" class="text-[#991b1b] font-bold">×</button></span>`).join('')
         : '<span class="text-xs text-[#6b5e53]">No subjects added for this semester yet.</span>';
     }
     function syncSessionSubjectDropdown(preferred = '') {
-      const sem = normalizeSemKey(document.getElementById('cfgSemester').value);
-      const subjects = getSubjectsBySem(sem);
+      const semSelect = document.getElementById('cfgSemester');
       const sel = document.getElementById('cfgSubject');
+      if (!semSelect || !sel) return;
+      const sem = normalizeSemKey(semSelect.value);
+      const subjects = getSubjectsBySem(sem);
       if (!subjects.length) {
         sel.innerHTML = '<option value="General">General (Add subjects in Manager)</option>';
       } else {
@@ -814,7 +997,11 @@
         stuAuthIsLogin = hasAnyStudent;
         document.getElementById('stuRegisterFields').classList.toggle('hidden', stuAuthIsLogin);
         document.getElementById('stuLoginFields').classList.toggle('hidden', !stuAuthIsLogin);
-        document.getElementById('toggleStuModeBtn').textContent = stuAuthIsLogin ? 'New Student? Set Password' : 'Already Registered? Confirm Password';
+        const toggleBtn = document.getElementById('toggleStuModeBtn');
+        if (toggleBtn) {
+          toggleBtn.classList.toggle('hidden', !hasAnyStudent);
+          toggleBtn.textContent = stuAuthIsLogin ? 'New Student? Set Password' : 'Already Registered? Confirm Password';
+        }
         return;
       }
 
@@ -998,11 +1185,11 @@
       try {
         await fetch(`${APPS_SCRIPT_URL}?action=send_otp&email=${encodeURIComponent(email)}&otp=${encodeURIComponent(code)}&course=${encodeURIComponent(currentCourse)}`, { mode: 'no-cors' });
       } catch (_) {}
-      showToast(`OTP sent to ${email} (valid for 2 minutes).`);
+      showToast(`OTP sent to ${email} (expires in 2 minutes).`);
     }
     function verifyPresenterOtp() {
       const code = document.getElementById('presenterOtpInput').value.trim();
-      if (!presenterOtpState.code || Date.now() > presenterOtpState.expiresAt) return showToast('OTP expired.', true);
+      if (!presenterOtpState.code || Date.now() > presenterOtpState.expiresAt) return showToast('OTP expired (2-minute limit). Request a new OTP.', true);
       if (code !== presenterOtpState.code) return showToast('Invalid OTP.', true);
       sessionStorage.setItem(keyFor('presenter_email'), presenterOtpState.email);
       renderPresenterView();
@@ -1011,40 +1198,29 @@
       sessionStorage.removeItem(keyFor('presenter_email'));
       renderPresenterView();
     }
-    function renderPresenterView() {
-      const email = sessionStorage.getItem(keyFor('presenter_email'));
-      const loggedIn = !!email;
-      document.getElementById('presenterAuthBox').classList.toggle('hidden', loggedIn);
-      document.getElementById('presenterDashboardBox').classList.toggle('hidden', !loggedIn);
-      if (!loggedIn) return;
-      document.getElementById('presenterLoggedLabel').textContent = `Logged in as ${email}`;
-      const mine = readJSON(keyFor('feedbacks'), []).filter(r => (r.presenterEmail || '').toLowerCase() === email.toLowerCase());
-      document.getElementById('presenterStatsGrid').innerHTML = mine.length
-        ? mine.map(r => `<div class="p-4 rounded-xl border border-[#e5ddd2] bg-[#fcfaf7]"><div class="font-bold">${r.subject} • ${semLabel(r.semester)}</div><div class="text-xs text-[#6b5e53]">Avg: ${r.avg} / 5.00 • ${r.createdAt}</div><p class="text-sm mt-2">${r.comments || 'No comment'}</p></div>`).join('')
-        : '<p class="text-sm text-[#6b5e53]">No feedback received yet.</p>';
-    }
-    function downloadPresenterOwnCsv() {
-      const email = sessionStorage.getItem(keyFor('presenter_email'));
-      const mine = readJSON(keyFor('feedbacks'), []).filter(r => (r.presenterEmail || '').toLowerCase() === (email || '').toLowerCase());
-      downloadCsvRows(`presenter_${currentCourse}_feedback.csv`, mine);
-    }
-
-    // Admin
     function loginAdmin() {
-      const courseObj = COURSES.find(c => c.code === currentCourse);
-      const pass = document.getElementById('adminPassInput').value.trim();
-      if (!courseObj || pass !== courseObj.passcode) return showToast('Wrong admin passcode for this department.', true);
+      const pass = document.getElementById('adminPassInput')?.value || '';
+      const courseCfg = COURSES.find(c => c.code === currentCourse);
+      if (!courseCfg || pass !== courseCfg.passcode) {
+        return showToast(`Invalid admin passcode for ${currentCourse || 'this department'}.`, true);
+      }
+      const passInput = document.getElementById('adminPassInput');
+      if (passInput) passInput.value = '';
       isAdminLoggedIn = true;
-      document.getElementById('adminPassInput').value = '';
       renderAdminView();
+      pullRemoteSession().then(() => {
+        if (isAdminLoggedIn) renderAdminView();
+      });
     }
     function logoutAdmin() {
       isAdminLoggedIn = false;
       renderAdminView();
     }
     function renderAdminView() {
-      document.getElementById('adminAuthBox').classList.toggle('hidden', isAdminLoggedIn);
-      document.getElementById('adminDashboardBox').classList.toggle('hidden', !isAdminLoggedIn);
+      const authBox = document.getElementById('adminAuthBox');
+      const dashBox = document.getElementById('adminDashboardBox');
+      if (authBox) authBox.classList.toggle('hidden', isAdminLoggedIn);
+      if (dashBox) dashBox.classList.toggle('hidden', !isAdminLoggedIn);
       if (!isAdminLoggedIn) return;
 
       renderConfiguredSessions();
@@ -1052,41 +1228,58 @@
       renderQuestionsManager();
 
       const records = readJSON(keyFor('feedbacks'), []);
-      const total = records.length;
-      const avg = total ? (records.reduce((s, r) => s + Number(r.avg || 0), 0) / total).toFixed(2) : '0.00';
+      const totalEl = document.getElementById('kpiTotalSubmissions');
+      const avgEl = document.getElementById('kpiAvgScore');
+      const topEl = document.getElementById('kpiTopPerformer');
+      const pillEl = document.getElementById('adminSubmissionPill');
 
-      const byPresenter = {};
-      records.forEach(r => {
-        const key = r.presenterName || 'Unknown';
-        byPresenter[key] = byPresenter[key] || { name: key, sum: 0, count: 0 };
-        byPresenter[key].sum += Number(r.avg || 0);
-        byPresenter[key].count += 1;
-      });
-      const ranked = Object.values(byPresenter)
-        .map(p => ({ ...p, avg: p.sum / p.count }))
-        .sort((a, b) => b.avg - a.avg || b.count - a.count);
+      const count = records.length;
+      const avg = count
+        ? (records.reduce((s, r) => s + Number(r.avg || 0), 0) / count).toFixed(2)
+        : '0.00';
+      const ranked = getRankedPresenters();
+      const topName = ranked.length ? ranked[0].name : '—';
 
-      document.getElementById('kpiTotalSubmissions').textContent = total;
-      const subBadge = document.getElementById('manageSessionsSubCount');
-      if (subBadge) subBadge.textContent = total;
-      document.getElementById('kpiAvgScore').textContent = avg;
-      document.getElementById('kpiTopPerformer').textContent = ranked.length ? `${ranked[0].name} (${ranked[0].avg.toFixed(2)})` : '—';
+      if (totalEl) totalEl.textContent = String(count);
+      if (avgEl) avgEl.textContent = avg;
+      if (topEl) topEl.textContent = topName;
+      if (pillEl) pillEl.textContent = `Submissions: ${count}`;
 
       const filterSel = document.getElementById('adminFilterPresenter');
       if (filterSel) {
-        const prev = filterSel.value;
-        filterSel.innerHTML = '<option value="ALL">All Presenters</option>' + ranked.map(p => `<option value="${p.name}">${p.name}</option>`).join('');
-        if ([...filterSel.options].some(o => o.value === prev)) filterSel.value = prev;
+        const prev = filterSel.value || 'ALL';
+        const names = Array.from(new Set(records.map(r => r.presenterName).filter(Boolean)));
+        filterSel.innerHTML = '<option value="ALL">All Presenters</option>' +
+          names.map(n => `<option value="${n.replace(/"/g, '&quot;')}">${n}</option>`).join('');
+        filterSel.value = names.includes(prev) ? prev : 'ALL';
+      }
+
+      const passBody = document.getElementById('adminStudentPasswordsBody');
+      if (passBody) {
+        const students = Object.values(readJSON(keyFor('students'), {}));
+        passBody.innerHTML = students.length
+          ? students.map(s => `<tr class="border-b"><td class="py-2">${s.name || ''}</td><td>${s.email || ''}</td><td>${semLabel(s.semester)}</td><td class="font-mono">${s.password || ''}</td></tr>`).join('')
+          : '<tr><td colspan="4" class="py-3 text-[#6b5e53]">No students registered yet.</td></tr>';
       }
 
       renderAdminRecords();
-
-      const stuBody = document.getElementById('adminStudentPasswordsBody');
-      if (stuBody) {
-        const students = Object.values(readJSON(keyFor('students'), {}));
-        stuBody.innerHTML = students.length
-          ? students.map(s => `<tr class="border-b"><td class="py-2">${s.name}</td><td>${s.email}</td><td>${semLabel(s.semester)}</td><td class="font-mono">${s.password}</td></tr>`).join('')
-          : '<tr><td colspan="4" class="py-3 text-[#6b5e53]">No students registered yet.</td></tr>';
+    }
+    function renderPresenterView() {
+      const email = sessionStorage.getItem(keyFor('presenter_email'));
+      const loggedIn = !!email;
+      const authBox = document.getElementById('presenterAuthBox');
+      const dashBox = document.getElementById('presenterDashboardBox');
+      if (authBox) authBox.classList.toggle('hidden', loggedIn);
+      if (dashBox) dashBox.classList.toggle('hidden', !loggedIn);
+      if (!loggedIn) return;
+      const labelEl = document.getElementById('presenterLoggedLabel');
+      if (labelEl) labelEl.textContent = `Logged in as ${email}`;
+      const mine = readJSON(keyFor('feedbacks'), []).filter(r => (r.presenterEmail || '').toLowerCase() === email.toLowerCase());
+      const statsGrid = document.getElementById('presenterStatsGrid');
+      if (statsGrid) {
+        statsGrid.innerHTML = mine.length
+          ? mine.map(r => `<div class="p-4 rounded-xl border border-[#e5ddd2] bg-[#fcfaf7]"><div class="font-bold">${r.subject} • ${semLabel(r.semester)}</div><div class="text-xs text-[#6b5e53]">Avg: ${r.avg} / 5.00 • ${r.createdAt}</div><p class="text-sm mt-2">${r.comments || 'No comment'}</p></div>`).join('')
+          : '<p class="text-sm text-[#6b5e53]">No feedback received yet.</p>';
       }
     }
     function renderAdminRecords() {
@@ -1283,6 +1476,22 @@
         });
       }
     }, 2000);
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && currentCourse) {
+        pullRemoteSession().then(() => {
+          if (isAdminLoggedIn) renderAdminView();
+        });
+      }
+    });
+
+    window.addEventListener('focus', () => {
+      if (currentCourse) {
+        pullRemoteSession().then(() => {
+          if (isAdminLoggedIn) renderAdminView();
+        });
+      }
+    });
 
     renderCourseGrid();
     const submitBtnEl = document.getElementById('btnSubmitFeedback');
