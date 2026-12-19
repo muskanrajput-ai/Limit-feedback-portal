@@ -539,6 +539,15 @@
       localStorage.setItem(key, JSON.stringify(value));
     }
 
+    function isPresenterCurrentlyActive(email) {
+      const cleanEmail = String(email || '').trim().toLowerCase();
+      if (!cleanEmail || !currentCourse) return false;
+      const sess = readJSON(keyFor('session'), null);
+      if (!sess || !sess.presenterName) return false;
+      const activeEmail = String(sess.presenterEmail || '').trim().toLowerCase();
+      return Boolean(activeEmail && activeEmail === cleanEmail);
+    }
+
     function semLabel(n) {
       const s = n === 1 ? 'st' : n === 2 ? 'nd' : n === 3 ? 'rd' : 'th';
       return `${n}${s} Semester`;
@@ -645,23 +654,46 @@
       document.getElementById('headerCourseBadge').classList.remove('hidden');
       document.getElementById('activeCourseTitle').textContent = currentCourse.name;
       document.getElementById('adminDeptName').textContent = currentCourse.name;
-      fillSemesterSelect(document.getElementById('stuRegSem'));
-      fillSemesterSelect(document.getElementById('adminFilterSem'), true);
-      fillSemesterSelect(document.getElementById('cfgSemester'));
-      fillSemesterSelect(document.getElementById('subjMgrSem'));
-      updateActiveSessionBanner();
-      showRoleChooser();
 
-      const selectedCourse = currentCourse;
-      pullRemoteSession(selectedCourse).then(data => {
-        if (!data || currentCourse?.id !== selectedCourse.id) return;
-        updateActiveSessionBanner();
-        if (!document.getElementById('panel-student').classList.contains('hidden')) {
-          renderStudentView();
+      fillSemesterSelect(document.getElementById('stuRegSem'), false);
+      fillSemesterSelect(document.getElementById('cfgSemester'), false);
+      fillSemesterSelect(document.getElementById('subjMgrSem'), false);
+      fillSemesterSelect(document.getElementById('adminFilterSem'), true);
+
+      updateActiveSessionBanner();
+      pullRemoteSession(currentCourse).then(data => {
+        if (data && data.ok) {
+          updateActiveSessionBanner();
+          if (isAdminUnlocked) {
+            renderConfiguredSessions();
+            renderAdminDashboard();
+          }
+          if (!document.getElementById('panel-student').classList.contains('hidden')) {
+            renderStudentView();
+          }
         }
-        if (isAdminUnlocked && !document.getElementById('panel-admin').classList.contains('hidden')) {
-          renderConfiguredSessions();
-        }
+      });
+
+      showRoleChooser();
+    }
+
+    function backToCourses() {
+      currentCourse = null;
+      isAdminUnlocked = false;
+      verifiedPresenterEmail = null;
+      generatedOtp = null;
+      pendingPresenterEmail = null;
+      hideToast();
+      document.getElementById('portalShell').classList.add('hidden');
+      document.getElementById('courseGridSection').classList.remove('hidden');
+      document.getElementById('backToCoursesBtn').classList.add('hidden');
+      document.getElementById('headerCourseBadge').classList.add('hidden');
+    }
+
+    function hideAllPanels() {
+      ['panel-roles', 'panel-student', 'panel-presenter', 'panel-admin'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
       });
     }
 
@@ -719,8 +751,12 @@
       if (students[email]) {
         return showToast('This email is already registered. Please use Login instead.', true);
       }
+      if (isPresenterCurrentlyActive(email)) {
+        return showToast('This email belongs to the currently active presenter and cannot fill the student feedback form right now.', true);
+      }
       students[email] = { name, email, semester: sem, password: pass };
       writeJSON(keyFor('students'), students);
+      localStorage.setItem(keyFor('student_registered_once'), '1');
       localStorage.setItem(keyFor('logged_student'), email);
       showToast('Registration complete! You are now signed in.');
       renderStudentView();
@@ -730,6 +766,9 @@
       const email = document.getElementById('stuEmail').value.trim().toLowerCase();
       const pass = document.getElementById('stuPass').value;
       const students = readJSON(keyFor('students'), {});
+      if (isPresenterCurrentlyActive(email)) {
+        return showToast('This email belongs to the currently active presenter and cannot fill the student feedback form right now.', true);
+      }
       if (!students[email] || students[email].password !== pass) {
         return showToast('Invalid email or password for this department.', true);
       }
@@ -745,8 +784,13 @@
 
     function renderStudentView() {
       const loggedEmail = localStorage.getItem(keyFor('logged_student'));
+      if (loggedEmail && isPresenterCurrentlyActive(loggedEmail)) {
+        localStorage.removeItem(keyFor('logged_student'));
+        showToast('Active presenter email cannot access the student feedback form while their session is active.', true);
+      }
+      const currentLoggedEmail = localStorage.getItem(keyFor('logged_student'));
       const students = readJSON(keyFor('students'), {});
-      const student = loggedEmail ? students[loggedEmail] : null;
+      const student = currentLoggedEmail ? students[currentLoggedEmail] : null;
       const hasAnyStudent = Object.keys(students).length > 0 || localStorage.getItem(keyFor('student_registered_once')) === '1';
 
       document.getElementById('studentAuthBox').classList.toggle('hidden', !!student);
@@ -813,6 +857,11 @@
       const loggedEmail = localStorage.getItem(keyFor('logged_student'));
       const student = readJSON(keyFor('students'), {})[loggedEmail];
       if (!student) return;
+      if (isPresenterCurrentlyActive(student.email) || isPresenterCurrentlyActive(sess.presenterEmail)) {
+        localStorage.removeItem(keyFor('logged_student'));
+        renderStudentView();
+        return showToast('Active presenter cannot submit feedback for their own active session.', true);
+      }
 
       const vals = Object.values(currentRatings);
       const avg = Number((vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(2));
@@ -952,16 +1001,30 @@
       document.getElementById('presStatsBox').classList.add('hidden');
     }
 
-    function computePresenterStats(email, list) {
-      const rows = list.filter(f => f.presenterEmail && f.presenterEmail.toLowerCase() === email.toLowerCase());
-      const count = rows.length;
-      if (!count) return { count: 0, overall: 0, q: { q1: 0, q2: 0, q3: 0, q4: 0, q5: 0 }, name: email, rows: [] };
-      const q = {};
-      QUESTIONS.forEach(({ key }) => {
-        q[key] = Number((rows.reduce((s, r) => s + Number(r[key] || 0), 0) / count).toFixed(2));
-      });
-      const overall = Number(((q.q1 + q.q2 + q.q3 + q.q4 + q.q5) / 5).toFixed(2));
-      return { count, overall, q, name: rows[rows.length - 1].presenterName, rows };
+    function downloadPresenterOwnCsv() {
+      if (!verifiedPresenterEmail) return;
+      downloadPresenterPrivacyCsv(verifiedPresenterEmail);
+    }
+
+    function downloadPresenterPrivacyCsv(email) {
+      const cleanEmail = String(email || '').trim().toLowerCase();
+      const feedbacks = readJSON(keyFor('feedbacks'), []);
+      const stats = computePresenterStats(cleanEmail, feedbacks);
+      const headers = ['Unique ID', 'Presenter', 'Semester', 'Subject', 'Topic', 'Q1', 'Q2', 'Q3', 'Q4', 'Q5', 'Average'];
+      const lines = stats.rows.map(r => [
+        r.id,
+        stats.name,
+        semLabel(Number(r.semester)),
+        r.subject || '',
+        r.topic || '',
+        r.q1,
+        r.q2,
+        r.q3,
+        r.q4,
+        r.q5,
+        r.avg
+      ].map(csvEscape).join(','));
+      downloadCSV([headers.join(','), ...lines].join('\n'), `${currentCourse.id}_presenter_stats.csv`);
     }
 
     function buildBarsHtml(q) {
@@ -980,6 +1043,47 @@
           </div>
         `;
       }).join('');
+    }
+
+    function computePresenterStats(email, rows) {
+      const cleanEmail = String(email || '').trim().toLowerCase();
+      const list = Array.isArray(rows) ? rows : [];
+      const matching = list.filter(r => {
+        const rEmail = String(r.presenterEmail || '').trim().toLowerCase();
+        return cleanEmail ? (rEmail === cleanEmail || String(r.presenterName || '').trim().toLowerCase() === cleanEmail) : true;
+      });
+
+      const count = matching.length;
+      const q = {};
+      QUESTIONS.forEach(item => {
+        if (!count) {
+          q[item.key] = 0;
+          return;
+        }
+        const sum = matching.reduce((acc, r) => acc + Number(r[item.key] || 0), 0);
+        q[item.key] = Number((sum / count).toFixed(2));
+      });
+
+      const overall = count
+        ? Number((matching.reduce((acc, r) => acc + Number(r.avg || 0), 0) / count).toFixed(2))
+        : 0;
+
+      const latest = matching[matching.length - 1] || {};
+      const sess = readJSON(keyFor('session'), null);
+      const name =
+        latest.presenterName ||
+        (sess && String(sess.presenterEmail || '').trim().toLowerCase() === cleanEmail ? sess.presenterName : '') ||
+        cleanEmail ||
+        'Presenter';
+
+      return {
+        email: cleanEmail,
+        name,
+        count,
+        overall,
+        q,
+        rows: matching
+      };
     }
 
     function renderPresenterStats(email) {
