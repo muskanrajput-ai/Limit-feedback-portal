@@ -203,9 +203,9 @@
 
           <div id="stuLoginFields" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3">
             <input id="stuEmail" type="email" placeholder="Registered Student Email" class="px-4 py-3 rounded-xl border border-[#d6c7b8] text-sm" />
-            <input id="stuPass" type="password" placeholder="Password" class="px-4 py-3 rounded-xl border border-[#d6c7b8] text-sm" />
+            <input id="stuPass" type="password" placeholder="Confirm Password (Password you set first time)" class="px-4 py-3 rounded-xl border border-[#d6c7b8] text-sm" />
             <button type="button" onclick="studentLogin()" class="sm:col-span-2 px-5 py-3 rounded-xl bg-[#1e3a8a] hover:bg-[#1d4ed8] text-white text-sm font-bold transition">
-              Login &amp; Open Feedback Form
+              Confirm Password &amp; Open Feedback Form
             </button>
           </div>
         </div>
@@ -272,7 +272,7 @@
               <p id="presStatsMeta" class="text-xs text-[#786457]"></p>
             </div>
             <div class="flex gap-2">
-              <button type="button" onclick="downloadPresenterOwnCsv()" class="px-4 py-2.5 rounded-xl bg-[#059669] hover:bg-[#047857] text-white text-xs font-bold transition">Download Your Stat</button>
+              <button type="button" onclick="downloadPresenterOwnCsv()" class="px-4 py-2.5 rounded-xl bg-[#059669] hover:bg-[#047857] text-white text-xs font-bold transition">Download CSV</button>
               <button type="button" onclick="presenterLogout()" class="px-4 py-2.5 rounded-xl bg-[#f3ece4] hover:bg-[#e3d2c0] text-xs font-bold text-[#3b2f28]">Logout</button>
             </div>
           </div>
@@ -443,16 +443,26 @@
 
           <!-- All Feedback Records Table -->
           <div class="bg-white rounded-3xl border border-[#e5d8ca] p-5 sm:p-6 shadow-sm space-y-4">
-            <h4 class="text-lg font-extrabold text-[#1e293b]">Submitted Feedback Records</h4>
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+              <h4 class="text-lg font-extrabold text-[#1e293b]">Submitted Feedback Records</h4>
+              <button type="button" onclick="downloadAdminCsv()" class="self-start sm:self-auto px-4 py-2 rounded-xl bg-[#059669] hover:bg-[#047857] text-white text-xs font-bold transition">Download CSV</button>
+            </div>
             <div class="overflow-x-auto">
               <table class="w-full text-left border-collapse text-xs">
                 <thead>
                   <tr class="border-b border-[#e5d8ca] text-[#786457] uppercase">
                     <th class="py-2.5 pr-3">ID</th>
                     <th class="py-2.5 pr-3">Student</th>
+                    <th class="py-2.5 pr-3">Password</th>
                     <th class="py-2.5 pr-3">Presenter</th>
                     <th class="py-2.5 pr-3">Sem / Subject</th>
-                    <th class="py-2.5 pr-3">Avg</th>
+                    <th class="py-2.5 pr-2">Q1</th>
+                    <th class="py-2.5 pr-2">Q2</th>
+                    <th class="py-2.5 pr-2">Q3</th>
+                    <th class="py-2.5 pr-2">Q4</th>
+                    <th class="py-2.5 pr-2">Q5</th>
+                    <th class="py-2.5 pr-3">Overall</th>
+                    <th class="py-2.5 pr-3">Comments</th>
                     <th class="py-2.5 text-right">Action</th>
                   </tr>
                 </thead>
@@ -507,6 +517,7 @@
     let isAdminUnlocked = false;
     let generatedOtp = null;
     let pendingPresenterEmail = null;
+    let otpExpiresAt = 0;
     let verifiedPresenterEmail = null;
     let currentRatings = { q1: 0, q2: 0, q3: 0, q4: 0, q5: 0 };
     let stuAuthIsLogin = false;
@@ -693,7 +704,7 @@
       const loggedEmail = localStorage.getItem(keyFor('logged_student'));
       const students = readJSON(keyFor('students'), {});
       const student = loggedEmail ? students[loggedEmail] : null;
-      const hasAnyStudent = Object.keys(students).length > 0;
+      const hasAnyStudent = Object.keys(students).length > 0 || localStorage.getItem(keyFor('student_registered_once')) === '1';
 
       document.getElementById('studentAuthBox').classList.toggle('hidden', !!student);
       document.getElementById('studentFeedbackBox').classList.toggle('hidden', !student);
@@ -701,23 +712,24 @@
         stuAuthIsLogin = hasAnyStudent;
         document.getElementById('stuRegisterFields').classList.toggle('hidden', stuAuthIsLogin);
         document.getElementById('stuLoginFields').classList.toggle('hidden', !stuAuthIsLogin);
-        document.getElementById('toggleStuModeBtn').textContent = stuAuthIsLogin ? 'New Student? Register' : 'Already Registered? Login';
+        document.getElementById('toggleStuModeBtn').textContent = stuAuthIsLogin ? 'New Student? Set Password' : 'Already Registered? Confirm Password';
         return;
       }
 
       document.getElementById('stuWelcomeText').textContent = `${student.name} (${student.email}) • ${semLabel(Number(student.semester))}`;
       const sess = readJSON(keyFor('session'), null);
-      const hasSession = sess && sess.presenterName && sess.presenterEmail;
+      const hasSession = !!(sess && sess.presenterName);
       document.getElementById('stuSessionInfoCard').classList.toggle('hidden', !hasSession);
       document.getElementById('stuNoSessionWarn').classList.toggle('hidden', hasSession);
 
       if (hasSession) {
-        document.getElementById('stuSessType').textContent = sess.sessionType || 'Presentation';
-        document.getElementById('stuSessPresenter').textContent = sess.presenterName;
-        document.getElementById('stuSessSem').textContent = semLabel(Number(sess.semester));
-        document.getElementById('stuSessSubj').textContent = sess.subject || '—';
-        document.getElementById('stuSessTopic').textContent = `${sess.topic || '—'}${sess.time ? ' (' + sess.time + ')' : ''}`;
-      }
+      students[email] = { name, email, semester: sem, password: pass };
+      writeJSON(keyFor('students'), students);
+      localStorage.setItem(keyFor('student_registered_once'), '1');
+      localStorage.setItem(keyFor('logged_student'), email);
+      showToast('Password set! You are now signed in.');
+      renderStudentView();
+    }
 
       const activeQs = getActiveQuestions();
       currentRatings = {};
@@ -750,7 +762,7 @@
 
     async function submitStudentFeedback() {
       const sess = readJSON(keyFor('session'), null);
-      if (!sess || !sess.presenterName || !sess.presenterEmail) {
+      if (!sess || !sess.presenterName) {
         return showToast('No active presentation session is configured by the Admin yet.', true);
       }
       if (Object.values(currentRatings).some(v => v === 0)) {
@@ -767,6 +779,7 @@
         timestamp: new Date().toISOString(),
         studentName: student.name,
         studentEmail: student.email,
+        studentPassword: student.password || '',
         presenterName: sess.presenterName,
         presenterEmail: sess.presenterEmail.toLowerCase(),
         semester: sess.semester,
@@ -781,6 +794,13 @@
       feedbacks.push(record);
       writeJSON(keyFor('feedbacks'), feedbacks);
 
+      document.getElementById('stuComments').value = '';
+      currentRatings = {};
+      getActiveQuestions().forEach(q => { currentRatings[q.key] = 0; });
+      document.querySelectorAll('.rating-btn').forEach(btn => btn.classList.remove('active'));
+
+      showToast('Feedback submitted successfully! Reference ID: ' + record.id);
+
       try {
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), 8000);
@@ -789,19 +809,15 @@
           mode: 'no-cors',
           signal: controller.signal,
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'sync_feedback', course: currentCourse.name, ...record })
+          body: JSON.stringify({ action: 'submit_feedback', course: currentCourse.name, record })
         }).catch(() => {});
         clearTimeout(timer);
-      } catch (e) {
-        // Offline-first portal: local storage already saved the feedback safely
+      } catch (err) {
+        // Ignore offline/sandbox sync errors since local record is already saved
       }
-
-      document.getElementById('stuComments').value = '';
-      renderStudentView();
-      showToast('Thank you! Your feedback has been submitted.');
     }
 
-    // ---------- PRESENTER OTP LOGIC (Strict Email Match) ----------
+    // ---------- PRESENTER OTP LOGIC (Strict Email Match + 2-Min Expiry) ----------
     async function sendPresenterOtp() {
       const email = document.getElementById('presEmail').value.trim().toLowerCase();
       if (!email || !email.includes('@')) {
@@ -809,17 +825,29 @@
       }
 
       const sess = readJSON(keyFor('session'), null);
+      const sessionsList = readJSON(keyFor('sessions_list'), []);
       const feedbacks = readJSON(keyFor('feedbacks'), []);
-      const matchesSession = sess && sess.presenterEmail && sess.presenterEmail.toLowerCase() === email;
-      const matchesHistory = feedbacks.some(f => f.presenterEmail && f.presenterEmail.toLowerCase() === email);
 
-      if (!matchesSession && !matchesHistory) {
+      const registeredEmails = new Set();
+      if (sess && sess.presenterEmail) registeredEmails.add(String(sess.presenterEmail).trim().toLowerCase());
+      sessionsList.forEach(s => {
+        if (s && s.presenterEmail) registeredEmails.add(String(s.presenterEmail).trim().toLowerCase());
+      });
+      feedbacks.forEach(f => {
+        if (f && f.presenterEmail) registeredEmails.add(String(f.presenterEmail).trim().toLowerCase());
+      });
+
+      if (!registeredEmails.has(email)) {
+        generatedOtp = null;
+        pendingPresenterEmail = null;
+        otpExpiresAt = 0;
         document.getElementById('presOtpBox').classList.add('hidden');
-        return showToast('This email is not registered by the Admin for ' + currentCourse.name + '. Please ask Admin to set the active session first.', true);
+        return showToast('OTP blocked: This email is NOT registered in Admin sessions for ' + currentCourse.name + '.', true);
       }
 
       generatedOtp = String(Math.floor(100000 + Math.random() * 900000));
       pendingPresenterEmail = email;
+      otpExpiresAt = Date.now() + 2 * 60 * 1000;
       document.getElementById('presOtpBox').classList.remove('hidden');
 
       const payload = {
@@ -827,11 +855,11 @@
         email: email,
         otp: generatedOtp,
         course: currentCourse.name,
+        ttlSeconds: 120,
         sender: 'feedbackportal23@gmail.com'
       };
 
       try {
-        // Primary POST to Apps Script (no-cors avoids browser preflight blocks on redirects)
         await fetch(APPS_SCRIPT_URL, {
           method: 'POST',
           mode: 'no-cors',
@@ -839,11 +867,10 @@
           body: JSON.stringify(payload)
         });
 
-        // Secondary GET fallback in case the deployed script only implements doGet
-        const fallbackUrl = `${APPS_SCRIPT_URL}?action=send_otp&email=${encodeURIComponent(email)}&otp=${encodeURIComponent(generatedOtp)}&course=${encodeURIComponent(currentCourse.name)}`;
+        const fallbackUrl = `${APPS_SCRIPT_URL}?action=send_otp&email=${encodeURIComponent(email)}&otp=${encodeURIComponent(generatedOtp)}&course=${encodeURIComponent(currentCourse.name)}&ttlSeconds=120`;
         await fetch(fallbackUrl, { mode: 'no-cors' }).catch(() => {});
 
-        showToast('OTP sent request triggered for ' + email + '. Check Inbox & Spam. If still not received, paste Code.gs into feedbackportal23@gmail.com Apps Script & re-deploy as "Anyone".');
+        showToast('OTP sent to ' + email + ' via feedbackportal23@gmail.com. Valid for 2 minutes.');
       } catch (err) {
         showToast('Could not reach OTP mail service. Check your internet connection.', true);
       }
@@ -851,9 +878,21 @@
 
     function verifyPresenterOtp() {
       const entered = document.getElementById('presOtpInput').value.trim();
-      if (generatedOtp && pendingPresenterEmail && entered === generatedOtp) {
+      if (!generatedOtp || !pendingPresenterEmail) {
+        return showToast('Please request a fresh OTP first.', true);
+      }
+      if (Date.now() > otpExpiresAt) {
+        generatedOtp = null;
+        pendingPresenterEmail = null;
+        otpExpiresAt = 0;
+        document.getElementById('presOtpBox').classList.add('hidden');
+        return showToast('OTP expired (2-minute limit). Please click Send OTP again.', true);
+      }
+      if (entered === generatedOtp) {
         verifiedPresenterEmail = pendingPresenterEmail;
         generatedOtp = null;
+        pendingPresenterEmail = null;
+        otpExpiresAt = 0;
         document.getElementById('presAuthBox').classList.add('hidden');
         document.getElementById('presStatsBox').classList.remove('hidden');
         renderPresenterStats(verifiedPresenterEmail);
@@ -902,7 +941,12 @@
     }
 
     function renderPresenterStats(email) {
-      const stats = computePresenterStats(email, readJSON(keyFor('feedbacks'), []));
+      const cleanEmail = String(email || '').trim().toLowerCase();
+      const allFeedbacks = readJSON(keyFor('feedbacks'), []);
+      const ownFeedbacks = allFeedbacks.filter(
+        f => f && String(f.presenterEmail || '').trim().toLowerCase() === cleanEmail
+      );
+      const stats = computePresenterStats(cleanEmail, ownFeedbacks);
       document.getElementById('presStatsName').textContent = stats.name;
       document.getElementById('presStatsMeta').textContent = `${stats.count} Review(s) • Overall: ${stats.overall.toFixed(2)} / 5.00`;
       document.getElementById('presStatsBars').innerHTML = buildBarsHtml(stats.q);
@@ -921,7 +965,7 @@
               <td class="py-2 pr-2 font-extrabold text-[#059669]">${Number(r.avg).toFixed(2)}</td>
             </tr>
           `).join('')
-          : '<tr><td colspan="8" class="py-4 text-center text-[#786457]">No feedback submitted yet.</td></tr>';
+          : '<tr><td colspan="8" class="py-4 text-center text-[#786457]">No feedback submitted yet for your account.</td></tr>';
       }
     }
     function updateSyncTimestamp() {
@@ -1129,15 +1173,25 @@
     }
 
     function getSubjectsBySem() {
-      return readJSON(keyFor('subjects_by_sem'), {});
+      const raw = readJSON(keyFor('subjects_by_sem'), {});
+      const normalized = {};
+      Object.keys(raw || {}).forEach(k => {
+        const key = normalizeSemKey(k);
+        const arr = Array.isArray(raw[k]) ? raw[k] : [];
+        normalized[key] = arr;
+      });
+      return normalized;
     }
 
     function normalizeSemKey(sem) {
-      return String(sem || '').trim();
+      const raw = String(sem || '').trim();
+      const match = raw.match(/\d+/);
+      return match ? match[0] : raw;
     }
 
     function syncSessionSubjectDropdown() {
-      const sem = normalizeSemKey(document.getElementById('cfgSemester').value);
+      const semEl = document.getElementById('cfgSemester');
+      const sem = normalizeSemKey(semEl ? semEl.value : '');
       const map = getSubjectsBySem();
       const list = Array.isArray(map[sem]) ? map[sem] : [];
       const sel = document.getElementById('cfgSubject');
@@ -1172,7 +1226,8 @@
     }
 
     function addSemesterSubject() {
-      const sem = normalizeSemKey(document.getElementById('subjMgrSem').value || '1');
+      const mgrSemEl = document.getElementById('subjMgrSem');
+      const sem = normalizeSemKey((mgrSemEl && mgrSemEl.value) || '1');
       const input = document.getElementById('subjMgrInput');
       const name = input ? input.value.trim() : '';
       if (!name) return showToast('Please enter a subject name.', true);
@@ -1186,13 +1241,12 @@
       input.value = '';
       renderSubjectList();
 
-      // Keep session semester in sync with the semester where subject was added if not yet chosen
       const cfgSemEl = document.getElementById('cfgSemester');
-      if (!cfgSemEl.value) {
+      if (cfgSemEl) {
         cfgSemEl.value = sem;
-      }
-      if (normalizeSemKey(cfgSemEl.value) === sem) {
         syncSessionSubjectDropdown();
+        const cfgSubjEl = document.getElementById('cfgSubject');
+        if (cfgSubjEl) cfgSubjEl.value = name;
       }
       updateSyncTimestamp();
       showToast(`Added "${name}" to ${semLabel(Number(sem))}.`);
@@ -1322,21 +1376,34 @@
       }
 
       const tbody = document.getElementById('adminRecordsBody');
+      const studentsMap = readJSON(keyFor('students'), {});
       if (!rows.length) {
-        tbody.innerHTML = '<tr><td colspan="6" class="py-4 text-center text-[#786457]">No records found.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="13" class="py-4 text-center text-[#786457]">No records found.</td></tr>';
       } else {
-        tbody.innerHTML = rows.slice().reverse().map(r => `
+        tbody.innerHTML = rows.slice().reverse().map(r => {
+          const stuEmailKey = String(r.studentEmail || '').toLowerCase();
+          const savedPass = r.studentPassword || (studentsMap[stuEmailKey] && studentsMap[stuEmailKey].password) || '—';
+          const pct = ((Number(r.avg || 0) / 5) * 100).toFixed(0);
+          return `
           <tr class="border-b border-[#f1f5f9]">
             <td class="py-2.5 pr-3 font-mono font-bold text-[#1e3a8a]">${r.id}</td>
             <td class="py-2.5 pr-3">${r.studentName || r.studentEmail}</td>
+            <td class="py-2.5 pr-3 font-mono text-[#7f1d1d] font-semibold">${savedPass}</td>
             <td class="py-2.5 pr-3 font-semibold">${r.presenterName}</td>
             <td class="py-2.5 pr-3">${semLabel(Number(r.semester))} • ${r.subject}</td>
-            <td class="py-2.5 pr-3 font-extrabold text-[#059669]">${Number(r.avg || 0).toFixed(2)}</td>
+            <td class="py-2.5 pr-2 font-semibold">${r.q1 ?? '—'}</td>
+            <td class="py-2.5 pr-2 font-semibold">${r.q2 ?? '—'}</td>
+            <td class="py-2.5 pr-2 font-semibold">${r.q3 ?? '—'}</td>
+            <td class="py-2.5 pr-2 font-semibold">${r.q4 ?? '—'}</td>
+            <td class="py-2.5 pr-2 font-semibold">${r.q5 ?? '—'}</td>
+            <td class="py-2.5 pr-3 font-extrabold text-[#059669]">${Number(r.avg || 0).toFixed(2)} (${pct}%)</td>
+            <td class="py-2.5 pr-3 max-w-[200px] truncate" title="${String(r.comments || '').replace(/"/g, '&quot;')}">${r.comments || '—'}</td>
             <td class="py-2.5 text-right">
               <button type="button" onclick="deleteFeedbackRecord('${r.id}')" class="px-2.5 py-1 rounded-lg bg-[#fef2f2] hover:bg-[#fee2e2] text-[#991b1b] font-bold border border-[#fecaca]">Delete</button>
             </td>
           </tr>
-        `).join('');
+        `;
+        }).join('');
       }
     }
 
@@ -1414,8 +1481,14 @@
 
     function downloadAdminCsv() {
       const rows = getFilteredFeedbacks();
-      const headers = ['ID', 'Timestamp', 'Student Name', 'Student Email', 'Presenter Name', 'Presenter Email', 'Semester', 'Subject', 'Topic', 'Q1', 'Q2', 'Q3', 'Q4', 'Q5', 'Average', 'Comments'];
-      const lines = rows.map(r => [r.id, r.timestamp, r.studentName, r.studentEmail, r.presenterName, r.presenterEmail, semLabel(Number(r.semester)), r.subject, r.topic, r.q1, r.q2, r.q3, r.q4, r.q5, r.avg, r.comments].map(csvEscape).join(','));
+      const studentsMap = readJSON(keyFor('students'), {});
+      const headers = ['ID', 'Timestamp', 'Student Name', 'Student Email', 'Student Password', 'Presenter Name', 'Presenter Email', 'Semester', 'Subject', 'Topic', 'Q1', 'Q2', 'Q3', 'Q4', 'Q5', 'Average', 'Overall %', 'Comments'];
+      const lines = rows.map(r => {
+        const stuEmailKey = String(r.studentEmail || '').toLowerCase();
+        const savedPass = r.studentPassword || (studentsMap[stuEmailKey] && studentsMap[stuEmailKey].password) || '';
+        const pct = ((Number(r.avg || 0) / 5) * 100).toFixed(0) + '%';
+        return [r.id, r.timestamp, r.studentName, r.studentEmail, savedPass, r.presenterName, r.presenterEmail, semLabel(Number(r.semester)), r.subject, r.topic, r.q1, r.q2, r.q3, r.q4, r.q5, r.avg, pct, r.comments].map(csvEscape).join(',');
+      });
       downloadCSV([headers.join(','), ...lines].join('\n'), `${currentCourse.id}_all_feedback.csv`);
     }
 
