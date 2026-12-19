@@ -325,7 +325,55 @@
 
         <div class="bg-white rounded-2xl border border-[#e5ddd2] p-6 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <h3 class="font-bold text-lg">Submitted Feedback Report</h3>
+            <h3 class="font-bold text-lg">Submitted Feedback Report (Anonymous)</h3>
+            <select id="adminFilterPresenter" onchange="renderAdminRecords()" class="px-3 py-2 rounded-xl border border-[#d9cfc2] bg-white text-sm">
+              <option value="ALL">All Presenters</option>
+            </select>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead>
+                <tr class="border-b">
+                  <th class="py-2">Unique ID</th><th>Presenter</th><th>Sem</th><th>Subject</th><th>Avg</th><th>%</th><th>Comments</th><th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="adminRecordsBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-[#e5ddd2] p-6 space-y-3">
+          <h3 class="font-bold text-lg">Student Passwords (Admin Only)</h3>
+          <p class="text-xs text-[#6b5e53]">Help students recover forgotten passwords here.</p>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead>
+                <tr class="border-b">
+                  <th class="py-2">Name</th><th>Email</th><th>Semester</th><th>Password</th>
+                </tr>
+              </thead>
+              <tbody id="adminStudentPasswordsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Presenter Bar Statistics Modal -->
+  <div id="statsModal" class="hidden fixed inset-0 z-[60] bg-black/50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-[#e5ddd2] max-w-xl w-full max-h-[85vh] flex flex-col overflow-hidden shadow-xl">
+      <div class="admin-maroon-header text-white px-5 py-4 flex items-center justify-between">
+        <div>
+          <h3 id="statsModalTitle" class="text-lg font-extrabold">Presenter Statistics</h3>
+          <p id="statsModalSub" class="text-xs text-white/85"></p>
+        </div>
+        <button type="button" onclick="closeStatsModal()" class="px-3 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-sm font-bold">Close</button>
+      </div>
+      <div id="statsModalBody" class="p-5 overflow-y-auto space-y-4"></div>
+    </div>
+  </div>
+
   <!-- Leaderboard Modal -->
   <div id="leaderboardModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl border border-[#e5ddd2] max-w-2xl w-full max-h-[85vh] flex flex-col overflow-hidden shadow-xl">
@@ -375,6 +423,7 @@
     let currentRatings = {};
     let presenterOtpState = { email: '', code: '', expiresAt: 0, verified: false };
     let isAdminLoggedIn = false;
+    let lastSessionActionAt = 0;
 
     function keyFor(suffix, course = currentCourse) {
       return `limit_portal_${course}_${suffix}`;
@@ -538,10 +587,12 @@
 
     async function pullRemoteSession() {
       if (!currentCourse || !APPS_SCRIPT_URL) return;
+      if (Date.now() - lastSessionActionAt < 4000) return;
       try {
         const prevActive = getCurrentActiveSession(currentCourse);
         const res = await fetch(`${APPS_SCRIPT_URL}?action=get_session&course=${encodeURIComponent(currentCourse)}&_=${Date.now()}`);
         const data = await res.json();
+        if (Date.now() - lastLocalSessionWrite < 4000) return;
         if (!data || !data.ok) return;
         if (Array.isArray(data.sessionsList)) writeJSON(keyFor('sessions_list'), data.sessionsList);
         if (data.session && data.session.presenterName) {
@@ -703,6 +754,7 @@
         list.unshift(session);
       }
       writeJSON(keyFor('sessions_list'), list);
+      lastLocalSessionWrite = Date.now();
       pushRemoteSession(getCurrentActiveSession(currentCourse), list);
       renderConfiguredSessions();
       updateActiveSessionBanner();
@@ -712,20 +764,22 @@
       let list = readJSON(keyFor('sessions_list'), []);
       let chosen = null;
       list = list.map(s => {
-        const isTarget = s.id === id;
+        const isTarget = String(s.id) === String(id);
         if (isTarget) chosen = { ...s, active: true };
         return { ...s, active: isTarget };
       });
       if (!chosen) return;
+      lastSessionActionAt = Date.now();
       writeJSON(keyFor('sessions_list'), list);
       localStorage.removeItem(keyFor('session_cleared'));
       writeJSON(keyFor('active_session'), chosen);
       pushRemoteSession(chosen, list);
       renderConfiguredSessions();
       updateActiveSessionBanner();
-      showToast(`${chosen.presenterName} is now active.`);
+      showToast(`${chosen.presenterName} is now active (others deactivated).`);
     }
     function clearActiveSession() {
+      lastSessionActionAt = Date.now();
       const list = readJSON(keyFor('sessions_list'), []).map(s => ({ ...s, active: false }));
       writeJSON(keyFor('sessions_list'), list);
       localStorage.removeItem(keyFor('active_session'));
@@ -733,13 +787,14 @@
       pushRemoteSession(null, list);
       renderConfiguredSessions();
       updateActiveSessionBanner();
-      showToast('Active session cleared.');
+      showToast('Active session deactivated.');
     }
     function removeSessionById(id) {
       const active = getCurrentActiveSession(currentCourse);
-      const list = readJSON(keyFor('sessions_list'), []).filter(s => s.id !== id);
+      const list = readJSON(keyFor('sessions_list'), []).filter(s => String(s.id) !== String(id));
       writeJSON(keyFor('sessions_list'), list);
-      if (active && active.id === id) {
+      if (active && String(active.id) === String(id)) {
+        lastSessionActionAt = Date.now();
         localStorage.removeItem(keyFor('active_session'));
         localStorage.setItem(keyFor('session_cleared'), '1');
       }
@@ -756,18 +811,20 @@
         return;
       }
       el.innerHTML = list.map(s => {
-        const isAct = active && active.id === s.id;
+        const isAct = !!(active && String(active.id) === String(s.id));
+        const safeId = String(s.id).replace(/'/g, "\\'");
         return `
           <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl border ${isAct ? 'border-[#15803d] bg-[#f0fdf4]' : 'border-[#e5ddd2] bg-[#fcfaf7]'} text-sm">
             <div>
               <strong>${s.presenterName}</strong> • ${semLabel(s.semester)} • ${s.subject}
               <span class="text-xs text-[#6b5e53] block">${s.presenterEmail || 'no email'} • ${formatSessionTiming(s)}</span>
             </div>
-            <div class="flex gap-2">
+            <div class="flex gap-2 items-center">
               ${isAct
-                ? '<span class="px-2.5 py-1 rounded-lg bg-[#15803d] text-white text-xs font-semibold">Active</span>'
-                : `<button type="button" onclick="activateSessionById(${s.id})" class="px-2.5 py-1 rounded-lg bg-[#6b1414] text-white text-xs font-semibold">Activate</button>`}
-              <button type="button" onclick="removeSessionById(${s.id})" class="px-2.5 py-1 rounded-lg border border-[#fecaca] text-[#991b1b] text-xs font-semibold">Remove</button>
+                ? `<span class="px-2.5 py-1 rounded-lg bg-[#15803d] text-white text-xs font-semibold">Active</span>
+                   <button type="button" onclick="clearActiveSession()" class="px-2.5 py-1 rounded-lg border border-[#f59e0b] bg-[#fef3c7] text-[#92400e] text-xs font-semibold">Deactivate</button>`
+                : `<button type="button" onclick="activateSessionById('${safeId}')" class="px-2.5 py-1 rounded-lg bg-[#6b1414] text-white text-xs font-semibold">Activate</button>`}
+              <button type="button" onclick="removeSessionById('${safeId}')" class="px-2.5 py-1 rounded-lg border border-[#fecaca] text-[#991b1b] text-xs font-semibold">Remove</button>
             </div>
           </div>
         `;
@@ -883,6 +940,7 @@
       }
 
       const vals = Object.values(currentRatings);
+      const ratingsArr = getQuestionsList().map((_, idx) => Number(currentRatings[idx] || 0));
       const avg = Number((vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(2));
       const records = readJSON(keyFor('feedbacks'), []);
       const record = {
@@ -893,6 +951,7 @@
         subject: sess.subject,
         presenterName: sess.presenterName,
         presenterEmail: (sess.presenterEmail || '').toLowerCase(),
+        ratings: ratingsArr,
         avg,
         comments: document.getElementById('stuComments').value.trim(),
         createdAt: new Date().toLocaleString()
@@ -998,24 +1057,37 @@
       document.getElementById('kpiTopPerformer').textContent = ranked.length ? `${ranked[0].name} (${ranked[0].avg.toFixed(2)})` : '—';
 
       const filterSel = document.getElementById('adminFilterPresenter');
-      const prev = filterSel.value;
-      filterSel.innerHTML = '<option value="ALL">All Presenters</option>' + ranked.map(p => `<option value="${p.name}">${p.name}</option>`).join('');
-      if ([...filterSel.options].some(o => o.value === prev)) filterSel.value = prev;
+      if (filterSel) {
+        const prev = filterSel.value;
+        filterSel.innerHTML = '<option value="ALL">All Presenters</option>' + ranked.map(p => `<option value="${p.name}">${p.name}</option>`).join('');
+        if ([...filterSel.options].some(o => o.value === prev)) filterSel.value = prev;
+      }
 
       renderAdminRecords();
+
+      const stuBody = document.getElementById('adminStudentPasswordsBody');
+      if (stuBody) {
+        const students = Object.values(readJSON(keyFor('students'), {}));
+        stuBody.innerHTML = students.length
+          ? students.map(s => `<tr class="border-b"><td class="py-2">${s.name}</td><td>${s.email}</td><td>${semLabel(s.semester)}</td><td class="font-mono">${s.password}</td></tr>`).join('')
+          : '<tr><td colspan="4" class="py-3 text-[#6b5e53]">No students registered yet.</td></tr>';
+      }
     }
     function renderAdminRecords() {
-      const filterVal = document.getElementById('adminFilterPresenter').value;
+      const filterSel = document.getElementById('adminFilterPresenter');
+      const filterVal = filterSel ? filterSel.value : 'ALL';
+      const tbody = document.getElementById('adminRecordsBody');
+      if (!tbody) return;
       const records = readJSON(keyFor('feedbacks'), []).filter(r => filterVal === 'ALL' || r.presenterName === filterVal);
-      document.getElementById('adminRecordsBody').innerHTML = records.length
+      tbody.innerHTML = records.length
         ? records.map(r => `
             <tr class="border-b">
               <td class="py-2 font-mono text-xs">${r.id}</td>
-              <td>${r.studentName}</td>
               <td>${r.presenterName}</td>
               <td>${semLabel(r.semester)}</td>
               <td>${r.subject}</td>
               <td class="font-bold">${r.avg}</td>
+              <td class="font-semibold text-[#15803d]">${((Number(r.avg || 0) / 5) * 100).toFixed(1)}%</td>
               <td>${r.comments || '—'}</td>
               <td><button type="button" onclick="deleteFeedbackRecord('${r.id}')" class="text-xs text-[#991b1b] font-semibold">Delete</button></td>
             </tr>
@@ -1043,23 +1115,86 @@
       const ranked = getRankedPresenters();
       const body = document.getElementById('leaderboardBody');
       body.innerHTML = ranked.length
-        ? ranked.map((p, i) => `
-            <div class="flex items-center justify-between gap-3 p-3.5 rounded-xl border ${i === 0 ? 'border-[#ca8a04] bg-[#fefce8]' : 'border-[#e5ddd2] bg-[#fcfaf7]'}">
+        ? ranked.map((p, i) => {
+            const pct = ((p.avg / 5) * 100).toFixed(1);
+            const safeName = p.name.replace(/'/g, "\\'");
+            return `
+            <div class="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl border ${i === 0 ? 'border-[#ca8a04] bg-[#fefce8]' : 'border-[#e5ddd2] bg-[#fcfaf7]'}">
               <div class="flex items-center gap-3 min-w-0">
                 <span class="w-9 h-9 rounded-xl ${i === 0 ? 'bg-[#ca8a04]' : i === 1 ? 'bg-[#4b5563]' : i === 2 ? 'bg-[#b45309]' : 'bg-[#6b1414]'} text-white font-extrabold text-sm flex items-center justify-center shrink-0">#${i + 1}</span>
                 <div class="min-w-0">
                   <div class="font-bold text-sm truncate">${p.name}</div>
-                  <div class="text-xs text-[#6b5e53]">${p.count} review(s)${p.email ? ' • ' + p.email : ''}</div>
+                  <div class="text-xs text-[#6b5e53]">${p.count} review(s) • <strong>${p.avg.toFixed(2)} / 5.00</strong> (${pct}%)</div>
                 </div>
               </div>
-              <div class="text-right shrink-0">
-                <div class="text-lg font-extrabold text-[#6b1414]">${p.avg.toFixed(2)}</div>
-                <div class="text-[11px] text-[#6b5e53]">/ 5.00</div>
+              <div class="flex items-center gap-2 shrink-0">
+                <button type="button" onclick="openPresenterStats('${safeName}')" class="px-3 py-1.5 rounded-lg bg-[#6b1414] text-white text-xs font-semibold hover:bg-[#520f0f]">View Statistics</button>
+                <button type="button" onclick="downloadPresenterByNameCsv('${safeName}')" class="px-3 py-1.5 rounded-lg bg-[#15803d] text-white text-xs font-semibold hover:bg-[#166534]">Download CSV</button>
               </div>
             </div>
-          `).join('')
+          `;
+          }).join('')
         : '<p class="text-sm text-[#6b5e53]">No feedback submitted yet.</p>';
       document.getElementById('leaderboardModal').classList.remove('hidden');
+    }
+    function closeLeaderboard() {
+      document.getElementById('leaderboardModal').classList.add('hidden');
+    }
+    function openPresenterStats(presenterName) {
+      const records = readJSON(keyFor('feedbacks'), []).filter(r => r.presenterName === presenterName);
+      const questions = getQuestionsList();
+      const count = records.length;
+      const overallAvg = count ? (records.reduce((s, r) => s + Number(r.avg || 0), 0) / count) : 0;
+      const overallPct = ((overallAvg / 5) * 100).toFixed(1);
+
+      document.getElementById('statsModalTitle').textContent = `${presenterName} — Statistics`;
+      document.getElementById('statsModalSub').textContent = `${count} review(s) • Overall: ${overallAvg.toFixed(2)} / 5.00 (${overallPct}%)`;
+
+      const barsHtml = questions.map((q, idx) => {
+        const vals = records
+          .map(r => Array.isArray(r.ratings) && r.ratings[idx] != null ? Number(r.ratings[idx]) : Number(r.avg || 0))
+          .filter(v => v > 0);
+        const qAvg = vals.length ? (vals.reduce((a, b) => a + b, 0) / vals.length) : 0;
+        const qPct = ((qAvg / 5) * 100).toFixed(1);
+        return `
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-sm">
+              <span class="font-semibold text-[#1f1b18]">${q}</span>
+              <span class="font-bold text-[#6b1414]">${qAvg.toFixed(2)} / 5 (${qPct}%)</span>
+            </div>
+            <div class="w-full h-3.5 rounded-full bg-[#efe8de] overflow-hidden">
+              <div class="h-full rounded-full bg-[#6b1414] transition-all" style="width:${qPct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('statsModalBody').innerHTML = `
+        <div class="grid grid-cols-3 gap-3 text-center">
+          <div class="p-3 rounded-xl bg-[#fcfaf7] border border-[#e5ddd2]">
+            <div class="text-[11px] uppercase font-bold text-[#6b5e53]">Reviews</div>
+            <div class="text-xl font-extrabold text-[#1f1b18]">${count}</div>
+          </div>
+          <div class="p-3 rounded-xl bg-[#fcfaf7] border border-[#e5ddd2]">
+            <div class="text-[11px] uppercase font-bold text-[#6b5e53]">Average</div>
+            <div class="text-xl font-extrabold text-[#6b1414]">${overallAvg.toFixed(2)}</div>
+          </div>
+          <div class="p-3 rounded-xl bg-[#f0fdf4] border border-[#bbf7d0]">
+            <div class="text-[11px] uppercase font-bold text-[#15803d]">Overall %</div>
+            <div class="text-xl font-extrabold text-[#15803d]">${overallPct}%</div>
+          </div>
+        </div>
+        <div class="space-y-3 pt-2">${barsHtml}</div>
+      `;
+      document.getElementById('statsModal').classList.remove('hidden');
+    }
+    function closeStatsModal() {
+      document.getElementById('statsModal').classList.add('hidden');
+    }
+    function downloadPresenterByNameCsv(presenterName) {
+      const rows = readJSON(keyFor('feedbacks'), []).filter(r => r.presenterName === presenterName);
+      const safe = String(presenterName || 'presenter').replace(/[^a-z0-9]+/gi, '_').toLowerCase();
+      downloadCsvRows(`${currentCourse}_${safe}_feedback.csv`, rows);
     }
     function closeLeaderboard() {
       document.getElementById('leaderboardModal').classList.add('hidden');
@@ -1105,9 +1240,9 @@
       showToast('Presenter statistics CSV downloaded.');
     }
     function downloadCsvRows(filename, rows) {
-      const header = ['ID', 'Student', 'Email', 'Semester', 'Subject', 'Presenter', 'Avg', 'Comments', 'Date'];
+      const header = ['Unique ID', 'Semester', 'Subject', 'Presenter', 'Avg', 'Percentage', 'Comments', 'Date'];
       const lines = [header.join(',')].concat(
-        rows.map(r => [r.id, r.studentName, r.studentEmail, r.semester, r.subject, r.presenterName, r.avg, r.comments, r.createdAt]
+        rows.map(r => [r.id, r.semester, r.subject, r.presenterName, r.avg, `${((Number(r.avg || 0) / 5) * 100).toFixed(1)}%`, r.comments, r.createdAt]
           .map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','))
       );
       const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
