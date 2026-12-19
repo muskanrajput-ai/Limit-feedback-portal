@@ -413,7 +413,7 @@
   </div>
 
   <script>
-    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwWYyVGfRC4ICIRBwbANfz4ckobxiX7pq5vewmCsS9fNotoL8I0RaPVik9n8LrH3q1b/exec';
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzlh6zNy1ZJ4iHE1AeJOwGJ8PotFBVWG_l-hkrVK90jVwFeGhDfd8NZEbh99Yc0KfOw/exec';
     const COURSES = [
       { code: 'D. Pharma', name: 'Diploma in Pharmacy', semesters: 4, passcode: 'dpharma@limit' },
       { code: 'B. Pharma', name: 'Bachelor of Pharmacy', semesters: 8, passcode: 'bpharma@limit' },
@@ -602,8 +602,13 @@
       if (Date.now() - lastSessionActionAt < 4000) return;
       try {
         const prevActive = getCurrentActiveSession(currentCourse);
-        const res = await fetch(`${APPS_SCRIPT_URL}?action=get_session&course=${encodeURIComponent(currentCourse)}&_=${Date.now()}`);
-        const data = await res.json();
+        let data = null;
+        try {
+          const res = await fetch(`${APPS_SCRIPT_URL}?action=get_session&course=${encodeURIComponent(currentCourse)}&_=${Date.now()}`);
+          data = await res.json();
+        } catch (_) {
+          data = await fetchJsonp(`${APPS_SCRIPT_URL}?action=get_session&course=${encodeURIComponent(currentCourse)}&_=${Date.now()}`);
+        }
         if (Date.now() - lastSessionActionAt < 4000) return;
         if (!data || !data.ok) return;
         if (Array.isArray(data.sessionsList)) writeJSON(keyFor('sessions_list'), data.sessionsList);
@@ -644,6 +649,23 @@
           }
         }
       } catch (_) {}
+    }
+
+    function fetchJsonp(url) {
+      return new Promise((resolve) => {
+        const cbName = 'limit_cb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+        const script = document.createElement('script');
+        const timer = setTimeout(() => { cleanup(); resolve(null); }, 6000);
+        function cleanup() {
+          clearTimeout(timer);
+          delete window[cbName];
+          if (script.parentNode) script.parentNode.removeChild(script);
+        }
+        window[cbName] = (payload) => { cleanup(); resolve(payload); };
+        script.src = `${url}${url.includes('?') ? '&' : '?'}callback=${cbName}`;
+        script.onerror = () => { cleanup(); resolve(null); };
+        document.body.appendChild(script);
+      });
     }
 
     async function pushRemoteSession(session, sessionsList) {
@@ -1069,12 +1091,14 @@
         showToast('Feedback submitted successfully!');
 
         if (APPS_SCRIPT_URL) {
-          fetch(APPS_SCRIPT_URL, {
-            method: 'POST',
-            mode: 'no-cors',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ action: 'submit_feedback', course: currentCourse, record })
-          }).catch(() => {});
+          try {
+            await fetch(APPS_SCRIPT_URL, {
+              method: 'POST',
+              mode: 'no-cors',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({ action: 'submit_feedback', course: currentCourse, record })
+            });
+          } catch (_) {}
         }
       } finally {
         if (btn) btn.disabled = false;
