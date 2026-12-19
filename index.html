@@ -710,6 +710,7 @@
           writeJSON(keyFor('active_session'), remoteSess);
         } else {
           localStorage.removeItem(keyFor('active_session'));
+          localStorage.removeItem(keyFor('session'));
         }
         const nextActive = getCurrentActiveSession(currentCourse);
         updateActiveSessionBanner();
@@ -718,7 +719,7 @@
           const t = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
           statusEl.textContent = nextActive
             ? `Synced ${t} • Active: ${nextActive.presenterName}`
-            : `Synced ${t} • No active session`;
+            : `Synced ${t} • No active session (check Apps Script deployment)`;
         }
 
         if (isAdminLoggedIn) {
