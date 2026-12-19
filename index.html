@@ -673,7 +673,8 @@
 
     async function pullRemoteSession(force = false) {
       if (!currentCourse || !APPS_SCRIPT_URL) return;
-      if (!force && Date.now() - lastSessionActionAt < 4000) return;
+      const statusEl = document.getElementById('stuLiveSessionStatus');
+      if (statusEl && force) statusEl.textContent = 'Syncing with Google Sheets...';
       try {
         const prevActive = getCurrentActiveSession(currentCourse);
         let data = null;
@@ -683,8 +684,10 @@
         } catch (_) {
           data = await fetchJsonp(`${APPS_SCRIPT_URL}?action=get_session&course=${encodeURIComponent(currentCourse)}&_=${Date.now()}`);
         }
-        if (!force && Date.now() - lastSessionActionAt < 4000) return;
-        if (!data || !data.ok) return;
+        if (!data || !data.ok) {
+          if (statusEl) statusEl.textContent = 'Sync issue: check Apps Script deployment';
+          return;
+        }
         if (Array.isArray(data.sessionsList)) writeJSON(keyFor('sessions_list'), data.sessionsList);
         if (Array.isArray(data.feedbacks)) {
           const localRecs = readJSON(keyFor('feedbacks'), []);
@@ -711,7 +714,6 @@
         const nextActive = getCurrentActiveSession(currentCourse);
         updateActiveSessionBanner();
         updateStudentSubmissionCounter();
-        const statusEl = document.getElementById('stuLiveSessionStatus');
         if (statusEl) {
           const t = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
           statusEl.textContent = nextActive
@@ -761,7 +763,9 @@
             }
           }
         }
-      } catch (_) {}
+      } catch (_) {
+        if (statusEl) statusEl.textContent = 'Sync offline / retrying...';
+      }
     }
     window.pullRemoteSession = pullRemoteSession;
 
