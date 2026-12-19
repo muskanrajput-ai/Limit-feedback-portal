@@ -359,6 +359,12 @@
             <button type="button" onclick="saveActiveSession()" class="px-6 py-3 rounded-xl bg-[#7f1d1d] hover:bg-[#991b1b] text-white text-sm font-bold transition shadow-sm">
               Save &amp; Activate Session
             </button>
+            <button type="button" onclick="addSessionToQueueOnly()" class="px-5 py-3 rounded-xl bg-[#f3ece4] hover:bg-[#e3d2c0] text-[#261d17] text-sm font-bold transition border border-[#d6c7b8]">
+              Add to List (Inactive)
+            </button>
+            <button type="button" onclick="deactivateActiveSession()" class="px-5 py-3 rounded-xl bg-[#fef2f2] hover:bg-[#fee2e2] text-[#991b1b] text-sm font-bold transition border border-[#fecaca]">
+              Deactivate Current
+            </button>
 
             <div class="pt-3 border-t border-[#efe4d8] space-y-2.5">
               <div class="text-xs font-extrabold uppercase tracking-wider text-[#786457]">Configured Sessions</div>
@@ -539,13 +545,20 @@
       localStorage.setItem(key, JSON.stringify(value));
     }
 
+    function normalizeSessionObj(sess) {
+      if (!sess || typeof sess !== 'object') return null;
+      const name = String(sess.presenterName || '').trim();
+      const email = String(sess.presenterEmail || '').trim().toLowerCase();
+      if (!name || !email) return null;
+      return { ...sess, presenterName: name, presenterEmail: email };
+    }
+
     function isPresenterCurrentlyActive(email) {
       const cleanEmail = String(email || '').trim().toLowerCase();
       if (!cleanEmail || !currentCourse) return false;
-      const sess = readJSON(keyFor('session'), null);
-      if (!sess || !sess.presenterName) return false;
-      const activeEmail = String(sess.presenterEmail || '').trim().toLowerCase();
-      return Boolean(activeEmail && activeEmail === cleanEmail);
+      const sess = normalizeSessionObj(readJSON(keyFor('session'), null));
+      if (!sess) return false;
+      return sess.presenterEmail === cleanEmail;
     }
 
     function semLabel(n) {
@@ -586,9 +599,9 @@
     }
 
     function updateActiveSessionBanner() {
-      const sess = readJSON(keyFor('session'), null);
+      const sess = normalizeSessionObj(readJSON(keyFor('session'), null));
       const banner = document.getElementById('activeSessionBanner');
-      if (sess && sess.presenterName) {
+      if (sess) {
         const typeLabel = sess.sessionType ? `${sess.sessionType} • ` : '';
         banner.textContent = `${typeLabel}${sess.presenterName} • ${semLabel(Number(sess.semester))} • ${sess.subject}${sess.time ? ' • ' + sess.time : ''}`;
       } else {
@@ -605,11 +618,22 @@
         if (!res.ok) return null;
         const data = await res.json();
         if (data && data.ok) {
-          if (data.session) {
-            localStorage.setItem(`limit_${targetCourse.id}_session`, JSON.stringify(data.session));
+          const sessionKey = `limit_${targetCourse.id}_session`;
+          const clearedKey = `limit_${targetCourse.id}_session_cleared`;
+          const remoteSess = normalizeSessionObj(data.session);
+          const isClearedLocally = localStorage.getItem(clearedKey) === '1';
+
+          if (remoteSess && !isClearedLocally) {
+            localStorage.setItem(sessionKey, JSON.stringify(remoteSess));
+          } else if (!remoteSess && isClearedLocally) {
+            localStorage.removeItem(sessionKey);
           }
+
           if (Array.isArray(data.sessionsList)) {
-            localStorage.setItem(`limit_${targetCourse.id}_sessions_list`, JSON.stringify(data.sessionsList));
+            const localList = readJSON(`limit_${targetCourse.id}_sessions_list`, []);
+            if (data.sessionsList.length > 0 || localList.length === 0) {
+              localStorage.setItem(`limit_${targetCourse.id}_sessions_list`, JSON.stringify(data.sessionsList));
+            }
           }
           return data;
         }
@@ -633,8 +657,8 @@
           body: JSON.stringify({
             action: 'save_session',
             course: targetCourse.id,
-            session: sess,
-            sessionsList: list
+            session: normalizeSessionObj(sess),
+            sessionsList: Array.isArray(list) ? list : []
           })
         }).catch(() => {});
         clearTimeout(timer);
@@ -804,8 +828,8 @@
       }
 
       document.getElementById('stuWelcomeText').textContent = `${student.name} (${student.email}) • ${semLabel(Number(student.semester))}`;
-      const sess = readJSON(keyFor('session'), null);
-      const hasSession = !!(sess && sess.presenterName);
+      const sess = normalizeSessionObj(readJSON(keyFor('session'), null));
+      const hasSession = !!sess;
       document.getElementById('stuSessionInfoCard').classList.toggle('hidden', !hasSession);
       document.getElementById('stuNoSessionWarn').classList.toggle('hidden', hasSession);
 
@@ -847,8 +871,8 @@
     }
 
     async function submitStudentFeedback() {
-      const sess = readJSON(keyFor('session'), null);
-      if (!sess || !sess.presenterName) {
+      const sess = normalizeSessionObj(readJSON(keyFor('session'), null));
+      if (!sess) {
         return showToast('No active presentation session is configured by the Admin yet.', true);
       }
       if (Object.values(currentRatings).some(v => v === 0)) {
@@ -1147,7 +1171,7 @@
 
     function renderConfiguredSessions() {
       const list = readJSON(keyFor('sessions_list'), []);
-      const active = readJSON(keyFor('session'), null);
+      const active = normalizeSessionObj(readJSON(keyFor('session'), null));
       const box = document.getElementById('configuredSessionsList');
       if (!box) return;
       if (!list.length) {
@@ -1157,8 +1181,8 @@
       box.innerHTML = list.map((s, idx) => {
         const isActive = !!(
           active &&
-          String(active.presenterEmail || '').toLowerCase() === String(s.presenterEmail || '').toLowerCase() &&
-          String(active.presenterName || '').toLowerCase() === String(s.presenterName || '').toLowerCase() &&
+          active.presenterEmail === String(s.presenterEmail || '').trim().toLowerCase() &&
+          active.presenterName.toLowerCase() === String(s.presenterName || '').trim().toLowerCase() &&
           String(active.subject || '') === String(s.subject || '') &&
           String(active.topic || '') === String(s.topic || '')
         );
@@ -1170,7 +1194,8 @@
             </div>
             <div class="flex items-center gap-2 shrink-0">
               ${isActive
-                ? '<span class="px-3 py-1 rounded-full bg-[#dcfce7] text-[#166534] text-[11px] font-bold">Active</span>'
+                ? `<span class="px-3 py-1 rounded-full bg-[#dcfce7] text-[#166534] text-[11px] font-bold">Active</span>
+                   <button type="button" onclick="deactivateActiveSession()" class="px-3 py-1 rounded-xl bg-[#fff7ed] text-[#9a3412] text-[11px] font-bold border border-[#fed7aa]">Deactivate</button>`
                 : `<button type="button" onclick="activateConfiguredSession(${idx})" class="px-3 py-1 rounded-xl bg-[#1e3a8a] text-white text-[11px] font-bold">Activate</button>`}
               <button type="button" onclick="removeConfiguredSession(${idx})" class="px-3 py-1 rounded-xl bg-[#fef2f2] text-[#991b1b] text-[11px] font-bold border border-[#fecaca]">Remove</button>
             </div>
@@ -1181,30 +1206,45 @@
 
     function activateConfiguredSession(idx) {
       const list = readJSON(keyFor('sessions_list'), []);
-      if (!list[idx]) return;
-      const chosen = list[idx];
+      const chosen = normalizeSessionObj(list[idx]);
+      if (!chosen) return;
+      localStorage.removeItem(keyFor('session_cleared'));
       writeJSON(keyFor('session'), chosen);
       pushRemoteSession(currentCourse, chosen, list);
       updateActiveSessionBanner();
       renderConfiguredSessions();
+      renderStudentView();
       updateSyncTimestamp();
       showToast('Activated session for ' + chosen.presenterName + '.');
+    }
+
+    function deactivateActiveSession() {
+      const list = readJSON(keyFor('sessions_list'), []);
+      localStorage.removeItem(keyFor('session'));
+      localStorage.setItem(keyFor('session_cleared'), '1');
+      pushRemoteSession(currentCourse, null, list);
+      updateActiveSessionBanner();
+      renderConfiguredSessions();
+      renderStudentView();
+      updateSyncTimestamp();
+      showToast('Active session deactivated. No session is active now.');
     }
 
     function removeConfiguredSession(idx) {
       const list = readJSON(keyFor('sessions_list'), []);
       const removed = list.splice(idx, 1)[0];
       writeJSON(keyFor('sessions_list'), list);
-      const active = readJSON(keyFor('session'), null);
+      const active = normalizeSessionObj(readJSON(keyFor('session'), null));
       let nextActive = active;
-      if (removed && active && active.presenterEmail === removed.presenterEmail && active.topic === removed.topic) {
-        nextActive = list[0] || null;
-        if (nextActive) writeJSON(keyFor('session'), nextActive);
-        else localStorage.removeItem(keyFor('session'));
+      if (removed && active && active.presenterEmail === String(removed.presenterEmail || '').trim().toLowerCase() && active.topic === removed.topic) {
+        nextActive = null;
+        localStorage.removeItem(keyFor('session'));
+        localStorage.setItem(keyFor('session_cleared'), '1');
       }
       pushRemoteSession(currentCourse, nextActive, list);
       updateActiveSessionBanner();
       renderConfiguredSessions();
+      renderStudentView();
       updateSyncTimestamp();
       showToast('Session removed.');
     }
@@ -1536,33 +1576,34 @@
             <td class="py-2.5 pr-3">${r.studentName || r.studentEmail}</td>
             <td class="py-2.5 pr-3 font-mono text-[#7f1d1d] font-semibold">${savedPass}</td>
             <td class="py-2.5 pr-3 font-semibold">${r.presenterName}</td>
-            <td class="py-2.5 pr-3">${semLabel(Number(r.semester))} • ${r.subject}</td>
+            <td class="py-2.5 pr-3">${semLabel(Number(r.semester))} / ${r.subject || r.topic || '—'}</td>
             <td class="py-2.5 pr-2 font-semibold">${r.q1 ?? '—'}</td>
             <td class="py-2.5 pr-2 font-semibold">${r.q2 ?? '—'}</td>
             <td class="py-2.5 pr-2 font-semibold">${r.q3 ?? '—'}</td>
             <td class="py-2.5 pr-2 font-semibold">${r.q4 ?? '—'}</td>
             <td class="py-2.5 pr-2 font-semibold">${r.q5 ?? '—'}</td>
-            <td class="py-2.5 pr-3 font-extrabold text-[#059669]">${Number(r.avg || 0).toFixed(2)} (${pct}%)</td>
-            <td class="py-2.5 pr-3 max-w-[200px] truncate" title="${String(r.comments || '').replace(/"/g, '&quot;')}">${r.comments || '—'}</td>
+            <td class="py-2.5 pr-3 font-extrabold text-[#1e3a8a]">${Number(r.avg || 0).toFixed(2)} (${pct}%)</td>
+            <td class="py-2.5 pr-3 max-w-[220px] truncate" title="${String(r.comments || '').replace(/"/g, '&quot;')}">${r.comments || '—'}</td>
             <td class="py-2.5 text-right">
-              <button type="button" onclick="deleteFeedbackRecord('${r.id}')" class="px-2.5 py-1 rounded-lg bg-[#fef2f2] hover:bg-[#fee2e2] text-[#991b1b] font-bold border border-[#fecaca]">Delete</button>
+              <button type="button" onclick="deleteFeedbackRecord('${String(r.id || '').replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-lg bg-[#fef2f2] hover:bg-[#fee2e2] text-[#991b1b] font-bold border border-[#fecaca]">Delete</button>
             </td>
           </tr>
-        `;
+          `;
         }).join('');
       }
     }
 
     function deleteFeedbackRecord(id) {
-      const all = readJSON(keyFor('feedbacks'), []);
-      const filtered = all.filter(r => r.id !== id);
-      writeJSON(keyFor('feedbacks'), filtered);
-      onAdminFilterSemChange();
+      if (!id || !currentCourse) return;
+      const feedbacks = readJSON(keyFor('feedbacks'), []);
+      const next = feedbacks.filter(f => f && f.id !== id);
+      writeJSON(keyFor('feedbacks'), next);
+      renderAdminDashboard();
       updateSyncTimestamp();
-      showToast('Feedback record deleted.');
+      showToast('Feedback record ' + id + ' deleted.');
     }
 
-    function saveActiveSession() {
+    function buildSessionFromForm() {
       const typeSel = document.getElementById('cfgSessionType').value;
       const customType = document.getElementById('cfgCustomType').value.trim();
       const sessionType = typeSel === 'Other' ? (customType || 'Other') : typeSel;
@@ -1577,16 +1618,42 @@
       const time = [date, startTime && endTime ? `${startTime} - ${endTime}` : (startTime || endTime)].filter(Boolean).join(' • ');
 
       if (!presenterName || !presenterEmail || !presenterEmail.includes('@') || !semester) {
-        return showToast('Please fill Presenter Name, valid Email, and Semester.', true);
+        showToast('Please fill Presenter Name, valid Email, and Semester.', true);
+        return null;
       }
 
-      const sess = { sessionType, presenterName, presenterEmail, semester, subject, topic, date, startTime, endTime, time };
+      return { sessionType, presenterName, presenterEmail, semester, subject, topic, date, startTime, endTime, time };
+    }
+
+    function addSessionToQueueOnly() {
+      const sess = buildSessionFromForm();
+      if (!sess) return;
+      const list = readJSON(keyFor('sessions_list'), []);
+      const filteredList = list.filter(s => !(
+        String(s.presenterEmail || '').toLowerCase() === sess.presenterEmail &&
+        String(s.subject || '') === sess.subject &&
+        String(s.topic || '') === sess.topic
+      ));
+      filteredList.unshift(sess);
+      writeJSON(keyFor('sessions_list'), filteredList);
+      const currentActive = normalizeSessionObj(readJSON(keyFor('session'), null));
+      pushRemoteSession(currentCourse, currentActive, filteredList);
+      renderConfiguredSessions();
+      updateSyncTimestamp();
+      showToast('Added ' + sess.presenterName + ' to list (Inactive). Click Activate whenever ready.');
+    }
+
+    function saveActiveSession() {
+      const sess = buildSessionFromForm();
+      if (!sess) return;
+
+      localStorage.removeItem(keyFor('session_cleared'));
       writeJSON(keyFor('session'), sess);
       const list = readJSON(keyFor('sessions_list'), []);
       const filteredList = list.filter(s => !(
-        String(s.presenterEmail || '').toLowerCase() === presenterEmail &&
-        String(s.subject || '') === subject &&
-        String(s.topic || '') === topic
+        String(s.presenterEmail || '').toLowerCase() === sess.presenterEmail &&
+        String(s.subject || '') === sess.subject &&
+        String(s.topic || '') === sess.topic
       ));
       filteredList.unshift(sess);
       writeJSON(keyFor('sessions_list'), filteredList);
@@ -1595,7 +1662,7 @@
       renderConfiguredSessions();
       renderStudentView();
       updateSyncTimestamp();
-      showToast('Active session saved for ' + presenterName + ' (' + sessionType + ').');
+      showToast('Active session saved for ' + sess.presenterName + ' (' + sess.sessionType + ').');
     }
 
     function openStatsModal(email) {
