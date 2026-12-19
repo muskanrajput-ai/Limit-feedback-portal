@@ -16,6 +16,18 @@
       color: #ffffff;
       border-color: #6b1414;
     }
+    .star-btn {
+      color: #d6cfc4;
+      transition: transform 0.14s ease, color 0.14s ease;
+    }
+    .star-btn:hover,
+    .star-btn.hovered {
+      transform: scale(1.12);
+      color: #f59e0b;
+    }
+    .star-btn.active {
+      color: #d97706;
+    }
     .admin-maroon-header {
       background: linear-gradient(135deg, #5e1111 0%, #7d1a1a 100%);
     }
@@ -174,7 +186,7 @@
           <textarea id="stuComments" rows="3" placeholder="Share constructive feedback..." class="w-full px-3.5 py-2.5 rounded-xl border border-[#d9cfc2]"></textarea>
         </div>
 
-        <button type="button" onclick="submitStudentFeedback()" class="px-6 py-3 rounded-xl bg-[#6b1414] text-white font-semibold hover:bg-[#520f0f]">
+        <button id="btnSubmitFeedback" type="button" onclick="submitStudentFeedback()" class="px-6 py-3 rounded-xl bg-[#6b1414] text-white font-semibold hover:bg-[#520f0f]">
           Submit Feedback
         </button>
       </div>
@@ -914,19 +926,77 @@
       document.getElementById('stuQuestionsContainer').innerHTML = questions.map((q, idx) => {
         currentRatings[idx] = 0;
         return `
-          <div class="p-4 rounded-xl border border-[#e5ddd2] bg-[#fcfaf7]">
-            <div class="font-semibold text-sm mb-2">${q}</div>
-            <div class="flex gap-2 flex-wrap">
-              ${[1, 2, 3, 4, 5].map(v => `<button type="button" onclick="setRating(${idx},${v},this)" class="rating-btn px-4 py-2 rounded-lg border border-[#d9cfc2] bg-white text-sm font-semibold">${v}</button>`).join('')}
+          <div id="qCard_${idx}" class="p-4 rounded-2xl border border-[#e5ddd2] bg-[#fcfaf7] transition">
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+              <div class="font-semibold text-sm text-[#1f1b18]">${q}</div>
+              <span id="qRatingLabel_${idx}" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[#f4efe8] text-[#6b5e53]">Not rated</span>
+            </div>
+            <div class="flex items-center gap-1.5" data-q-index="${idx}" onmouseleave="clearStarHover(${idx})">
+              ${[1, 2, 3, 4, 5].map(v => `
+                <button
+                  type="button"
+                  data-val="${v}"
+                  aria-label="Rate ${v} out of 5"
+                  onmouseenter="previewStars(${idx},${v})"
+                  onclick="setRating(${idx},${v},this)"
+                  class="star-btn p-1.5 rounded-xl bg-white border border-[#e5ddd2] hover:border-[#f59e0b] focus:outline-none"
+                >
+                  <svg class="w-7 h-7 fill-current" viewBox="0 0 24 24">
+                    <path d="M12 2.25l2.92 5.92 6.53.95-4.72 4.6 1.11 6.5L12 17.77l-5.84 3.08 1.11-6.5-4.72-4.6 6.53-.95L12 2.25z"/>
+                  </svg>
+                </button>
+              `).join('')}
             </div>
           </div>
         `;
       }).join('');
     }
+    function paintStars(idx, count) {
+      const container = document.querySelector(`[data-q-index="${idx}"]`);
+      if (!container) return;
+      container.querySelectorAll('.star-btn').forEach(btn => {
+        const val = Number(btn.dataset.val || 0);
+        btn.classList.toggle('active', val <= count);
+      });
+    }
+    function previewStars(idx, val) {
+      const container = document.querySelector(`[data-q-index="${idx}"]`);
+      if (!container) return;
+      container.querySelectorAll('.star-btn').forEach(btn => {
+        const bVal = Number(btn.dataset.val || 0);
+        btn.classList.toggle('hovered', bVal <= val);
+      });
+    }
+    function clearStarHover(idx) {
+      const container = document.querySelector(`[data-q-index="${idx}"]`);
+      if (!container) return;
+      container.querySelectorAll('.star-btn').forEach(btn => btn.classList.remove('hovered'));
+    }
     function setRating(idx, val, btn) {
       currentRatings[idx] = val;
-      btn.parentElement.querySelectorAll('.rating-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
+      paintStars(idx, val);
+      const label = document.getElementById(`qRatingLabel_${idx}`);
+      const labels = { 1: 'Poor (1/5)', 2: 'Fair (2/5)', 3: 'Good (3/5)', 4: 'Very Good (4/5)', 5: 'Excellent (5/5)' };
+      if (label) {
+        label.textContent = labels[val] || `${val}/5`;
+        label.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#fef3c7] text-[#92400e]';
+      }
+      if (btn) clearStarHover(idx);
+    }
+    function resetStudentFeedbackForm() {
+      const questions = getQuestionsList();
+      questions.forEach((_, idx) => {
+        currentRatings[idx] = 0;
+        paintStars(idx, 0);
+        clearStarHover(idx);
+        const label = document.getElementById(`qRatingLabel_${idx}`);
+        if (label) {
+          label.textContent = 'Not rated';
+          label.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[#f4efe8] text-[#6b5e53]';
+        }
+      });
+      const commentsEl = document.getElementById('stuComments');
+      if (commentsEl) commentsEl.value = '';
     }
     async function submitStudentFeedback() {
       const btn = document.querySelector('#studentFeedbackBox button[onclick="submitStudentFeedback()"]');
@@ -934,7 +1004,7 @@
       try {
         const sess = getCurrentActiveSession(currentCourse);
         if (!sess) return showToast('No active presentation session is configured by the Admin yet.', true);
-        if (Object.values(currentRatings).some(v => v === 0)) return showToast('Please rate all questions (1–5).', true);
+        if (Object.values(currentRatings).some(v => v === 0)) return showToast('Please rate all questions (1–5 stars).', true);
         const loggedEmail = localStorage.getItem(keyFor('logged_student'));
         const student = readJSON(keyFor('students'), {})[loggedEmail];
         if (!student) return showToast('Please login again as a student.', true);
@@ -964,7 +1034,7 @@
         };
         records.push(record);
         writeJSON(keyFor('feedbacks'), records);
-        document.getElementById('stuComments').value = '';
+        resetStudentFeedbackForm();
         showToast('Feedback submitted successfully!');
 
         if (APPS_SCRIPT_URL) {
@@ -1203,9 +1273,6 @@
       const safe = String(presenterName || 'presenter').replace(/[^a-z0-9]+/gi, '_').toLowerCase();
       downloadCsvRows(`${currentCourse}_${safe}_feedback.csv`, rows);
     }
-    function closeLeaderboard() {
-      document.getElementById('leaderboardModal').classList.add('hidden');
-    }
     function askClearAllData() {
       document.getElementById('clearDeptName').textContent = currentCourse || 'this department';
       document.getElementById('clearConfirmModal').classList.remove('hidden');
@@ -1280,6 +1347,13 @@
     }, 3000);
 
     renderCourseGrid();
+    const submitBtnEl = document.getElementById('btnSubmitFeedback');
+    if (submitBtnEl) {
+      submitBtnEl.addEventListener('click', (e) => {
+        e.preventDefault();
+        submitStudentFeedback();
+      });
+    }
   </script>
 </body>
 </html>
