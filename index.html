@@ -1329,7 +1329,8 @@
 
         hydrateDeptActivities(deptId);
         if (state.view === 'view-dashboard' && state.user && state.user.deptId === deptId) {
-          if (state.user.role === 'Admin') renderAdminConsole();
+          const isTypingPresenter = document.activeElement && document.activeElement.id === 'adm-cfg-presenter';
+        if (state.user.role === 'Admin' && !isTypingPresenter) renderAdminConsole();
           else renderDashboardActivities();
         }
       } catch (_) {
@@ -1677,18 +1678,18 @@
       if (list.includes(target)) sel.value = target;
       onAdminSubjectChange();
     }
-
-    function onAdminSubjectChange() {
-      const deptId = state.user.deptId;
-      const sem = Number(document.getElementById('adm-cfg-sem')?.value || 6);
-      const subj = document.getElementById('adm-cfg-subject')?.value || '';
-      const mapped = getSubjectPresenter(deptId, sem, subj);
-      const presInput = document.getElementById('adm-cfg-presenter');
-      if (presInput) presInput.value = mapped || '';
-      renderAdminSessionsList();
-    }
-
-    function adminAddSubject() {
+function onAdminSubjectChange() {
+  const deptId = state.user.deptId;
+  const sem = Number(document.getElementById('adm-cfg-sem')?.value || 6);
+  const subj = document.getElementById('adm-cfg-subject')?.value || '';
+  const mapped = getSubjectPresenter(deptId, sem, subj);
+  const presInput = document.getElementById('adm-cfg-presenter');
+  if (presInput && mapped && !presInput.matches(':focus')) {
+    presInput.value = mapped;
+  }
+  renderAdminSessionsList();
+}
+       function adminAddSubject() {
       const deptId = state.user.deptId;
       const sem = Number(document.getElementById('adm-cfg-sem')?.value || 6);
       const input = document.getElementById('adm-new-subject');
