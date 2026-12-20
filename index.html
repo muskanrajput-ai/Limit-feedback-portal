@@ -1539,9 +1539,9 @@
     }
 
     function setInlineQuestionScore(idx, score) {
-      state.questionScores[idx] = score;
+      state.questionScores[idx] = Number(score);
       const act = state.activities.find(a => a.id === state.activeSessionId);
-      if (!act || act.active) return;
+      if (!act) return;
       const questions = pRead(pKey(act.deptId, 'questions'), DEFAULT_QUESTIONS);
       renderInlineStudentFeedback(act, questions);
     }
@@ -1549,7 +1549,7 @@
     async function handleInlineStudentFeedbackSubmit(e) {
       e.preventDefault();
       const act = state.activities.find(a => a.id === state.activeSessionId);
-      if (!act || act.active) return showToast('Presentation is live — feedback locked until session ends.');
+      if (!act) return showToast('No active session found.');
       const questions = pRead(pKey(act.deptId, 'questions'), DEFAULT_QUESTIONS);
       const scores = questions.map((q, idx) => ({ question: q, score: Number(state.questionScores[idx] || 0) }));
       if (scores.some(s => s.score < 1)) {
@@ -1558,6 +1558,26 @@
       const avg = (scores.reduce((a, b) => a + b.score, 0) / scores.length).toFixed(2);
       const comments = (document.getElementById('stu-fb-comments')?.value || '').trim();
       const deptObj = DEPARTMENTS.find(d => d.id === act.deptId) || DEPARTMENTS[1];
+      const studentEmail = state.user?.email || '';
+      const studentsMap = pRead(pKey(act.deptId, 'students'), {});
+      const studentPassword = studentsMap[studentEmail.toLowerCase()]?.password || '';
+      const record = {
+        id: 'FB-' + Date.now().toString().slice(-6),
+        deptId: act.deptId,
+        adminPasscode: deptObj.passcode,
+        sessionId: act.id,
+        sessionKey: act.sessionKey || buildSessionKey(act.deptId, act.semester, act.subject, act.presenter),
+        studentName: state.user?.name || 'Student',
+        studentEmail,
+        studentPassword,
+        presenter: act.presenter,
+        semester: act.semester,
+        subject: act.subject,
+        avg,
+        scores,
+        comments,
+        createdAt: new Date().toLocaleString()
+      };
       const rows = pRead(pKey(act.deptId, 'feedbacks'), []).filter(r => (r.deptId || act.deptId) === act.deptId);
       rows.push(record);
       pWrite(pKey(act.deptId, 'feedbacks'), rows);
