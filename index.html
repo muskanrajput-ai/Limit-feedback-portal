@@ -10,7 +10,6 @@
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
   <script>
-    // Editorial design tokens for LIMIT's cream and burgundy palette
     tailwind.config = {
       theme: {
         extend: {
@@ -338,7 +337,7 @@
                 Choose your role and department workspace.
               </p>
 
-              <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="space-y-5">
+              <form id="auth-form" onsubmit="handleAuthSubmit(event)" autocomplete="off" class="space-y-5">
                 <div>
                   <label class="block text-xs font-semibold text-charcoal mb-2">Role</label>
                   <div class="grid grid-cols-3 gap-2.5">
@@ -361,14 +360,14 @@
 
                 <div>
                   <label for="auth-email" class="block text-xs font-semibold text-charcoal mb-1.5">Email address</label>
-                  <input id="auth-email" type="email" placeholder="you@example.com"
+                  <input id="auth-email" type="email" autocomplete="off" placeholder="you@example.com"
                     class="w-full px-4 py-3 rounded-xl border border-warmBorder bg-white text-sm text-charcoal" />
                 </div>
 
                 <div id="auth-student-extra" class="hidden space-y-4">
                   <div>
                     <label for="auth-stu-name" class="block text-xs font-semibold text-charcoal mb-1.5">Full Name</label>
-                    <input id="auth-stu-name" type="text" placeholder="Enter your full name"
+                    <input id="auth-stu-name" type="text" autocomplete="off" placeholder="Enter your full name"
                       class="w-full px-4 py-3 rounded-xl border border-warmBorder bg-white text-sm text-charcoal" />
                   </div>
                   <div>
@@ -384,7 +383,7 @@
                   </button>
                   <div>
                     <label for="auth-otp-input" class="block text-xs font-semibold text-charcoal mb-1.5">Enter 6-digit OTP</label>
-                    <input id="auth-otp-input" type="text" maxlength="6" placeholder="OTP from feedbackportal23@gmail.com"
+                    <input id="auth-otp-input" type="text" maxlength="6" autocomplete="off" placeholder="OTP from feedbackportal23@gmail.com"
                       class="w-full px-4 py-3 rounded-xl border border-warmBorder bg-white text-sm text-charcoal" />
                   </div>
                 </div>
@@ -397,17 +396,16 @@
                       Forgot Password?
                     </button>
                   </div>
-                  <input id="auth-password" type="password" placeholder="Enter password"
+                  <input id="auth-password" type="password" autocomplete="new-password" placeholder="Enter password"
                     class="w-full px-4 py-3 rounded-xl border border-warmBorder bg-white text-sm text-charcoal" />
                 </div>
 
                 <div id="auth-confirm-wrap" class="hidden">
                   <label for="auth-password-confirm" class="block text-xs font-semibold text-charcoal mb-1.5">Confirm Password</label>
-                  <input id="auth-password-confirm" type="password" placeholder="Re-enter password"
+                  <input id="auth-password-confirm" type="password" autocomplete="new-password" placeholder="Re-enter password"
                     class="w-full px-4 py-3 rounded-xl border border-warmBorder bg-white text-sm text-charcoal" />
                 </div>
 
-                <!-- Simulated Gmail Inbox Card from Feedback Portal 23 -->
                 <div id="forgot-gmail-card" class="hidden p-4 rounded-2xl border border-burgundy/25 bg-[#FFFDF9] shadow-sm space-y-3">
                   <div class="flex items-start justify-between gap-3">
                     <div class="flex items-center gap-2.5">
@@ -522,7 +520,7 @@
               </div>
 
               <div class="bg-white border border-warmBorder rounded-2xl p-5 shadow-sm">
-                <span class="text-xs font-semibold text-mutedText">Total submissions</span>
+                <span class="text-xs font-semibold text-mutedText">Live submissions</span>
                 <p id="stat-feedback" class="font-serif text-3xl text-charcoal mt-2">00</p>
                 <p id="stat-feedback-sub" class="text-[11px] text-mutedText mt-1">Active session responses</p>
               </div>
@@ -564,12 +562,12 @@
                   <div><span class="block text-[10px] font-bold uppercase tracking-wider text-mutedText">Topic / Time</span><strong id="stu-meta-topic" class="text-charcoal">—</strong></div>
                 </div>
 
-                <form id="stu-fb-form" onsubmit="handleInlineStudentFeedbackSubmit(event)" class="space-y-3.5">
+                <form id="stu-fb-form" onsubmit="handleInlineStudentFeedbackSubmit(event)" autocomplete="off" class="space-y-3.5">
                   <div id="stu-fb-questions-list" class="space-y-3"></div>
 
                   <div class="pt-1">
                     <label for="stu-fb-comments" class="block text-xs font-semibold text-charcoal mb-1.5">Comments / Suggestions</label>
-                    <textarea id="stu-fb-comments" rows="3" placeholder="Share constructive feedback..."
+                    <textarea id="stu-fb-comments" rows="3" autocomplete="off" placeholder="Share constructive feedback..."
                       class="w-full px-4 py-3 rounded-xl border border-warmBorder bg-white text-sm text-charcoal resize-none"></textarea>
                   </div>
 
@@ -607,12 +605,12 @@
                 <div class="flex flex-wrap items-center justify-between gap-3">
                   <div class="flex items-center gap-2 flex-wrap">
                     <h2 class="text-lg font-bold text-charcoal">Manage Sessions &amp; Course Sheets</h2>
-                    <span id="admin-sub-pill" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-burgundy text-white">Submissions: 0</span>
+                    <span id="admin-sub-pill" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-burgundy text-white">Live Submissions: 0</span>
                   </div>
                   <div class="flex flex-wrap gap-2">
                     <button type="button" onclick="openDepartmentGoogleSheet()" class="px-3.5 py-1.5 rounded-xl border border-burgundy/30 bg-burgundy-tint hover:bg-burgundy hover:text-white text-burgundy text-xs font-semibold transition-colors">Open Course Google Sheet</button>
                     <button type="button" onclick="downloadAdminStatistics()" class="px-3.5 py-1.5 rounded-xl border border-warmBorder bg-cream hover:bg-[#EFEAE2] text-xs font-semibold text-charcoal transition-colors">Download Statistics</button>
-                    <button type="button" onclick="downloadAdminCsvReport()" class="px-3.5 py-1.5 rounded-xl bg-burgundy hover:bg-burgundy-hover text-white text-xs font-semibold transition-colors">Download CSV</button>
+                    <button type="button" onclick="downloadAdminCsvReport()" class="px-3.5 py-1.5 rounded-xl bg-burgundy hover:bg-burgundy-hover text-white text-xs font-semibold transition-colors">Download All CSV</button>
                   </div>
                 </div>
 
@@ -623,27 +621,35 @@
                     <option value="Webinar">Webinar</option>
                     <option value="Workshop">Workshop</option>
                   </select>
-                  <input id="adm-cfg-presenter" type="text" placeholder="Presenter Name (e.g. Riya)" class="px-3 py-2.5 rounded-xl border border-warmBorder text-sm" />
-                  <input id="adm-cfg-email" type="email" placeholder="Presenter Email" class="px-3 py-2.5 rounded-xl border border-warmBorder text-sm" />
+                  <input id="adm-cfg-presenter" type="text" autocomplete="off" placeholder="Presenter Name (e.g. Riya)" class="px-3 py-2.5 rounded-xl border border-warmBorder text-sm" />
+                  <input id="adm-cfg-email" type="email" autocomplete="off" placeholder="Presenter Email" class="px-3 py-2.5 rounded-xl border border-warmBorder text-sm" />
                   <select id="adm-cfg-sem" onchange="renderAdminSubjectDropdown()" class="px-3 py-2.5 rounded-xl border border-warmBorder bg-cream/50 text-sm text-charcoal"></select>
-                  <select id="adm-cfg-subject" onchange="syncAdminPresenterForSelectedSubject()" class="px-3 py-2.5 rounded-xl border border-warmBorder bg-cream/50 text-sm text-charcoal"></select>
-                  <input id="adm-cfg-topic" type="text" placeholder="Topic / Room (e.g. CRC)" class="px-3 py-2.5 rounded-xl border border-warmBorder text-sm" />
+                  <select id="adm-cfg-subject" onchange="onAdminSubjectChange()" class="px-3 py-2.5 rounded-xl border border-warmBorder bg-cream/50 text-sm text-charcoal"></select>
+                  <input id="adm-cfg-topic" type="text" autocomplete="off" placeholder="Topic / Room (e.g. CRC)" class="px-3 py-2.5 rounded-xl border border-warmBorder text-sm" />
                   <input id="adm-cfg-date" type="date" class="px-3 py-2.5 rounded-xl border border-warmBorder bg-white text-sm" />
                   <input id="adm-cfg-start" type="time" class="px-3 py-2.5 rounded-xl border border-warmBorder bg-white text-sm" />
                   <input id="adm-cfg-end" type="time" class="px-3 py-2.5 rounded-xl border border-warmBorder bg-white text-sm" />
                 </div>
 
+                <!-- Subject Add / Delete Bar -->
+                <div class="flex flex-wrap items-center gap-2 p-3 rounded-xl bg-cream/70 border border-warmBorder">
+                  <input id="adm-new-subject" type="text" autocomplete="off" placeholder="Add new subject for selected semester..."
+                    class="flex-1 min-w-[200px] px-3 py-2 rounded-lg border border-warmBorder bg-white text-xs sm:text-sm" />
+                  <button type="button" onclick="adminAddSubject()" class="px-3.5 py-2 rounded-lg bg-burgundy hover:bg-burgundy-hover text-white text-xs font-semibold">+ Add Subject</button>
+                  <button type="button" onclick="adminDeleteSubject()" class="px-3.5 py-2 rounded-lg border border-burgundy/30 bg-white hover:bg-burgundy-tint text-burgundy text-xs font-semibold">Delete Subject</button>
+                </div>
+
                 <div class="flex flex-wrap gap-2">
                   <button type="button" onclick="adminSaveSession(true)" class="px-4 py-2 rounded-xl bg-burgundy hover:bg-burgundy-hover text-white text-xs sm:text-sm font-semibold">Save &amp; Activate Session</button>
                   <button type="button" onclick="adminSaveSession(false)" class="px-4 py-2 rounded-xl border border-warmBorder bg-white hover:bg-cream text-xs sm:text-sm font-semibold text-charcoal">Add to List (Inactive)</button>
-                  <button type="button" onclick="adminDeactivateSession()" class="px-4 py-2 rounded-xl border border-burgundy/30 text-burgundy bg-burgundy-tint hover:bg-burgundy hover:text-white text-xs sm:text-sm font-semibold">End Live Session (Unlock Feedback)</button>
+                  <button type="button" onclick="adminDeactivateSession()" class="px-4 py-2 rounded-xl border border-burgundy/30 text-burgundy bg-burgundy-tint hover:bg-burgundy hover:text-white text-xs sm:text-sm font-semibold">End Live Session</button>
                 </div>
                 <div id="adm-sessions-list" class="space-y-2 pt-2"></div>
               </div>
 
               <div class="bg-white border border-warmBorder rounded-2xl p-6 shadow-sm space-y-3">
                 <div class="flex flex-wrap items-center justify-between gap-2">
-                  <h3 class="font-bold text-base text-charcoal">Statistics (Bar View)</h3>
+                  <h3 class="font-bold text-base text-charcoal">Live Presenter Statistics (Bar View)</h3>
                   <button type="button" onclick="downloadAdminStatistics()" class="px-3 py-1.5 rounded-xl border border-warmBorder bg-cream hover:bg-[#EFEAE2] text-xs font-semibold text-charcoal">Download Statistics</button>
                 </div>
                 <div id="admin-stats-bars" class="space-y-2.5"></div>
@@ -655,7 +661,7 @@
                     <p class="text-[11px] font-bold tracking-[0.16em] uppercase text-burgundy">Leaderboard</p>
                     <h3 class="font-bold text-base text-charcoal">Presenter Rank System (Auto Ranked)</h3>
                   </div>
-                  <span class="text-xs text-mutedText">Click a rank row for statistics &amp; CSV</span>
+                  <span class="text-xs text-mutedText">Click View Statistics for 5-question graph &amp; Download CSV</span>
                 </div>
                 <div id="adm-rank-list" class="space-y-2"></div>
                 <div id="adm-rank-detail" class="hidden p-4 rounded-2xl bg-cream border border-warmBorder space-y-3">
@@ -672,8 +678,14 @@
 
               <div class="bg-white border border-warmBorder rounded-2xl p-6 shadow-sm space-y-3">
                 <div class="flex flex-wrap items-center justify-between gap-2">
-                  <h3 class="font-bold text-base text-charcoal">Per-Question Feedback Report (Admin View)</h3>
-                  <button type="button" onclick="adminClearFeedbacks()" class="px-3 py-1.5 rounded-xl border border-burgundy/30 text-burgundy text-xs font-semibold hover:bg-burgundy-tint">Clear All</button>
+                  <div>
+                    <h3 class="font-bold text-base text-charcoal">Live Feedback Report (Admin View)</h3>
+                    <p id="adm-live-scope-note" class="text-xs text-mutedText">Showing only active presenter's live submissions. Past/other presenters are in CSV.</p>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <button type="button" id="adm-toggle-all-fb-btn" onclick="toggleAdminShowAllFeedbacks()" class="px-3 py-1.5 rounded-xl border border-warmBorder bg-cream hover:bg-[#EFEAE2] text-xs font-semibold text-charcoal">Show All History</button>
+                    <button type="button" onclick="adminClearFeedbacks()" class="px-3 py-1.5 rounded-xl border border-burgundy/30 text-burgundy text-xs font-semibold hover:bg-burgundy-tint">Clear All</button>
+                  </div>
                 </div>
                 <div class="overflow-x-auto">
                   <table class="w-full text-xs sm:text-sm text-left">
@@ -685,7 +697,6 @@
                         <th class="pr-3">Subject</th>
                         <th class="pr-3">Feedbacker Name</th>
                         <th class="pr-3">Feedbacker Email</th>
-                        <th class="pr-3">Password</th>
                         <th class="pr-3">All Questions Detail</th>
                         <th class="pr-3">Overall / Avg</th>
                         <th>Action</th>
@@ -712,7 +723,7 @@
     </div>
   </footer>
 
-  <!-- Reset Password Modal (Opened from Feedback Portal 23 Gmail Link) -->
+  <!-- Reset Password Modal -->
   <div id="modal-reset-password" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-charcoal/50 backdrop-blur-sm">
     <div class="bg-white border border-warmBorder rounded-3xl w-full max-w-md shadow-2xl overflow-hidden">
       <div class="px-6 pt-6 pb-4 flex items-start justify-between gap-4 border-b border-warmBorder">
@@ -841,9 +852,8 @@
   </div>
 
   <script>
-const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyKpJru9wmDMeHjVOrXyqkwt8tDwQutz2Yf12334tFuKDowlM9ZzD3IK4Ki3BmPOZaT/exec';
-    
-    // Isolated Google Sheet & tab configuration per department
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyKpJru9wmDMeHjVOrXyqkwt8tDwQutz2Yf12334tFuKDowlM9ZzD3IK4Ki3BmPOZaT/exec';
+
     const DEPT_SHEET_CONFIG = {
       BBA: { sheetId: 'SHEET_BBA_2026', sheetTab: 'BBA_Feedback', sheetUrl: 'https://docs.google.com/spreadsheets/d/SHEET_BBA_2026/edit' },
       BCA: { sheetId: 'SHEET_BCA_2026', sheetTab: 'BCA_Feedback', sheetUrl: 'https://docs.google.com/spreadsheets/d/SHEET_BCA_2026/edit' },
@@ -853,50 +863,14 @@ const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyKpJru9wmDMeHj
     };
 
     const DEPARTMENTS = [
-      {
-        id: 'BBA', name: 'BBA', fullName: 'Bachelor of Business Administration',
-        badge: 'B', semesters: '6 semesters', semCount: 6, defaultSem: 6,
-        passcode: 'bba@2026', sheetId: DEPT_SHEET_CONFIG.BBA.sheetId,
-        sheetTab: DEPT_SHEET_CONFIG.BBA.sheetTab, sheetUrl: DEPT_SHEET_CONFIG.BBA.sheetUrl,
-        index: '01', badgeBg: 'bg-[#F8EBE8] text-[#9A4238]'
-      },
-      {
-        id: 'BCA', name: 'BCA', fullName: 'Bachelor of Computer Applications',
-        badge: 'C', semesters: '6 semesters', semCount: 6, defaultSem: 6,
-        passcode: 'bca@2026', sheetId: DEPT_SHEET_CONFIG.BCA.sheetId,
-        sheetTab: DEPT_SHEET_CONFIG.BCA.sheetTab, sheetUrl: DEPT_SHEET_CONFIG.BCA.sheetUrl,
-        index: '02', badgeBg: 'bg-[#EAF1FA] text-[#2F5D8A]'
-      },
-      {
-        id: 'D.Pharma', name: 'D.Pharma', fullName: 'Diploma in Pharmacy',
-        badge: 'D', semesters: '4 semesters', semCount: 4, defaultSem: 1,
-        passcode: 'dpharma@2026', sheetId: DEPT_SHEET_CONFIG['D.Pharma'].sheetId,
-        sheetTab: DEPT_SHEET_CONFIG['D.Pharma'].sheetTab, sheetUrl: DEPT_SHEET_CONFIG['D.Pharma'].sheetUrl,
-        index: '03', badgeBg: 'bg-[#E8F3EC] text-[#2D6E49]'
-      },
-      {
-        id: 'M.Pharma', name: 'M.Pharma', fullName: 'Master of Pharmacy',
-        badge: 'M', semesters: '4 semesters', semCount: 4, defaultSem: 1,
-        passcode: 'mpharma@2026', sheetId: DEPT_SHEET_CONFIG['M.Pharma'].sheetId,
-        sheetTab: DEPT_SHEET_CONFIG['M.Pharma'].sheetTab, sheetUrl: DEPT_SHEET_CONFIG['M.Pharma'].sheetUrl,
-        index: '04', badgeBg: 'bg-[#F1ECF9] text-[#5B4188]'
-      },
-      {
-        id: 'B.Pharma', name: 'B.Pharma', fullName: 'Bachelor of Pharmacy',
-        badge: 'P', semesters: '8 semesters', semCount: 8, defaultSem: 1,
-        passcode: 'bpharma@2026', sheetId: DEPT_SHEET_CONFIG['B.Pharma'].sheetId,
-        sheetTab: DEPT_SHEET_CONFIG['B.Pharma'].sheetTab, sheetUrl: DEPT_SHEET_CONFIG['B.Pharma'].sheetUrl,
-        index: '05', badgeBg: 'bg-[#FBF0E4] text-[#9A5B25]'
-      }
+      { id: 'BBA', name: 'BBA', fullName: 'Bachelor of Business Administration', badge: 'B', semesters: '6 semesters', semCount: 6, defaultSem: 6, passcode: 'bba@2026', ...DEPT_SHEET_CONFIG.BBA, index: '01', badgeBg: 'bg-[#F8EBE8] text-[#9A4238]' },
+      { id: 'BCA', name: 'BCA', fullName: 'Bachelor of Computer Applications', badge: 'C', semesters: '6 semesters', semCount: 6, defaultSem: 6, passcode: 'bca@2026', ...DEPT_SHEET_CONFIG.BCA, index: '02', badgeBg: 'bg-[#EAF1FA] text-[#2F5D8A]' },
+      { id: 'D.Pharma', name: 'D.Pharma', fullName: 'Diploma in Pharmacy', badge: 'D', semesters: '4 semesters', semCount: 4, defaultSem: 1, passcode: 'dpharma@2026', ...DEPT_SHEET_CONFIG['D.Pharma'], index: '03', badgeBg: 'bg-[#E8F3EC] text-[#2D6E49]' },
+      { id: 'M.Pharma', name: 'M.Pharma', fullName: 'Master of Pharmacy', badge: 'M', semesters: '4 semesters', semCount: 4, defaultSem: 1, passcode: 'mpharma@2026', ...DEPT_SHEET_CONFIG['M.Pharma'], index: '04', badgeBg: 'bg-[#F1ECF9] text-[#5B4188]' },
+      { id: 'B.Pharma', name: 'B.Pharma', fullName: 'Bachelor of Pharmacy', badge: 'P', semesters: '8 semesters', semCount: 8, defaultSem: 1, passcode: 'bpharma@2026', ...DEPT_SHEET_CONFIG['B.Pharma'], index: '05', badgeBg: 'bg-[#FBF0E4] text-[#9A5B25]' }
     ];
 
-    const DEFAULT_QUESTIONS = [
-      'Q1 Confidence',
-      'Q2 Communication',
-      'Q3 Presentation',
-      'Q4 Clarity',
-      'Q5 Engagement'
-    ];
+    const DEFAULT_QUESTIONS = ['Q1 Confidence', 'Q2 Communication', 'Q3 Presentation', 'Q4 Clarity', 'Q5 Engagement'];
 
     function buildSessionKey(deptId, semester, subject, presenter = '') {
       const d = String(deptId || '').trim();
@@ -907,24 +881,23 @@ const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyKpJru9wmDMeHj
     }
 
     function pKey(deptId, suffix) { return `limit_portal_${deptId}_${suffix}`; }
-    function pRead(key, fallback) {
-      try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; } catch (_) { return fallback; }
-    }
-    function pWrite(key, value) {
-      try { localStorage.setItem(key, JSON.stringify(value)); } catch (_) {}
-    }
-    function semText(n) {
-      const s = Number(n) || 1;
-      const suf = { 1: 'st', 2: 'nd', 3: 'rd' }[s] || 'th';
-      return `${s}${suf} Semester`;
-    }
+    function pRead(key, fallback) { try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; } catch (_) { return fallback; } }
+    function pWrite(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch (_) {} }
+    function semText(n) { const s = Number(n) || 1; return `${s}${{ 1: 'st', 2: 'nd', 3: 'rd' }[s] || 'th'} Semester`; }
 
     function sanitizePresenterName(name, fallback = 'Presenter') {
       const raw = String(name ?? '').trim();
-      if (!raw || raw.toLowerCase() === 'undefined' || raw.toLowerCase() === 'null') {
-        return fallback;
-      }
+      if (!raw || raw.toLowerCase() === 'undefined' || raw.toLowerCase() === 'null') return fallback;
       return raw;
+    }
+
+    function enforceSingleActiveSession_(list, activeId = null) {
+      let chosenId = activeId;
+      if (!chosenId) {
+        const liveOnes = list.filter(s => s && s.active);
+        chosenId = liveOnes.length ? liveOnes[0].id : null;
+      }
+      return list.map(s => ({ ...s, active: chosenId ? String(s.id) === String(chosenId) : false }));
     }
 
     function getSubjectPresenterMap(deptId) { return pRead(pKey(deptId, 'subjectPresenters'), {}); }
@@ -940,67 +913,38 @@ const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyKpJru9wmDMeHj
     function seedInitialDemoData() {
       const bcaSessionsKey = pKey('BCA', 'sessions');
       if (!localStorage.getItem(bcaSessionsKey)) {
-        pWrite(bcaSessionsKey, [
-          {
-            id: 'SESS-BCA-6-RIYA',
-            deptId: 'BCA',
-            sessionKey: buildSessionKey('BCA', 6, 'Web Technologies', 'Riya'),
-            type: 'Presentation',
-            presenter: 'Riya',
-            email: 'riya@limit.edu',
-            semester: 6,
-            subject: 'Web Technologies',
-            topic: 'CRC Hall',
-            date: '2026-12-20',
-            start: '17:00',
-            end: '18:00',
-            active: true
-          }
-        ]);
+        pWrite(bcaSessionsKey, [{
+          id: 'SESS-BCA-6-RIYA', deptId: 'BCA',
+          sessionKey: buildSessionKey('BCA', 6, 'Web Technologies', 'Riya'),
+          type: 'Presentation', presenter: 'Riya', email: 'riya@limit.edu',
+          semester: 6, subject: 'Web Technologies', topic: 'CRC Hall',
+          date: '2026-12-20', start: '17:00', end: '18:00', active: true
+        }]);
       }
 
       DEPARTMENTS.forEach(d => {
         const subjKey = pKey(d.id, 'subjects');
         if (!localStorage.getItem(subjKey)) {
           pWrite(subjKey, {
-            1: ['Fundamentals', 'Basics'],
-            2: ['Core Concepts'],
-            3: ['Applied Studies'],
-            4: ['Case Studies'],
-            5: ['Elective I'],
+            1: ['Fundamentals', 'Basics'], 2: ['Core Concepts'], 3: ['Applied Studies'],
+            4: ['Case Studies'], 5: ['Elective I'],
             6: d.id === 'BCA' ? ['Web Technologies', 'Cloud Computing', 'AI Basics', 'Software Eng'] : d.id === 'BBA' ? ['Marketing Strategy', 'Finance', 'HR', 'Operations'] : ['Project Work'],
-            7: ['Research'],
-            8: ['Internship']
+            7: ['Research'], 8: ['Internship']
           });
         }
         const qKey = pKey(d.id, 'questions');
-        if (!localStorage.getItem(qKey)) {
-          pWrite(qKey, DEFAULT_QUESTIONS.slice());
-        }
+        if (!localStorage.getItem(qKey)) pWrite(qKey, DEFAULT_QUESTIONS.slice());
       });
     }
 
     const state = {
-      view: 'landing',
-      selectedRole: 'Student',
-      selectedDeptId: 'BCA',
-      deptLocked: false,
-      user: null,
-      activities: [],
-      activeSessionId: null,
-      activeSyncSignature: null,
-      modalActivityId: null,
-      selectedRankSessionId: null,
-      questionScores: {},
-      revealedPasswords: {},
-      resetToken: null,
-      toastTimer: null
+      view: 'landing', selectedRole: 'Student', selectedDeptId: 'BCA', deptLocked: false,
+      user: null, activities: [], activeSessionId: null, activeSyncSignature: null,
+      modalActivityId: null, selectedRankSessionId: null, questionScores: {},
+      showAllAdminHistory: false, isSubmittingFeedback: false, resetToken: null, toastTimer: null
     };
 
-    const limitSyncChannel = (typeof BroadcastChannel !== 'undefined')
-      ? new BroadcastChannel('limit_feedback_sync_v1')
-      : null;
-
+    const limitSyncChannel = (typeof BroadcastChannel !== 'undefined') ? new BroadcastChannel('limit_feedback_sync_v1') : null;
     function broadcastDeptUpdate(deptId, type = 'sync') {
       const payload = { deptId, type, ts: Date.now() };
       try { localStorage.setItem(`limit_sync_ping_${deptId}`, JSON.stringify(payload)); } catch (_) {}
@@ -1016,19 +960,11 @@ const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyKpJru9wmDMeHj
       }
     }
 
-    if (limitSyncChannel) {
-      limitSyncChannel.onmessage = (ev) => {
-        if (ev?.data?.deptId) handleExternalSyncPing(ev.data.deptId);
-      };
-    }
-
+    if (limitSyncChannel) limitSyncChannel.onmessage = (ev) => { if (ev?.data?.deptId) handleExternalSyncPing(ev.data.deptId); };
     window.addEventListener('storage', (ev) => {
       if (!ev.key) return;
-      if (ev.key.startsWith('limit_sync_ping_')) {
-        handleExternalSyncPing(ev.key.replace('limit_sync_ping_', ''));
-      } else if (ev.key.startsWith('limit_portal_') && state.user?.deptId) {
-        handleExternalSyncPing(state.user.deptId);
-      }
+      if (ev.key.startsWith('limit_sync_ping_')) handleExternalSyncPing(ev.key.replace('limit_sync_ping_', ''));
+      else if (ev.key.startsWith('limit_portal_') && state.user?.deptId) handleExternalSyncPing(state.user.deptId);
     });
 
     function renderDepartments() {
@@ -1051,9 +987,7 @@ const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyKpJru9wmDMeHj
           </div>
         </button>
       `).join('');
-
-      document.getElementById('auth-dept').innerHTML = DEPARTMENTS
-        .map(d => `<option value="${d.id}">${d.name} — ${d.fullName}</option>`).join('');
+      document.getElementById('auth-dept').innerHTML = DEPARTMENTS.map(d => `<option value="${d.id}">${d.name} — ${d.fullName}</option>`).join('');
     }
 
     function showView(id) {
@@ -1063,11 +997,7 @@ const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyKpJru9wmDMeHj
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function goToLanding() {
-      renderDepartments();
-      showView('view-landing');
-    }
-
+    function goToLanding() { renderDepartments(); showView('view-landing'); }
     function navigateToSection(sectionId) {
       renderDepartments();
       if (state.view !== 'view-landing') {
@@ -1079,11 +1009,7 @@ const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyKpJru9wmDMeHj
     }
 
     function openAuthView(deptId) {
-      if (deptId) {
-        state.selectedDeptId = deptId;
-        state.deptLocked = true;
-        document.getElementById('auth-dept').value = deptId;
-      }
+      if (deptId) { state.selectedDeptId = deptId; state.deptLocked = true; document.getElementById('auth-dept').value = deptId; }
       syncAuthDeptLockUI();
       selectRole(state.selectedRole);
       showView('view-auth');
@@ -1095,37 +1021,24 @@ const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyKpJru9wmDMeHj
       const lockedText = document.getElementById('auth-dept-locked-text');
       const navPill = document.getElementById('nav-dept-pill');
       const dept = DEPARTMENTS.find(d => d.id === state.selectedDeptId) || DEPARTMENTS[0];
-
       if (navPill) {
-        if (state.deptLocked || state.user) {
-          navPill.textContent = dept.name;
-          navPill.classList.remove('hidden');
-        } else {
-          navPill.classList.add('hidden');
-        }
+        if (state.deptLocked || state.user) { navPill.textContent = dept.name; navPill.classList.remove('hidden'); }
+        else navPill.classList.add('hidden');
       }
-
       if (selectEl && lockedRow && lockedText) {
         if (state.deptLocked) {
-          selectEl.classList.add('hidden');
-          selectEl.value = dept.id;
+          selectEl.classList.add('hidden'); selectEl.value = dept.id;
           lockedText.textContent = `${dept.name} — ${dept.fullName}`;
-          lockedRow.classList.remove('hidden');
-          lockedRow.classList.add('flex');
+          lockedRow.classList.remove('hidden'); lockedRow.classList.add('flex');
         } else {
-          selectEl.classList.remove('hidden');
-          lockedRow.classList.add('hidden');
-          lockedRow.classList.remove('flex');
+          selectEl.classList.remove('hidden'); lockedRow.classList.add('hidden'); lockedRow.classList.remove('flex');
         }
       }
     }
 
     function changeDepartmentFromPortal() {
-      state.user = null;
-      state.deptLocked = false;
-      updateNavbarAuth();
-      syncAuthDeptLockUI();
-      navigateToSection('departments-section');
+      state.user = null; state.deptLocked = false;
+      updateNavbarAuth(); syncAuthDeptLockUI(); navigateToSection('departments-section');
       showToast('Choose a department to continue.');
     }
 
@@ -1145,7 +1058,6 @@ const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyKpJru9wmDMeHj
       document.getElementById('auth-forgot-btn')?.classList.toggle('hidden', !isStudent);
 
       const passLabel = document.getElementById('auth-password-label');
-
       if (isStudent) {
         const semSel = document.getElementById('auth-stu-sem');
         if (semSel) {
@@ -1173,63 +1085,37 @@ const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyKpJru9wmDMeHj
       syncAuthFormUI();
     }
 
-    // Student Forgot Password Flow -> Feedback Portal 23 Gmail card + Reset Password modal
     async function handleForgotPassword() {
       const deptId = document.getElementById('auth-dept')?.value || state.selectedDeptId || 'BCA';
       const email = (document.getElementById('auth-email')?.value || '').trim().toLowerCase();
-      if (!email) {
-        return showToast('Please enter your student email address first.');
-      }
-
+      if (!email) return showToast('Please enter your student email address first.');
       const otp = String(Math.floor(100000 + Math.random() * 900000));
       const token = 'RST-' + Date.now().toString(36).toUpperCase();
-      state.resetToken = {
-        email,
-        deptId,
-        otp,
-        token,
-        expires: Date.now() + 15 * 60 * 1000
-      };
+      state.resetToken = { email, deptId, otp, token, expires: Date.now() + 15 * 60 * 1000 };
       sessionStorage.setItem('limit_reset_token', JSON.stringify(state.resetToken));
-
-      try {
-        await fetch(`${APPS_SCRIPT_URL}?action=forgot_password&sender=feedbackportal23@gmail.com&senderName=${encodeURIComponent('Feedback Portal 23')}&email=${encodeURIComponent(email)}&course=${encodeURIComponent(deptId)}&otp=${encodeURIComponent(otp)}&token=${encodeURIComponent(token)}`, { mode: 'no-cors' });
-      } catch (_) {}
-
+      try { await fetch(`${APPS_SCRIPT_URL}?action=forgot_password&email=${encodeURIComponent(email)}&course=${encodeURIComponent(deptId)}&otp=${encodeURIComponent(otp)}&token=${encodeURIComponent(token)}`, { mode: 'no-cors' }); } catch (_) {}
       document.getElementById('gmail-card-to').textContent = email;
       document.getElementById('gmail-card-dept').textContent = deptId;
       document.getElementById('gmail-card-otp').textContent = otp;
       document.getElementById('forgot-gmail-card')?.classList.remove('hidden');
-
-      showToast(`Reset email sent by Feedback Portal 23 to ${email}.`);
+      showToast(`Reset email sent to ${email}.`);
     }
 
-    function dismissGmailCard() {
-      document.getElementById('forgot-gmail-card')?.classList.add('hidden');
-    }
-
+    function dismissGmailCard() { document.getElementById('forgot-gmail-card')?.classList.add('hidden'); }
     function openResetPasswordModal() {
       const saved = state.resetToken || JSON.parse(sessionStorage.getItem('limit_reset_token') || 'null');
       const email = saved?.email || (document.getElementById('auth-email')?.value || '').trim().toLowerCase();
       const deptId = saved?.deptId || document.getElementById('auth-dept')?.value || state.selectedDeptId || 'BCA';
       if (!email) return showToast('Enter your student email first.');
-
       document.getElementById('reset-target-email').textContent = email;
       document.getElementById('reset-target-dept').textContent = deptId;
       document.getElementById('reset-otp-input').value = saved?.otp || '';
       document.getElementById('reset-new-pass').value = '';
       document.getElementById('reset-confirm-pass').value = '';
-
       const modal = document.getElementById('modal-reset-password');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
+      modal.classList.remove('hidden'); modal.classList.add('flex');
     }
-
-    function closeResetPasswordModal() {
-      const modal = document.getElementById('modal-reset-password');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
+    function closeResetPasswordModal() { const m = document.getElementById('modal-reset-password'); m.classList.add('hidden'); m.classList.remove('flex'); }
 
     function handleResetPasswordSubmit(e) {
       e.preventDefault();
@@ -1239,34 +1125,18 @@ const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyKpJru9wmDMeHj
       const otpInput = (document.getElementById('reset-otp-input').value || '').trim();
       const newPass = document.getElementById('reset-new-pass').value || '';
       const confirmPass = document.getElementById('reset-confirm-pass').value || '';
-
-      if (saved && saved.otp && otpInput !== saved.otp) {
-        return showToast('Invalid verification OTP from Feedback Portal 23 email.');
-      }
-      if (newPass.length < 4) {
-        return showToast('New password must be at least 4 characters.');
-      }
-      if (newPass !== confirmPass) {
-        return showToast('Passwords do not match.');
-      }
-
+      if (saved && saved.otp && otpInput !== saved.otp) return showToast('Invalid verification OTP.');
+      if (newPass.length < 4) return showToast('Password must be at least 4 characters.');
+      if (newPass !== confirmPass) return showToast('Passwords do not match.');
       const dept = DEPARTMENTS.find(d => d.id === deptId) || DEPARTMENTS[1];
       const students = pRead(pKey(deptId, 'students'), {});
-      const existing = students[email] || {
-        name: email.split('@')[0] || 'Student',
-        email,
-        semester: (dept.id === 'BBA' || dept.id === 'BCA') ? 6 : dept.defaultSem
-      };
+      const existing = students[email] || { name: email.split('@')[0] || 'Student', email, semester: (dept.id === 'BBA' || dept.id === 'BCA') ? 6 : dept.defaultSem };
       students[email] = { ...existing, password: newPass };
       pWrite(pKey(deptId, 'students'), students);
-
-      sessionStorage.removeItem('limit_reset_token');
-      state.resetToken = null;
+      sessionStorage.removeItem('limit_reset_token'); state.resetToken = null;
       document.getElementById('auth-password').value = newPass;
-      closeResetPasswordModal();
-      dismissGmailCard();
-      syncAuthFormUI();
-      showToast(`Password updated for ${email}. You can now sign in.`);
+      closeResetPasswordModal(); dismissGmailCard(); syncAuthFormUI();
+      showToast(`Password updated for ${email}.`);
     }
 
     async function sendPresenterAuthOtp() {
@@ -1275,10 +1145,8 @@ const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyKpJru9wmDMeHj
       if (!email) return showToast('Enter presenter email first.');
       const code = String(Math.floor(100000 + Math.random() * 900000));
       sessionStorage.setItem('limit_presenter_otp', JSON.stringify({ email, code, expires: Date.now() + 120000 }));
-      try {
-        await fetch(`${APPS_SCRIPT_URL}?action=send_otp&sender=feedbackportal23@gmail.com&email=${encodeURIComponent(email)}&otp=${encodeURIComponent(code)}&course=${encodeURIComponent(deptId)}`, { mode: 'no-cors' });
-      } catch (_) {}
-      showToast(`OTP sent to ${email} from Feedback Portal 23 (valid 2 mins).`);
+      try { await fetch(`${APPS_SCRIPT_URL}?action=send_otp&email=${encodeURIComponent(email)}&otp=${encodeURIComponent(code)}&course=${encodeURIComponent(deptId)}`, { mode: 'no-cors' }); } catch (_) {}
+      showToast(`OTP sent to ${email} (valid 2 mins).`);
     }
 
     function handleAuthSubmit(e) {
@@ -1289,57 +1157,29 @@ const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyKpJru9wmDMeHj
       const dept = DEPARTMENTS.find(d => d.id === deptId) || DEPARTMENTS[1];
 
       if (state.selectedRole === 'Admin') {
-        const expectedPass = String(dept.passcode || '').trim();
-        if (!pass || String(pass).trim() !== expectedPass) {
-          return showToast(`Invalid passcode for ${dept.name} Admin. Please try again.`);
-        }
-        state.user = {
-          name: 'Admin',
-          email: email || `admin@${dept.id.toLowerCase()}.edu`,
-          role: 'Admin',
-          deptId
-        };
+        if (!pass || String(pass).trim() !== String(dept.passcode).trim()) return showToast(`Invalid passcode for ${dept.name} Admin.`);
+        state.user = { name: 'Admin', email: email || `admin@${dept.id.toLowerCase()}.edu`, role: 'Admin', deptId };
       } else if (state.selectedRole === 'Presenter') {
         const otpVal = (document.getElementById('auth-otp-input')?.value || '').trim();
         const savedOtp = JSON.parse(sessionStorage.getItem('limit_presenter_otp') || 'null');
-        if (!savedOtp || Date.now() > savedOtp.expires || otpVal !== savedOtp.code) {
-          return showToast('Click Send / Get OTP first and enter the 6-digit code.');
-        }
+        if (!savedOtp || Date.now() > savedOtp.expires || otpVal !== savedOtp.code) return showToast('Send / Get OTP first and enter the 6-digit code.');
         const sessions = pRead(pKey(deptId, 'sessions'), []);
         const matchedSession = sessions.find(s => String(s.email || '').trim().toLowerCase() === email);
-        state.user = {
-          name: matchedSession?.presenter || email.split('@')[0] || 'Presenter',
-          email,
-          role: 'Presenter',
-          deptId,
-          verifiedOtp: true
-        };
+        state.user = { name: matchedSession?.presenter || email.split('@')[0] || 'Presenter', email, role: 'Presenter', deptId, verifiedOtp: true };
       } else {
         const students = pRead(pKey(deptId, 'students'), {});
-        const stuSem = (dept.id === 'BBA' || dept.id === 'BCA')
-          ? 6
-          : Number(document.getElementById('auth-stu-sem')?.value || dept.defaultSem || 1);
+        const stuSem = (dept.id === 'BBA' || dept.id === 'BCA') ? 6 : Number(document.getElementById('auth-stu-sem')?.value || dept.defaultSem || 1);
         const stuName = (document.getElementById('auth-stu-name')?.value || '').trim();
         const confirm = document.getElementById('auth-password-confirm')?.value || '';
-
         if (!email) return showToast('Please enter your email address.');
-
         if (students[email]) {
           const existing = students[email];
           if (!pass) return showToast('Please enter your password.');
-          if (existing.password && existing.password !== pass) {
-            return showToast('Incorrect password. Please try again or use Forgot Password.');
-          }
-          state.user = {
-            name: existing.name || stuName || 'Student',
-            email,
-            role: 'Student',
-            deptId,
-            semester: (dept.id === 'BBA' || dept.id === 'BCA') ? 6 : (existing.semester || stuSem)
-          };
+          if (existing.password && existing.password !== pass) return showToast('Incorrect password.');
+          state.user = { name: existing.name || stuName || 'Student', email, role: 'Student', deptId, semester: (dept.id === 'BBA' || dept.id === 'BCA') ? 6 : (existing.semester || stuSem) };
         } else {
-          if (!stuName) return showToast('Please enter your full name for first-time setup.');
-          if (pass.length < 4) return showToast('Please set a password (at least 4 characters).');
+          if (!stuName) return showToast('Please enter your full name.');
+          if (pass.length < 4) return showToast('Password must be at least 4 characters.');
           if (pass !== confirm) return showToast('Passwords do not match.');
           students[email] = { name: stuName, email, semester: stuSem, password: pass };
           pWrite(pKey(deptId, 'students'), students);
@@ -1347,62 +1187,43 @@ const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyKpJru9wmDMeHj
         }
       }
 
-      updateNavbarAuth();
-      openDashboard();
+      updateNavbarAuth(); openDashboard();
       showToast(`Signed in as ${state.user.role} in ${deptId}.`);
     }
 
     function updateNavbarAuth() {
       const signinBtn = document.getElementById('nav-signin-btn');
       const userControls = document.getElementById('nav-user-controls');
-      if (state.user) {
-        signinBtn.classList.add('hidden');
-        userControls.classList.remove('hidden');
-        userControls.classList.add('flex');
-      } else {
-        signinBtn.classList.remove('hidden');
-        userControls.classList.add('hidden');
-        userControls.classList.remove('flex');
-      }
+      if (state.user) { signinBtn.classList.add('hidden'); userControls.classList.remove('hidden'); userControls.classList.add('flex'); }
+      else { signinBtn.classList.remove('hidden'); userControls.classList.add('hidden'); userControls.classList.remove('flex'); }
     }
 
     function signOut() {
-      state.user = null;
-      state.deptLocked = false;
-      updateNavbarAuth();
-      syncAuthDeptLockUI();
-      renderDepartments();
-      showView('view-landing');
+      state.user = null; state.deptLocked = false;
+      updateNavbarAuth(); syncAuthDeptLockUI(); renderDepartments(); showView('view-landing');
       showToast('Signed out.');
     }
 
     function hydrateDeptActivities(deptId) {
-      const sessions = pRead(pKey(deptId, 'sessions'), []).filter(s => s && (s.deptId || deptId) === deptId);
+      const rawSessions = pRead(pKey(deptId, 'sessions'), []).filter(s => s && (s.deptId || deptId) === deptId);
+      const sessions = enforceSingleActiveSession_(rawSessions);
       const feedbacks = pRead(pKey(deptId, 'feedbacks'), []).filter(f => f && (f.deptId || deptId) === deptId);
+
       state.activities = sessions.map(s => {
         const sem = Number(s.semester || ((deptId === 'BBA' || deptId === 'BCA') ? 6 : 1));
         const subj = s.subject || 'Presentation';
         const pres = sanitizePresenterName(s.presenter || s.presenterName, 'Presenter');
         const sKey = s.sessionKey || buildSessionKey(deptId, sem, subj, pres);
         const matchingFb = feedbacks.filter(f => {
-          if (f.sessionKey) return f.sessionKey === sKey;
-          return f.sessionId === s.id || (sanitizePresenterName(f.presenter || f.presenterName, '') === pres && f.subject === subj);
+          if (f.sessionKey && sKey && f.sessionKey === sKey) return true;
+          if (f.sessionId && String(f.sessionId) === String(s.id)) return true;
+          return sanitizePresenterName(f.presenter || f.presenterName, '') === pres && String(f.subject || '').trim() === subj && Number(f.semester || sem) === sem;
         });
         return {
-          id: s.id,
-          sessionKey: sKey,
-          title: `${subj} — ${pres}`,
-          presenter: pres,
-          subject: subj,
-          semester: sem,
-          type: s.type || 'Presentation',
-          topic: s.topic || '',
-          date: s.date || '',
-          start: s.start || '',
-          end: s.end || '',
-          deptId,
-          active: !!s.active,
-          responses: matchingFb
+          id: s.id, sessionKey: sKey, title: `${subj} — ${pres}`,
+          presenter: pres, subject: subj, semester: sem, type: s.type || 'Presentation',
+          topic: s.topic || '', date: s.date || '', start: s.start || '', end: s.end || '',
+          deptId, active: !!s.active, responses: matchingFb
         };
       });
     }
@@ -1411,8 +1232,7 @@ const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyKpJru9wmDMeHj
       if (!APPS_SCRIPT_URL) return;
       try {
         await fetch(APPS_SCRIPT_URL, {
-          method: 'POST',
-          mode: 'no-cors',
+          method: 'POST', mode: 'no-cors',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify(payload)
         });
@@ -1423,116 +1243,73 @@ const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyKpJru9wmDMeHj
       return new Promise((resolve, reject) => {
         const cbName = `limit_jsonp_${Date.now()}_${Math.floor(Math.random() * 10000)}`;
         const script = document.createElement('script');
-        const timer = setTimeout(() => {
-          cleanup();
-          reject(new Error('JSONP timeout'));
-        }, 4500);
-        function cleanup() {
-          clearTimeout(timer);
-          delete window[cbName];
-          script.remove();
-        }
-        window[cbName] = (data) => {
-          cleanup();
-          resolve(data);
-        };
-        script.onerror = () => {
-          cleanup();
-          reject(new Error('JSONP error'));
-        };
+        const timer = setTimeout(() => { cleanup(); reject(new Error('JSONP timeout')); }, 4500);
+        function cleanup() { clearTimeout(timer); delete window[cbName]; script.remove(); }
+        window[cbName] = (data) => { cleanup(); resolve(data); };
+        script.onerror = () => { cleanup(); reject(new Error('JSONP error')); };
         script.src = `${url}${url.includes('?') ? '&' : '?'}callback=${cbName}`;
         document.body.appendChild(script);
       });
     }
 
     async function syncLiveDeptData(deptId) {
-      if (!deptId || !APPS_SCRIPT_URL) return;
+      if (!deptId || !APPS_SCRIPT_URL || state.isSubmittingFeedback) return;
       try {
         const url = `${APPS_SCRIPT_URL}?action=get_session&course=${encodeURIComponent(deptId)}&_=${Date.now()}`;
         let data = null;
-        try {
-          const res = await fetch(url, { cache: 'no-store' });
-          data = await res.json();
-        } catch (_) {
-          data = await fetchAppsScriptJsonp(url);
-        }
+        try { const res = await fetch(url, { cache: 'no-store' }); data = await res.json(); }
+        catch (_) { data = await fetchAppsScriptJsonp(url); }
         if (!data || !data.ok) return;
 
         const remoteList = Array.isArray(data.sessionsList) ? data.sessionsList : [];
-        const remoteSess = (data.session && (data.session.presenter || data.session.presenterName))
-          ? data.session
-          : (remoteList.find(s => s && s.active) || null);
+        const remoteSess = (data.session && (data.session.presenter || data.session.presenterName)) ? data.session : (remoteList.find(s => s && s.active) || null);
+        const removedSessionIds = new Set(pRead(pKey(deptId, 'removedSessionIds'), []).map(String));
 
-        if (remoteList.length || remoteSess) {
-          const prevActive = pRead(pKey(deptId, 'sessions'), []).find(s => s && s.active);
-          const normalized = (remoteList.length ? remoteList : [remoteSess]).map(s => {
+        const prevActive = pRead(pKey(deptId, 'sessions'), []).find(s => s && s.active);
+        let normalized = (remoteList.length ? remoteList : (remoteSess ? [remoteSess] : []))
+          .filter(s => s && !removedSessionIds.has(String(s.id || '')))
+          .map(s => {
             const sem = Number(s.semester || ((deptId === 'BBA' || deptId === 'BCA') ? 6 : 1));
             const subj = s.subject || 'General';
-            const pres = s.presenter || s.presenterName || 'Presenter';
+            const pres = sanitizePresenterName(s.presenter || s.presenterName, 'Presenter');
             const sKey = s.sessionKey || buildSessionKey(deptId, sem, subj, pres);
             if (pres) setSubjectPresenter(deptId, sem, subj, pres);
             return {
-              id: s.id || ('SESS-' + Date.now()),
-              deptId,
-              sessionKey: sKey,
-              type: s.type || s.sessionType || 'Presentation',
-              presenter: pres,
-              email: s.email || s.presenterEmail || '',
-              semester: sem,
-              subject: subj,
-              topic: s.topic || '',
-              date: s.date || '',
-              start: s.start || s.startTime || '',
-              end: s.end || s.endTime || '',
-              active: remoteSess
-                ? (String(s.id) === String(remoteSess.id) || (
-                    (s.sessionKey || buildSessionKey(deptId, sem, subj, pres)) ===
-                    (remoteSess.sessionKey || buildSessionKey(
-                      deptId,
-                      Number(remoteSess.semester || sem),
-                      remoteSess.subject || 'General',
-                      remoteSess.presenter || remoteSess.presenterName || 'Presenter'
-                    ))
-                  ))
-                : false
+              id: s.id || ('SESS-' + Date.now()), deptId, sessionKey: sKey,
+              type: s.type || s.sessionType || 'Presentation', presenter: pres,
+              email: s.email || s.presenterEmail || '', semester: sem, subject: subj,
+              topic: s.topic || '', date: s.date || '', start: s.start || s.startTime || '', end: s.end || s.endTime || '',
+              active: !!s.active
             };
           });
-          pWrite(pKey(deptId, 'sessions'), normalized);
-          const nextActive = normalized.find(s => s.active);
-          const nextSig = nextActive ? `${nextActive.id}::${nextActive.presenter}::${nextActive.subject}::${nextActive.semester}` : 'NONE';
-          if (state.activeSyncSignature && state.activeSyncSignature !== nextSig && state.user?.role === 'Student' && state.user?.deptId === deptId) {
-            state.questionScores = {};
-            const commentsEl = document.getElementById('stu-fb-comments');
-            if (commentsEl) commentsEl.value = '';
-            if (nextActive && (!prevActive || prevActive.presenter !== nextActive.presenter)) {
-              showToast(`Active presenter updated to ${nextActive.presenter}.`);
-            }
+
+        const activeId = remoteSess && !removedSessionIds.has(String(remoteSess.id || ''))
+          ? (normalized.find(s => String(s.id) === String(remoteSess.id))?.id || normalized.find(s => s.sessionKey === (remoteSess.sessionKey || buildSessionKey(deptId, Number(remoteSess.semester || 6), remoteSess.subject || 'General', sanitizePresenterName(remoteSess.presenter || remoteSess.presenterName, 'Presenter'))))?.id || null)
+          : null;
+        normalized = enforceSingleActiveSession_(normalized, activeId);
+        pWrite(pKey(deptId, 'sessions'), normalized);
+
+        const nextActive = normalized.find(s => s.active);
+        const nextSig = nextActive ? `${nextActive.id}::${nextActive.presenter}::${nextActive.subject}::${nextActive.semester}` : 'NONE';
+        if (state.activeSyncSignature && state.activeSyncSignature !== nextSig && state.user?.role === 'Student' && state.user?.deptId === deptId) {
+          state.questionScores = {};
+          const commentsEl = document.getElementById('stu-fb-comments');
+          if (commentsEl) commentsEl.value = '';
+          if (nextActive && (!prevActive || prevActive.presenter !== nextActive.presenter)) {
+            showToast(`Active presenter: ${nextActive.presenter} (${nextActive.subject}).`);
           }
-          state.activeSyncSignature = nextSig;
         }
+        state.activeSyncSignature = nextSig;
 
         if (Array.isArray(data.feedbacks)) {
           const localRows = pRead(pKey(deptId, 'feedbacks'), []).filter(r => (r.deptId || deptId) === deptId);
-          const studentsMap = pRead(pKey(deptId, 'students'), {});
-          const sessionsMap = new Map(
-            pRead(pKey(deptId, 'sessions'), []).map(s => [String(s.id), s])
-          );
           const deletedIds = new Set(pRead(pKey(deptId, 'deletedFeedbackIds'), []).map(String));
           const clearedAt = Number(pRead(pKey(deptId, 'feedbacksClearedAt'), 0) || 0);
           const map = new Map();
 
           localRows.forEach(r => {
-            if (!r || !r.id) return;
-            const idStr = String(r.id);
-            if (deletedIds.has(idStr)) return;
-            const emailKey = String(r.studentEmail || '').trim().toLowerCase();
-            const stuPassword = r.studentPassword || (emailKey && studentsMap[emailKey]?.password) || '';
-            const sessRef = sessionsMap.get(String(r.sessionId || ''));
-            const safePresenter = sanitizePresenterName(
-              r.presenter || r.presenterName || sessRef?.presenter || getSubjectPresenter(deptId, r.semester, r.subject),
-              'Presenter'
-            );
-            map.set(idStr, { ...r, deptId, presenter: safePresenter, studentPassword: stuPassword });
+            if (!r || !r.id || deletedIds.has(String(r.id))) return;
+            map.set(String(r.id), { ...r, deptId, presenter: sanitizePresenterName(r.presenter || r.presenterName, 'Presenter') });
           });
 
           data.feedbacks.forEach(r => {
@@ -1542,14 +1319,7 @@ const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyKpJru9wmDMeHj
             const createdTs = Date.parse(r.createdAt || '') || 0;
             if (clearedAt && createdTs && createdTs <= clearedAt && !map.has(idStr)) return;
             if (!map.has(idStr)) {
-              const emailKey = String(r.studentEmail || '').trim().toLowerCase();
-              const stuPassword = r.studentPassword || (emailKey && studentsMap[emailKey]?.password) || '';
-              const sessRef = sessionsMap.get(String(r.sessionId || ''));
-              const safePresenter = sanitizePresenterName(
-                r.presenter || r.presenterName || sessRef?.presenter || getSubjectPresenter(deptId, r.semester, r.subject),
-                'Presenter'
-              );
-              map.set(idStr, { ...r, deptId, presenter: safePresenter, studentPassword: stuPassword });
+              map.set(idStr, { ...r, deptId, presenter: sanitizePresenterName(r.presenter || r.presenterName, 'Presenter') });
             }
           });
 
@@ -1568,18 +1338,14 @@ const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyKpJru9wmDMeHj
     }
 
     setInterval(() => {
-      if (state.user && state.user.deptId && state.view === 'view-dashboard') {
-        syncLiveDeptData(state.user.deptId);
-      }
-    }, 1500);
+      if (state.user && state.user.deptId && state.view === 'view-dashboard') syncLiveDeptData(state.user.deptId);
+    }, 2500);
 
     function openDashboard() {
       if (!state.user) return openAuthView();
       const dept = DEPARTMENTS.find(d => d.id === state.user.deptId) || DEPARTMENTS[1];
-      state.selectedDeptId = dept.id;
-      state.deptLocked = true;
-      syncAuthDeptLockUI();
-      hydrateDeptActivities(dept.id);
+      state.selectedDeptId = dept.id; state.deptLocked = true;
+      syncAuthDeptLockUI(); hydrateDeptActivities(dept.id);
 
       const badge = document.getElementById('dash-sidebar-badge');
       badge.textContent = dept.badge;
@@ -1588,9 +1354,7 @@ const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyKpJru9wmDMeHj
       document.getElementById('dash-sidebar-role').textContent = `${state.user.role} workspace`;
 
       const activeSess = state.activities.find(a => a.active);
-      const semLabel = (dept.id === 'BBA' || dept.id === 'BCA')
-        ? '6TH SEMESTER'
-        : (activeSess ? semText(activeSess.semester).toUpperCase() : semText(dept.defaultSem).toUpperCase());
+      const semLabel = (dept.id === 'BBA' || dept.id === 'BCA') ? '6TH SEMESTER' : (activeSess ? semText(activeSess.semester).toUpperCase() : semText(dept.defaultSem).toUpperCase());
       document.getElementById('dash-meta-eyebrow').textContent = `${dept.name.toUpperCase()} • ${semLabel} • ${state.user.role.toUpperCase()} WORKSPACE`;
       document.getElementById('dash-user-greeting').textContent = state.user.name;
 
@@ -1600,20 +1364,16 @@ const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyKpJru9wmDMeHj
       const newActBtn = document.getElementById('btn-new-activity');
 
       if (state.user.role === 'Admin') {
-        statsGrid.classList.remove('hidden');
-        statsGrid.classList.add('grid');
-        stdContent.classList.add('hidden');
-        admConsole.classList.remove('hidden');
+        statsGrid.classList.remove('hidden'); statsGrid.classList.add('grid');
+        stdContent.classList.add('hidden'); admConsole.classList.remove('hidden');
         renderAdminConsole();
       } else {
-        statsGrid.classList.add('hidden');
-        statsGrid.classList.remove('grid');
-        stdContent.classList.remove('hidden');
-        admConsole.classList.add('hidden');
+        statsGrid.classList.add('hidden'); statsGrid.classList.remove('grid');
+        stdContent.classList.remove('hidden'); admConsole.classList.add('hidden');
         newActBtn.classList.toggle('hidden', state.user.role === 'Student');
         document.getElementById('dash-user-subtitle').textContent = state.user.role === 'Student'
-          ? 'Only the active semester & session are shown. Rate each question and submit feedback.'
-          : 'Create activities and monitor active session feedback.';
+          ? 'Only the active presenter & subject are shown.'
+          : 'Monitor active session feedback.';
         renderDashboardActivities();
       }
       showView('view-dashboard');
@@ -1624,33 +1384,28 @@ const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyKpJru9wmDMeHj
       const deptId = state.user.deptId;
       const isStudent = state.user.role === 'Student';
       const allDeptActs = state.activities.filter(a => a.deptId === deptId);
-      const visibleActs = isStudent ? allDeptActs.filter(a => a.active) : allDeptActs;
-      const activeSess = allDeptActs.find(a => a.active);
-      const semTextVal = (deptId === 'BBA' || deptId === 'BCA')
-        ? '6th Semester'
-        : (activeSess ? semText(activeSess.semester) : semText(1));
+      const activeSess = allDeptActs.find(a => a.active) || null;
+      const visibleActs = activeSess ? [activeSess] : [];
+      const semTextVal = (deptId === 'BBA' || deptId === 'BCA') ? '6th Semester' : (activeSess ? semText(activeSess.semester) : semText(1));
 
-      document.getElementById('activities-eyebrow').textContent = isStudent ? `Active Semester: ${semTextVal}` : 'Department Sessions';
-      document.getElementById('activities-heading').textContent = isStudent ? 'Active session' : 'Your activities';
+      document.getElementById('activities-eyebrow').textContent = `Active Semester: ${semTextVal}`;
+      document.getElementById('activities-heading').textContent = 'Live session';
 
-      const allFb = allDeptActs.flatMap(a => a.responses);
-      const activeFbCount = activeSess ? activeSess.responses.length : 0;
+      const liveFb = activeSess ? activeSess.responses : [];
       document.getElementById('stat-activities').textContent = String(allDeptActs.length).padStart(2, '0');
       document.getElementById('stat-activities-sub').textContent = `${deptId} • ${semTextVal}`;
-      document.getElementById('stat-feedback').textContent = String(allFb.length).padStart(2, '0');
+      document.getElementById('stat-feedback').textContent = String(liveFb.length).padStart(2, '0');
+
       const liveBadge = document.getElementById('stu-live-submissions-badge');
       if (liveBadge) {
-        if (activeSess) {
-          liveBadge.textContent = `Live submissions: ${activeFbCount}`;
-          liveBadge.classList.remove('hidden');
-        } else {
-          liveBadge.classList.add('hidden');
-        }
+        if (activeSess) { liveBadge.textContent = `Live submissions: ${liveFb.length}`; liveBadge.classList.remove('hidden'); }
+        else liveBadge.classList.add('hidden');
       }
-      if (allFb.length > 0) {
-        const avg = (allFb.reduce((s, r) => s + Number(r.avg || 5), 0) / allFb.length).toFixed(1);
+
+      if (liveFb.length > 0) {
+        const avg = (liveFb.reduce((s, r) => s + Number(r.avg || 5), 0) / liveFb.length).toFixed(1);
         document.getElementById('stat-rating').textContent = `${avg} ★`;
-        document.getElementById('stat-rating-sub').textContent = `From ${allFb.length} submission(s)`;
+        document.getElementById('stat-rating-sub').textContent = `From ${liveFb.length} submission(s)`;
       } else {
         document.getElementById('stat-rating').innerHTML = '&mdash;';
         document.getElementById('stat-rating-sub').textContent = 'Awaiting responses';
@@ -1665,11 +1420,7 @@ const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyKpJru9wmDMeHj
 
       if (visibleActs.length === 0) {
         stuPanel?.classList.add('hidden');
-        container.innerHTML = `
-          <div class="bg-white border border-dashed border-[#D8CFC4] rounded-2xl py-14 px-6 text-center">
-            <h3 class="text-sm font-bold text-charcoal">No active session right now</h3>
-            <p class="text-xs text-mutedText mt-1">Previous presenters are hidden. Please wait for the next active semester session.</p>
-          </div>`;
+        container.innerHTML = `<div class="bg-white border border-dashed border-[#D8CFC4] rounded-2xl py-14 px-6 text-center"><h3 class="text-sm font-bold text-charcoal">No active session right now</h3><p class="text-xs text-mutedText mt-1">Please wait for the next live presenter.</p></div>`;
         return;
       }
 
@@ -1680,7 +1431,7 @@ const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyKpJru9wmDMeHj
             <div class="flex flex-wrap items-center gap-2">
               <span class="px-2.5 py-0.5 rounded-full bg-cream border border-warmBorder text-[11px] font-semibold text-burgundy">${deptId}</span>
               <span class="px-2.5 py-0.5 rounded-full bg-burgundy-tint text-[11px] font-semibold text-burgundy">${semText(act.semester)}</span>
-              ${act.active ? '<span class="px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-[11px] font-bold">Live</span>' : '<span class="px-2.5 py-0.5 rounded-full bg-cream border border-warmBorder text-[11px] font-semibold text-mutedText">Completed</span>'}
+              <span class="px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-[11px] font-bold">Live</span>
               <span class="px-2.5 py-0.5 rounded-full bg-white border border-warmBorder text-[11px] font-bold text-charcoal">${act.responses.length} submitted</span>
             </div>
             <h3 class="text-lg font-bold text-charcoal">${act.title}</h3>
@@ -1689,22 +1440,18 @@ const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyKpJru9wmDMeHj
           <div class="shrink-0">
             ${isStudent
               ? `<button type="button" onclick="openQuestionsFeedbackModal('${act.id}')" class="px-4 py-2.5 rounded-xl bg-burgundy hover:bg-burgundy-hover text-white text-xs font-semibold">Rate Questions (${questions.length}) →</button>`
-              : `<span class="px-3 py-1.5 rounded-xl bg-cream border border-warmBorder text-xs font-semibold text-mutedText">${act.active ? 'Live Session' : 'Inactive'}</span>`}
+              : `<span class="px-3 py-1.5 rounded-xl bg-cream border border-warmBorder text-xs font-semibold text-mutedText">Live Session</span>`}
           </div>
         </div>`).join('');
 
-      if (isStudent && activeSess) {
-        renderInlineStudentFeedback(activeSess, questions);
-      } else if (state.user.role === 'Presenter') {
-        renderPresenterAnonymousFeedback(activeSess, allDeptActs);
-      }
+      if (isStudent && activeSess) renderInlineStudentFeedback(activeSess, questions);
+      else if (state.user.role === 'Presenter') renderPresenterAnonymousFeedback(activeSess, allDeptActs);
     }
 
     function renderInlineStudentFeedback(act, questions) {
       const panel = document.getElementById('student-feedback-panel');
       if (!panel) return;
       panel.classList.remove('hidden');
-
       document.getElementById('stu-meta-type').textContent = act.type || 'Presentation';
       document.getElementById('stu-meta-presenter').textContent = act.presenter || '—';
       document.getElementById('stu-meta-sem').textContent = `${semText(act.semester)} (Target)`;
@@ -1713,8 +1460,7 @@ const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyKpJru9wmDMeHj
       document.getElementById('stu-meta-topic').textContent = [act.topic, timeStr].filter(Boolean).join(' • ') || '—';
 
       state.activeSessionId = act.id;
-      const list = document.getElementById('stu-fb-questions-list');
-      list.innerHTML = questions.map((q, idx) => {
+      document.getElementById('stu-fb-questions-list').innerHTML = questions.map((q, idx) => {
         const current = state.questionScores[idx] || 0;
         const badgeText = current >= 1 ? `${current} / 5 ★` : 'Not rated';
         const stars = [1, 2, 3, 4, 5].map(n => `
@@ -1734,79 +1480,59 @@ const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyKpJru9wmDMeHj
 
     function setInlineQuestionScore(idx, score) {
       state.questionScores[idx] = Number(score) || 0;
-      const act = state.activities.find(a => a.id === state.activeSessionId) || state.activities.find(a => a.active);
-      if (!act) return;
-      renderInlineStudentFeedback(act, pRead(pKey(act.deptId, 'questions'), DEFAULT_QUESTIONS));
+      const act = state.activities.find(a => a.active);
+      if (act) renderInlineStudentFeedback(act, pRead(pKey(act.deptId, 'questions'), DEFAULT_QUESTIONS));
     }
 
-    function handleInlineStudentFeedbackSubmit(e) {
+    async function handleInlineStudentFeedbackSubmit(e) {
       e.preventDefault();
-      if (!state.user || state.user.role !== 'Student') return;
+      if (!state.user || state.user.role !== 'Student' || state.isSubmittingFeedback) return;
       const deptId = state.user.deptId;
-      const act = state.activities.find(a => a.id === state.activeSessionId) || state.activities.find(a => a.active);
+      const act = state.activities.find(a => a.active);
       if (!act) return showToast('No active session available.');
 
       const questions = pRead(pKey(deptId, 'questions'), DEFAULT_QUESTIONS);
       const scores = questions.map((q, idx) => ({ question: q, score: Number(state.questionScores[idx] || 0) }));
       const rated = scores.filter(s => s.score >= 1);
-      if (rated.length < questions.length) {
-        return showToast(`Please rate all ${questions.length} questions before submitting.`);
-      }
-
-      const avg = Number((rated.reduce((sum, s) => sum + s.score, 0) / rated.length).toFixed(2));
-      const comments = (document.getElementById('stu-fb-comments')?.value || '').trim();
-      const studentsMap = pRead(pKey(deptId, 'students'), {});
-      const stuPass = studentsMap[state.user.email]?.password || '';
-      const dept = DEPARTMENTS.find(d => d.id === deptId) || DEPARTMENTS[1];
-      const safePresenter = sanitizePresenterName(
-        act.presenter || getSubjectPresenter(deptId, act.semester, act.subject),
-        'Presenter'
-      );
-
-      const record = {
-        id: 'FB-' + Date.now().toString().slice(-6),
-        deptId,
-        adminPasscode: dept.passcode,
-        sessionId: act.id,
-        sessionKey: act.sessionKey,
-        presenter: safePresenter,
-        subject: act.subject,
-        semester: act.semester,
-        studentName: state.user.name,
-        studentEmail: state.user.email,
-        studentPassword: stuPass,
-        scores,
-        comments,
-        avg,
-        createdAt: new Date().toISOString()
-      };
+      if (rated.length < questions.length) return showToast(`Please rate all ${questions.length} questions.`);
 
       const existing = pRead(pKey(deptId, 'feedbacks'), []);
+      const nowMs = Date.now();
+      const isDup = existing.some(r =>
+        (r.deptId || deptId) === deptId &&
+        String(r.studentEmail || '').toLowerCase() === state.user.email.toLowerCase() &&
+        (r.sessionKey || '') === (act.sessionKey || '') &&
+        Math.abs((Date.parse(r.createdAt || '') || 0) - nowMs) < 10000
+      );
+      if (isDup) return showToast('Duplicate submission blocked.');
+
+      state.isSubmittingFeedback = true;
+      const avg = Number((rated.reduce((sum, s) => sum + s.score, 0) / rated.length).toFixed(2));
+      const comments = (document.getElementById('stu-fb-comments')?.value || '').trim();
+      const safePresenter = sanitizePresenterName(act.presenter || getSubjectPresenter(deptId, act.semester, act.subject), 'Presenter');
+
+      const record = {
+        id: 'FB-' + String(nowMs).slice(-6),
+        deptId, sessionId: act.id, sessionKey: act.sessionKey,
+        presenter: safePresenter, subject: act.subject, semester: act.semester,
+        studentName: state.user.name, studentEmail: state.user.email,
+        scores, comments, avg, createdAt: new Date(nowMs).toISOString()
+      };
+
       existing.unshift(record);
       pWrite(pKey(deptId, 'feedbacks'), existing);
-
-      // Update live total submissions counter immediately in UI
-      const countEl = document.getElementById('stat-feedback');
-      if (countEl) countEl.textContent = String(existing.length).padStart(2, '0');
-      const liveBadge = document.getElementById('stu-live-submissions-badge');
-      if (liveBadge) {
-        const activeCount = existing.filter(r => r.sessionKey === act.sessionKey || String(r.sessionId) === String(act.id)).length;
-        liveBadge.textContent = `Live submissions: ${activeCount}`;
-        liveBadge.classList.remove('hidden');
-      }
-
       state.questionScores = {};
       if (document.getElementById('stu-fb-comments')) document.getElementById('stu-fb-comments').value = '';
       broadcastDeptUpdate(deptId, 'feedback_submitted');
       hydrateDeptActivities(deptId);
       renderDashboardActivities();
-      postAppsScriptPayload({ action: 'submit_feedback', course: deptId, feedback: record });
+      await postAppsScriptPayload({ action: 'submit_feedback', course: deptId, feedback: record });
+      state.isSubmittingFeedback = false;
       showToast(`Feedback submitted (${record.id}) • Avg ${avg}★.`);
     }
 
-    // Per-Question Modal
     function openQuestionsFeedbackModal(actId) {
-      const act = state.activities.find(a => a.id === actId);
+      const act = state.activities.find(a => a.id === actId && a.active);
       if (!act) return;
       state.modalActivityId = act.id;
       const questions = pRead(pKey(act.deptId, 'questions'), DEFAULT_QUESTIONS);
@@ -1814,191 +1540,85 @@ const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyKpJru9wmDMeHj
       document.getElementById('qfb-title').textContent = `Rate ${act.title}`;
       renderQuestionRatingRows(questions);
       const modal = document.getElementById('modal-questions-feedback');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
+      modal.classList.remove('hidden'); modal.classList.add('flex');
     }
-
-    function closeQuestionsFeedbackModal() {
-      const modal = document.getElementById('modal-questions-feedback');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
+    function closeQuestionsFeedbackModal() { const m = document.getElementById('modal-questions-feedback'); m.classList.add('hidden'); m.classList.remove('flex'); }
     function setQuestionScore(idx, val) {
       state.questionScores[idx] = Number(val) || 0;
       const act = state.activities.find(a => a.id === state.modalActivityId);
-      if (!act) return;
-      renderQuestionRatingRows(pRead(pKey(act.deptId, 'questions'), DEFAULT_QUESTIONS));
+      if (act) renderQuestionRatingRows(pRead(pKey(act.deptId, 'questions'), DEFAULT_QUESTIONS));
     }
-
     function renderQuestionRatingRows(questions) {
-      const list = document.getElementById('qfb-questions-list');
-      list.innerHTML = questions.map((q, idx) => {
+      document.getElementById('qfb-questions-list').innerHTML = questions.map((q, idx) => {
         const current = state.questionScores[idx] || 0;
-        const stars = [1, 2, 3, 4, 5].map(n => `
-          <button type="button" data-q-idx="${idx}" data-star-val="${n}"
-            class="star-btn modal-star-btn w-9 h-9 sm:w-8 sm:h-8 rounded-lg border text-sm font-bold transition-all ${n <= current ? 'bg-amber-50 border-amber-400 text-amber-500' : 'bg-white border-warmBorder text-[#C9BEB2]'}">★</button>
-        `).join('');
-        return `
-          <div class="p-3.5 rounded-xl bg-cream/70 border border-warmBorder flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <span class="text-xs sm:text-sm font-semibold text-charcoal">${q}</span>
-            <div class="flex items-center gap-1">${stars}</div>
-          </div>`;
+        const stars = [1, 2, 3, 4, 5].map(n => `<button type="button" data-q-idx="${idx}" data-star-val="${n}" class="star-btn modal-star-btn w-9 h-9 sm:w-8 sm:h-8 rounded-lg border text-sm font-bold transition-all ${n <= current ? 'bg-amber-50 border-amber-400 text-amber-500' : 'bg-white border-warmBorder text-[#C9BEB2]'}">★</button>`).join('');
+        return `<div class="p-3.5 rounded-xl bg-cream/70 border border-warmBorder flex flex-col sm:flex-row sm:items-center justify-between gap-2"><span class="text-xs sm:text-sm font-semibold text-charcoal">${q}</span><div class="flex items-center gap-1">${stars}</div></div>`;
       }).join('');
       const ratedCount = Object.values(state.questionScores).filter(v => v >= 1).length;
       document.getElementById('qfb-rated-counter').textContent = `Rated ${ratedCount} / ${questions.length} questions`;
     }
-
-    function handleQuestionsFeedbackSubmit(e) {
+    async function handleQuestionsFeedbackSubmit(e) {
       e.preventDefault();
-      const act = state.activities.find(a => a.id === state.modalActivityId);
+      const act = state.activities.find(a => a.id === state.modalActivityId && a.active);
       if (!act || !state.user) return;
       const questions = pRead(pKey(act.deptId, 'questions'), DEFAULT_QUESTIONS);
       const scores = questions.map((q, idx) => ({ question: q, score: Number(state.questionScores[idx] || 0) }));
-      const rated = scores.filter(s => s.score >= 1);
-      if (rated.length < questions.length) {
-        return showToast(`Please rate all ${questions.length} questions.`);
-      }
-      const avg = Number((rated.reduce((sum, s) => sum + s.score, 0) / rated.length).toFixed(2));
-      const dept = DEPARTMENTS.find(d => d.id === act.deptId) || DEPARTMENTS[1];
-      const safePresenter = sanitizePresenterName(
-        act.presenter || getSubjectPresenter(act.deptId, act.semester, act.subject),
-        'Presenter'
-      );
+      if (scores.filter(s => s.score >= 1).length < questions.length) return showToast(`Please rate all ${questions.length} questions.`);
+      const avg = Number((scores.reduce((sum, s) => sum + s.score, 0) / scores.length).toFixed(2));
       const record = {
-        id: 'FB-' + Date.now().toString().slice(-6),
-        deptId: act.deptId,
-        adminPasscode: dept.passcode,
-        sessionId: act.id,
-        sessionKey: act.sessionKey,
-        presenter: safePresenter,
-        subject: act.subject,
-        semester: act.semester,
-        studentName: state.user.name,
-        studentEmail: state.user.email,
-        scores,
-        comments: '',
-        avg,
-        createdAt: new Date().toISOString()
+        id: 'FB-' + String(Date.now()).slice(-6), deptId: act.deptId, sessionId: act.id, sessionKey: act.sessionKey,
+        presenter: act.presenter, subject: act.subject, semester: act.semester,
+        studentName: state.user.name, studentEmail: state.user.email, scores, comments: '', avg, createdAt: new Date().toISOString()
       };
       const existing = pRead(pKey(act.deptId, 'feedbacks'), []);
       existing.unshift(record);
       pWrite(pKey(act.deptId, 'feedbacks'), existing);
-      const countEl = document.getElementById('stat-feedback');
-      if (countEl) countEl.textContent = String(existing.length).padStart(2, '0');
       state.questionScores = {};
       closeQuestionsFeedbackModal();
       broadcastDeptUpdate(act.deptId, 'feedback_submitted');
-      hydrateDeptActivities(act.deptId);
-      renderDashboardActivities();
+      hydrateDeptActivities(act.deptId); renderDashboardActivities();
+      await postAppsScriptPayload({ action: 'submit_feedback', course: act.deptId, feedback: record });
       showToast(`Saved ratings (${record.id}) • Avg ${avg}★.`);
     }
 
-    // Presenter View & Exports
     function buildQuestionStatsBarsHtml(rows, questions) {
       if (!rows.length) return '<p class="text-xs text-mutedText">No submissions yet.</p>';
       return questions.map((q, idx) => {
         const vals = rows.map(r => (Array.isArray(r.scores) ? Number((r.scores.find(s => s.question === q) || r.scores[idx] || {}).score || 0) : Number(r.avg || 0)));
         const avg = vals.length ? (vals.reduce((a, b) => a + b, 0) / vals.length) : 0;
         const pct = Math.round((avg / 5) * 100);
-        return `
-          <div class="space-y-1">
-            <div class="flex items-center justify-between text-xs font-semibold">
-              <span class="text-charcoal">${q}</span>
-              <span class="text-burgundy">${avg.toFixed(2)}★ (${pct}%)</span>
-            </div>
-            <div class="w-full h-2.5 rounded-full bg-warmBorder overflow-hidden">
-              <div class="h-full bg-burgundy rounded-full" style="width:${pct}%"></div>
-            </div>
-          </div>`;
+        return `<div class="space-y-1"><div class="flex items-center justify-between text-xs font-semibold"><span class="text-charcoal">${q}</span><span class="text-burgundy">${avg.toFixed(2)}★ (${pct}%)</span></div><div class="w-full h-2.5 rounded-full bg-warmBorder overflow-hidden"><div class="h-full bg-burgundy rounded-full" style="width:${pct}%"></div></div></div>`;
       }).join('');
     }
 
-    function renderPresenterAnonymousFeedback(activeSess, allDeptActs) {
+    function renderPresenterAnonymousFeedback(activeSess) {
       const panel = document.getElementById('presenter-feedback-panel');
       if (!panel) return;
       panel.classList.remove('hidden');
       const deptId = state.user.deptId;
       const questions = pRead(pKey(deptId, 'questions'), DEFAULT_QUESTIONS);
-      const rows = activeSess ? activeSess.responses : allDeptActs.flatMap(a => a.responses);
-
+      const rows = activeSess ? activeSess.responses : [];
       document.getElementById('presenter-stats-bars').innerHTML = buildQuestionStatsBarsHtml(rows, questions);
       document.getElementById('presenter-feedback-list').innerHTML = rows.length
-        ? rows.map(r => {
-            const pct = Math.round((Number(r.avg || 0) / 5) * 100);
-            const presName = sanitizePresenterName(r.presenter || r.presenterName || activeSess?.presenter, 'Presenter');
-            return `
-              <div class="p-3.5 rounded-xl bg-cream/70 border border-warmBorder flex items-center justify-between gap-3 text-xs sm:text-sm">
-                <div>
-                  <span class="font-mono font-bold text-burgundy">${r.id}</span>
-                  <span class="ml-2 text-xs font-semibold text-charcoal">Presenter: ${presName}</span>
-                  ${r.comments ? `<p class="text-mutedText mt-0.5">"${r.comments}"</p>` : ''}
-                </div>
-                <span class="px-3 py-1 rounded-full bg-white border border-warmBorder font-bold text-charcoal">${pct}%</span>
-              </div>`;
-          }).join('')
-        : '<p class="text-xs text-mutedText">No anonymous responses yet.</p>';
+        ? rows.map(r => `<div class="p-3.5 rounded-xl bg-cream/70 border border-warmBorder flex items-center justify-between gap-3 text-xs sm:text-sm"><div><span class="font-mono font-bold text-burgundy">${r.id}</span><span class="ml-2 font-semibold text-charcoal">${r.subject}</span>${r.comments ? `<p class="text-mutedText mt-0.5">"${r.comments}"</p>` : ''}</div><span class="px-3 py-1 rounded-full bg-white border border-warmBorder font-bold text-charcoal">${Math.round((Number(r.avg || 0) / 5) * 100)}%</span></div>`).join('')
+        : '<p class="text-xs text-mutedText">No live responses yet.</p>';
     }
 
-    function downloadPresenterStats() {
-      downloadAdminStatistics();
-    }
+    function downloadPresenterStats() { downloadAdminStatistics(); }
+    function downloadPresenterCsvReport() { downloadAdminCsvReport(); }
 
-    function downloadPresenterCsvReport() {
-      const deptId = state.user.deptId;
-      const rows = pRead(pKey(deptId, 'feedbacks'), []).filter(r => (r.deptId || deptId) === deptId);
-      const lines = ['UniqueID,Presenter,Subject,Semester,Avg,OverallPercent,Comments'].concat(
-        rows.map(r => {
-          const pct = Math.round((Number(r.avg || 0) / 5) * 100);
-          return [r.id, r.presenter, r.subject, r.semester, r.avg, `${pct}%`, r.comments || '']
-            .map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',');
-        })
-      );
-      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `${deptId}_presenter_anonymous.csv`;
-      a.click();
-      showToast('Downloaded presenter CSV.');
-    }
-
-    // Create Activity Modal
-    function openCreateActivityModal() {
-      const modal = document.getElementById('modal-create-activity');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function closeCreateActivityModal() {
-      const modal = document.getElementById('modal-create-activity');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    function handleCreateActivity(e) {
+    function openCreateActivityModal() { const m = document.getElementById('modal-create-activity'); m.classList.remove('hidden'); m.classList.add('flex'); }
+    function closeCreateActivityModal() { const m = document.getElementById('modal-create-activity'); m.classList.add('hidden'); m.classList.remove('flex'); }
+    async function handleCreateActivity(e) {
       e.preventDefault();
       const deptId = state.user.deptId;
       const title = document.getElementById('new-act-title').value.trim();
       const type = document.getElementById('new-act-type').value;
       const desc = document.getElementById('new-act-desc').value.trim();
       const list = pRead(pKey(deptId, 'sessions'), []);
-      list.unshift({
-        id: 'SESS-' + Date.now(),
-        deptId,
-        sessionKey: buildSessionKey(deptId, 6, title, state.user.name),
-        type,
-        presenter: state.user.name,
-        email: state.user.email,
-        semester: 6,
-        subject: title,
-        topic: desc,
-        date: '2026-12-20',
-        active: false
-      });
-      pWrite(pKey(deptId, 'sessions'), list);
-      closeCreateActivityModal();
-      hydrateDeptActivities(deptId);
-      renderDashboardActivities();
+      list.unshift({ id: 'SESS-' + Date.now(), deptId, sessionKey: buildSessionKey(deptId, 6, title, state.user.name), type, presenter: state.user.name, email: state.user.email, semester: 6, subject: title, topic: desc, date: '2026-12-20', active: false });
+      pWrite(pKey(deptId, 'sessions'), enforceSingleActiveSession_(list));
+      closeCreateActivityModal(); hydrateDeptActivities(deptId); renderDashboardActivities();
       showToast('Activity created.');
     }
 
@@ -2008,9 +1628,10 @@ const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyKpJru9wmDMeHj
       const dept = DEPARTMENTS.find(d => d.id === deptId) || DEPARTMENTS[1];
       hydrateDeptActivities(deptId);
       const semSel = document.getElementById('adm-cfg-sem');
-      if (semSel && !semSel.options.length) {
+      if (semSel) {
+        const prevSem = Number(semSel.value || dept.defaultSem || 1);
         semSel.innerHTML = Array.from({ length: dept.semCount }, (_, i) => i + 1)
-          .map(n => `<option value="${n}" ${n === dept.defaultSem ? 'selected' : ''}>${semText(n)}</option>`).join('');
+          .map(n => `<option value="${n}" ${n === (prevSem <= dept.semCount ? prevSem : dept.defaultSem) ? 'selected' : ''}>${semText(n)}</option>`).join('');
       }
       renderAdminSubjectDropdown();
       renderAdminSessionsList();
@@ -2022,53 +1643,80 @@ const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyKpJru9wmDMeHj
     function updateAdminSummaryKpis(deptId) {
       const sessions = pRead(pKey(deptId, 'sessions'), []).filter(s => (s.deptId || deptId) === deptId);
       const feedbacks = pRead(pKey(deptId, 'feedbacks'), []).filter(f => (f.deptId || deptId) === deptId);
-      const activeSess = sessions.find(s => s.active);
-      const semTextVal = (deptId === 'BBA' || deptId === 'BCA')
-        ? '6th Semester'
-        : (activeSess ? semText(activeSess.semester) : semText(1));
+      const activeSess = sessions.find(s => s.active) || null;
+      const liveFb = activeSess
+        ? feedbacks.filter(f => f.sessionKey ? f.sessionKey === (activeSess.sessionKey || buildSessionKey(deptId, activeSess.semester, activeSess.subject, activeSess.presenter)) : String(f.sessionId) === String(activeSess.id))
+        : [];
 
-      const actEl = document.getElementById('stat-activities');
-      const actSubEl = document.getElementById('stat-activities-sub');
-      const fbEl = document.getElementById('stat-feedback');
-      const fbSubEl = document.getElementById('stat-feedback-sub');
-      const ratingEl = document.getElementById('stat-rating');
-      const ratingSubEl = document.getElementById('stat-rating-sub');
-      const pillEl = document.getElementById('admin-sub-pill');
+      const semTextVal = (deptId === 'BBA' || deptId === 'BCA') ? '6th Semester' : (activeSess ? semText(activeSess.semester) : semText(1));
+      document.getElementById('stat-activities').textContent = String(sessions.length).padStart(2, '0');
+      document.getElementById('stat-activities-sub').textContent = `${deptId} • ${semTextVal}`;
+      document.getElementById('stat-feedback').textContent = String(liveFb.length).padStart(2, '0');
+      document.getElementById('stat-feedback-sub').textContent = activeSess ? `Live: ${activeSess.presenter} (${activeSess.subject})` : 'No active presenter';
+      document.getElementById('admin-sub-pill').textContent = `Live Submissions: ${liveFb.length}`;
 
-      if (actEl) actEl.textContent = String(sessions.length).padStart(2, '0');
-      if (actSubEl) actSubEl.textContent = `${deptId} • ${semTextVal}`;
-      if (fbEl) fbEl.textContent = String(feedbacks.length).padStart(2, '0');
-      if (fbSubEl) fbSubEl.textContent = activeSess ? `Active: ${activeSess.presenter}` : 'Department responses';
-      if (pillEl) pillEl.textContent = `Submissions: ${feedbacks.length}`;
-
-      if (ratingEl && ratingSubEl) {
-        if (feedbacks.length > 0) {
-          const avg = (feedbacks.reduce((s, r) => s + Number(r.avg || 0), 0) / feedbacks.length).toFixed(1);
-          ratingEl.textContent = `${avg} ★`;
-          ratingSubEl.textContent = `From ${feedbacks.length} submission(s)`;
-        } else {
-          ratingEl.innerHTML = '&mdash;';
-          ratingSubEl.textContent = 'Awaiting responses';
-        }
+      if (liveFb.length > 0) {
+        const avg = (liveFb.reduce((s, r) => s + Number(r.avg || 0), 0) / liveFb.length).toFixed(1);
+        document.getElementById('stat-rating').textContent = `${avg} ★`;
+        document.getElementById('stat-rating-sub').textContent = `Active presenter (${liveFb.length})`;
+      } else {
+        document.getElementById('stat-rating').innerHTML = '&mdash;';
+        document.getElementById('stat-rating-sub').textContent = 'Awaiting live responses';
       }
     }
 
-    function syncAdminPresenterForSelectedSubject() {
+    function renderAdminSubjectDropdown(preferredSubj = '') {
+      const deptId = state.user.deptId;
+      const sem = Number(document.getElementById('adm-cfg-sem')?.value || 6);
+      const map = pRead(pKey(deptId, 'subjects'), {});
+      const list = Array.isArray(map[sem]) && map[sem].length ? map[sem] : ['General'];
+      const sel = document.getElementById('adm-cfg-subject');
+      if (!sel) return;
+      const target = preferredSubj || sel.value;
+      sel.innerHTML = list.map(s => `<option value="${s}">${s}</option>`).join('');
+      if (list.includes(target)) sel.value = target;
+      onAdminSubjectChange();
+    }
+
+    function onAdminSubjectChange() {
       const deptId = state.user.deptId;
       const sem = Number(document.getElementById('adm-cfg-sem')?.value || 6);
       const subj = document.getElementById('adm-cfg-subject')?.value || '';
       const mapped = getSubjectPresenter(deptId, sem, subj);
       const presInput = document.getElementById('adm-cfg-presenter');
-      if (presInput && mapped) presInput.value = mapped;
+      if (presInput) presInput.value = mapped || '';
+      renderAdminSessionsList();
     }
 
-    function renderAdminSubjectDropdown() {
+    function adminAddSubject() {
       const deptId = state.user.deptId;
       const sem = Number(document.getElementById('adm-cfg-sem')?.value || 6);
+      const input = document.getElementById('adm-new-subject');
+      const name = (input?.value || '').trim();
+      if (!name) return showToast('Enter a subject name.');
       const map = pRead(pKey(deptId, 'subjects'), {});
-      const list = Array.isArray(map[sem]) && map[sem].length ? map[sem] : ['General'];
-      document.getElementById('adm-cfg-subject').innerHTML = list.map(s => `<option value="${s}">${s}</option>`).join('');
-      syncAdminPresenterForSelectedSubject();
+      const list = Array.isArray(map[sem]) ? map[sem] : [];
+      if (list.some(s => s.toLowerCase() === name.toLowerCase())) return showToast('Subject already exists.');
+      list.push(name); map[sem] = list;
+      pWrite(pKey(deptId, 'subjects'), map);
+      if (input) input.value = '';
+      renderAdminSubjectDropdown(name);
+      broadcastDeptUpdate(deptId, 'subjects_updated');
+      showToast(`Added ${name} (${semText(sem)}).`);
+    }
+
+    function adminDeleteSubject() {
+      const deptId = state.user.deptId;
+      const sem = Number(document.getElementById('adm-cfg-sem')?.value || 6);
+      const subj = document.getElementById('adm-cfg-subject')?.value;
+      if (!subj) return;
+      const map = pRead(pKey(deptId, 'subjects'), {});
+      const filtered = (map[sem] || []).filter(s => s !== subj);
+      map[sem] = filtered.length ? filtered : ['General'];
+      pWrite(pKey(deptId, 'subjects'), map);
+      renderAdminSubjectDropdown();
+      broadcastDeptUpdate(deptId, 'subjects_updated');
+      showToast(`Deleted ${subj}.`);
     }
 
     async function adminSaveSession(activate) {
@@ -2080,52 +1728,47 @@ const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyKpJru9wmDMeHj
 
       setSubjectPresenter(deptId, sem, subject, presenter);
       const sess = {
-        id: 'SESS-' + Date.now(),
-        deptId,
+        id: 'SESS-' + Date.now(), deptId,
         sessionKey: buildSessionKey(deptId, sem, subject, presenter),
-        type: document.getElementById('adm-cfg-type').value,
-        presenter,
+        type: document.getElementById('adm-cfg-type').value, presenter,
         email: document.getElementById('adm-cfg-email').value.trim().toLowerCase(),
-        semester: sem,
-        subject,
-        topic: document.getElementById('adm-cfg-topic').value.trim(),
+        semester: sem, subject, topic: document.getElementById('adm-cfg-topic').value.trim(),
         date: document.getElementById('adm-cfg-date').value,
-        start: document.getElementById('adm-cfg-start').value,
-        end: document.getElementById('adm-cfg-end').value,
+        start: document.getElementById('adm-cfg-start').value, end: document.getElementById('adm-cfg-end').value,
         active: !!activate
       };
 
       let list = pRead(pKey(deptId, 'sessions'), []).filter(s => (s.deptId || deptId) === deptId);
-      if (activate) list = list.map(s => ({ ...s, active: false }));
       list.unshift(sess);
+      list = enforceSingleActiveSession_(list, activate ? sess.id : (list.find(s => s.active)?.id || null));
       pWrite(pKey(deptId, 'sessions'), list);
       broadcastDeptUpdate(deptId, 'session_saved');
-      renderAdminSessionsList();
-      renderAdminStatsBars();
-      hydrateDeptActivities(deptId);
-      await postAppsScriptPayload({ action: 'save_session', course: deptId, session: activate ? sess : null, sessionsList: list });
-      showToast(activate ? `${presenter} activated for ${deptId} • ${subject}.` : `${presenter} added as inactive.`);
+      renderAdminConsole();
+      await postAppsScriptPayload({ action: 'save_session', course: deptId, session: list.find(s => s.active) || null, sessionsList: list });
+      showToast(activate ? `${presenter} is now LIVE for ${subject}.` : `${presenter} added (Inactive).`);
     }
 
     async function adminDeactivateSession() {
       const deptId = state.user.deptId;
-      const list = pRead(pKey(deptId, 'sessions'), []).map(s => ({ ...s, active: false }));
+      const list = enforceSingleActiveSession_(pRead(pKey(deptId, 'sessions'), []), null);
       pWrite(pKey(deptId, 'sessions'), list);
       broadcastDeptUpdate(deptId, 'session_ended');
-      renderAdminSessionsList();
-      hydrateDeptActivities(deptId);
+      renderAdminConsole();
       await postAppsScriptPayload({ action: 'save_session', course: deptId, session: null, sessionsList: list });
       showToast(`Live session ended for ${deptId}.`);
     }
 
     function renderAdminSessionsList() {
       const deptId = state.user.deptId;
-      const list = pRead(pKey(deptId, 'sessions'), []).filter(s => (s.deptId || deptId) === deptId);
+      const sem = Number(document.getElementById('adm-cfg-sem')?.value || 6);
+      const selectedSubj = document.getElementById('adm-cfg-subject')?.value || '';
+      const allList = enforceSingleActiveSession_(pRead(pKey(deptId, 'sessions'), []).filter(s => (s.deptId || deptId) === deptId));
+      const filteredList = allList.filter(s => s.active || (Number(s.semester) === sem && (!selectedSubj || s.subject === selectedSubj)));
       const feedbacks = pRead(pKey(deptId, 'feedbacks'), []).filter(f => (f.deptId || deptId) === deptId);
       const listEl = document.getElementById('adm-sessions-list');
 
-      listEl.innerHTML = list.length
-        ? list.map(s => {
+      listEl.innerHTML = filteredList.length
+        ? filteredList.map(s => {
             const sKey = s.sessionKey || buildSessionKey(deptId, s.semester, s.subject, s.presenter);
             const matched = feedbacks.filter(f => f.sessionKey ? f.sessionKey === sKey : (f.sessionId === s.id || (f.presenter === s.presenter && f.subject === s.subject)));
             const count = matched.length;
@@ -2146,86 +1789,83 @@ const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyKpJru9wmDMeHj
                 </div>
               </div>`;
           }).join('')
-        : '<p class="text-xs text-mutedText">No sessions yet.</p>';
+        : `<p class="text-xs text-mutedText">No presentations recorded yet for ${selectedSubj} (${semText(sem)}).</p>`;
     }
 
     async function adminToggleSessionActive(sessionId, makeActive) {
       const deptId = state.user.deptId;
-      const list = pRead(pKey(deptId, 'sessions'), []).map(s => {
-        if (makeActive) return { ...s, active: String(s.id) === String(sessionId) };
-        return String(s.id) === String(sessionId) ? { ...s, active: false } : s;
-      });
+      const current = pRead(pKey(deptId, 'sessions'), []);
+      const list = enforceSingleActiveSession_(current, makeActive ? sessionId : null);
       pWrite(pKey(deptId, 'sessions'), list);
       broadcastDeptUpdate(deptId, 'session_toggle');
-      renderAdminSessionsList();
-      hydrateDeptActivities(deptId);
+      renderAdminConsole();
       await postAppsScriptPayload({ action: 'save_session', course: deptId, session: list.find(s => s.active) || null, sessionsList: list });
-      showToast(makeActive ? 'Session activated.' : 'Session deactivated.');
+      showToast(makeActive ? 'Session activated (others set inactive).' : 'Session deactivated.');
     }
-async function adminRemoveSession(sessionId) {
-  const deptId = state.user.deptId;
-  const list = pRead(pKey(deptId, 'sessions'), []).filter(s => String(s.id) !== String(sessionId));
-  pWrite(pKey(deptId, 'sessions'), list);
-  broadcastDeptUpdate(deptId, 'session_removed');
-  renderAdminSessionsList();
-  renderAdminStatsBars();
-  hydrateDeptActivities(deptId);
-  // Google Sheet me bhi updated list save karein taaki 1.5s baad wapas na aaye
-  await postAppsScriptPayload({
-    action: 'save_session',
-    course: deptId,
-    session: list.find(s => s.active) || null,
-    sessionsList: list
-  });
-  showToast('Session permanently removed.');
-}
-   
+
+    async function adminRemoveSession(sessionId) {
+      const deptId = state.user.deptId;
+      const removedIds = new Set(pRead(pKey(deptId, 'removedSessionIds'), []).map(String));
+      removedIds.add(String(sessionId));
+      pWrite(pKey(deptId, 'removedSessionIds'), Array.from(removedIds));
+      const list = enforceSingleActiveSession_(pRead(pKey(deptId, 'sessions'), []).filter(s => String(s.id) !== String(sessionId)));
+      pWrite(pKey(deptId, 'sessions'), list);
+      broadcastDeptUpdate(deptId, 'session_removed');
+      renderAdminConsole();
+      await postAppsScriptPayload({ action: 'save_session', course: deptId, session: list.find(s => s.active) || null, sessionsList: list });
+      showToast('Session permanently removed.');
+    }
+
     function renderAdminStatsBars() {
       const deptId = state.user.deptId;
-      const rows = pRead(pKey(deptId, 'feedbacks'), []).filter(r => (r.deptId || deptId) === deptId);
+      const sessions = pRead(pKey(deptId, 'sessions'), []);
+      const activeSess = sessions.find(s => s.active) || null;
+      const feedbacks = pRead(pKey(deptId, 'feedbacks'), []).filter(r => (r.deptId || deptId) === deptId);
+      const liveRows = activeSess
+        ? feedbacks.filter(r => r.sessionKey ? r.sessionKey === (activeSess.sessionKey || buildSessionKey(deptId, activeSess.semester, activeSess.subject, activeSess.presenter)) : String(r.sessionId) === String(activeSess.id))
+        : [];
       const questions = pRead(pKey(deptId, 'questions'), DEFAULT_QUESTIONS);
-      document.getElementById('admin-stats-bars').innerHTML = buildQuestionStatsBarsHtml(rows, questions);
+      document.getElementById('admin-stats-bars').innerHTML = buildQuestionStatsBarsHtml(liveRows, questions);
       renderAdminRankSystem();
     }
 
-   function renderAdminRankSystem() {
-  const deptId = state.user.deptId;
-  const sessions = pRead(pKey(deptId, 'sessions'), []).filter(s => (s.deptId || deptId) === deptId);
-  const feedbacks = pRead(pKey(deptId, 'feedbacks'), []).filter(f => (f.deptId || deptId) === deptId);
-  const rankListEl = document.getElementById('adm-rank-list');
+    function renderAdminRankSystem() {
+      const deptId = state.user.deptId;
+      const sessions = pRead(pKey(deptId, 'sessions'), []).filter(s => (s.deptId || deptId) === deptId);
+      const feedbacks = pRead(pKey(deptId, 'feedbacks'), []).filter(f => (f.deptId || deptId) === deptId);
+      const rankListEl = document.getElementById('adm-rank-list');
 
-  const ranked = sessions.map(s => {
-    const sKey = s.sessionKey || buildSessionKey(deptId, s.semester, s.subject, s.presenter);
-    const matched = feedbacks.filter(f =>
-      f.sessionKey ? f.sessionKey === sKey : (f.sessionId === s.id || (f.presenter === s.presenter && f.subject === s.subject))
-    );
-    const count = matched.length;
-    const avg = count ? matched.reduce((sum, r) => sum + Number(r.avg || 0), 0) / count : 0;
-    const pct = count ? Math.round((avg / 5) * 100) : 0;
-    return { session: s, count, avg, pct };
-  }).sort((a, b) => (b.avg - a.avg) || (b.count - a.count));
+      const ranked = sessions.map(s => {
+        const sKey = s.sessionKey || buildSessionKey(deptId, s.semester, s.subject, s.presenter);
+        const matched = feedbacks.filter(f => f.sessionKey ? f.sessionKey === sKey : (f.sessionId === s.id || (f.presenter === s.presenter && f.subject === s.subject)));
+        const count = matched.length;
+        const avg = count ? matched.reduce((sum, r) => sum + Number(r.avg || 0), 0) / count : 0;
+        const pct = count ? Math.round((avg / 5) * 100) : 0;
+        return { session: s, count, avg, pct };
+      }).sort((a, b) => (b.avg - a.avg) || (b.count - a.count));
 
-  rankListEl.innerHTML = ranked.length
-    ? ranked.map((item, idx) => {
-        const s = item.session;
-        const selected = String(state.selectedRankSessionId) === String(s.id);
-        return `
-          <div class="p-3.5 rounded-xl border ${selected ? 'border-burgundy bg-burgundy-tint/60' : 'border-warmBorder bg-cream/60 hover:bg-cream'} flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs sm:text-sm">
-            <div class="flex items-center gap-3">
-              <span class="w-8 h-8 rounded-lg bg-burgundy text-white font-bold flex items-center justify-center text-xs shrink-0">#${idx + 1}</span>
-              <div>
-                <strong>${s.presenter}</strong> <span class="text-mutedText">&bull; ${s.subject} (${semText(s.semester)})</span>
-                <div class="text-[11px] text-mutedText">${item.count} submission(s) &bull; Avg ${item.avg.toFixed(2)}★ &bull; ${item.pct}%</div>
-              </div>
-            </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <button type="button" onclick="selectRankedPresenter('${s.id}')" class="px-3 py-1.5 rounded-lg border border-burgundy/30 bg-white hover:bg-burgundy-tint text-burgundy text-xs font-semibold">View Statistics</button>
-              <button type="button" onclick="downloadSessionCsv('${s.id}')" class="px-3 py-1.5 rounded-lg bg-burgundy hover:bg-burgundy-hover text-white text-xs font-semibold">Download CSV</button>
-            </div>
-          </div>`;
-      }).join('')
-    : '<p class="text-xs text-mutedText">No presenters ranked yet.</p>';
-}
+      rankListEl.innerHTML = ranked.length
+        ? ranked.map((item, idx) => {
+            const s = item.session;
+            const selected = String(state.selectedRankSessionId) === String(s.id);
+            return `
+              <div class="p-3.5 rounded-xl border ${selected ? 'border-burgundy bg-burgundy-tint/60' : 'border-warmBorder bg-cream/60 hover:bg-cream'} flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs sm:text-sm">
+                <div class="flex items-center gap-3">
+                  <span class="w-8 h-8 rounded-lg bg-burgundy text-white font-bold flex items-center justify-center text-xs shrink-0">#${idx + 1}</span>
+                  <div>
+                    <strong>${s.presenter}</strong> <span class="text-mutedText">&bull; ${s.subject} (${semText(s.semester)})</span>
+                    <div class="text-[11px] text-mutedText">${item.count} submission(s) &bull; Avg ${item.avg.toFixed(2)}★ &bull; ${item.pct}%</div>
+                  </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <button type="button" onclick="selectRankedPresenter('${s.id}')" class="px-3 py-1.5 rounded-lg border border-burgundy/30 bg-white hover:bg-burgundy-tint text-burgundy text-xs font-semibold">View Statistics</button>
+                  <button type="button" onclick="downloadSessionCsv('${s.id}')" class="px-3 py-1.5 rounded-lg bg-burgundy hover:bg-burgundy-hover text-white text-xs font-semibold">Download CSV</button>
+                </div>
+              </div>`;
+          }).join('')
+        : '<p class="text-xs text-mutedText">No presenters ranked yet.</p>';
+    }
+
     function selectRankedPresenter(sessionId) {
       state.selectedRankSessionId = sessionId;
       renderAdminRankSystem();
@@ -2252,14 +1892,10 @@ async function adminRemoveSession(sessionId) {
       const sKey = sess.sessionKey || buildSessionKey(dept.id, sess.semester, sess.subject, sess.presenter);
       const rows = pRead(pKey(dept.id, 'feedbacks'), []).filter(r => r.sessionKey ? r.sessionKey === sKey : (r.sessionId === sess.id || (r.presenter === sess.presenter && r.subject === sess.subject)));
       const lines = ['UniqueID,StudentName,StudentEmail,Presenter,Semester,Subject,Avg,Comments'].concat(
-        rows.map(r => [r.id, r.studentName || 'Student', r.studentEmail || '', r.presenter, r.semester, r.subject, r.avg, r.comments || '']
-          .map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','))
+        rows.map(r => [r.id, r.studentName || 'Student', r.studentEmail || '', r.presenter, r.semester, r.subject, r.avg, r.comments || ''].map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','))
       );
       const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `${dept.id}_${sess.presenter}_report.csv`.replace(/\s+/g, '_');
-      a.click();
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `${dept.id}_${sess.presenter}_report.csv`.replace(/\s+/g, '_'); a.click();
       showToast(`Downloaded CSV for ${sess.presenter}.`);
     }
 
@@ -2275,10 +1911,7 @@ async function adminRemoveSession(sessionId) {
         })
       );
       const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `${dept.id}_statistics.csv`;
-      a.click();
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `${dept.id}_statistics.csv`; a.click();
       showToast(`Downloaded ${dept.id} statistics.`);
     }
 
@@ -2286,15 +1919,11 @@ async function adminRemoveSession(sessionId) {
       const dept = DEPARTMENTS.find(d => d.id === state.user.deptId) || DEPARTMENTS[1];
       const cfg = DEPT_SHEET_CONFIG[dept.id] || { sheetTab: `${dept.id}_Feedback` };
       const rows = pRead(pKey(dept.id, 'feedbacks'), []).filter(r => (r.deptId || dept.id) === dept.id);
-      const lines = ['Course,UniqueID,StudentName,StudentEmail,StudentPassword,Presenter,Semester,Subject,Avg,Comments'].concat(
-        rows.map(r => [dept.id, r.id, r.studentName || 'Student', r.studentEmail || '', r.studentPassword || '', r.presenter, r.semester, r.subject, r.avg, r.comments || '']
-          .map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','))
+      const lines = ['Course,UniqueID,StudentName,StudentEmail,Presenter,Semester,Subject,Avg,Comments'].concat(
+        rows.map(r => [dept.id, r.id, r.studentName || 'Student', r.studentEmail || '', r.presenter, r.semester, r.subject, r.avg, r.comments || ''].map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','))
       );
       const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `${cfg.sheetTab}_full_report.csv`;
-      a.click();
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `${cfg.sheetTab}_full_report.csv`; a.click();
       showToast(`Downloaded ${cfg.sheetTab}_full_report.csv`);
     }
 
@@ -2304,27 +1933,34 @@ async function adminRemoveSession(sessionId) {
       showToast(`Opening ${dept.name} Google Sheet.`);
     }
 
+    function toggleAdminShowAllFeedbacks() {
+      state.showAllAdminHistory = !state.showAllAdminHistory;
+      renderAdminFeedbackTable();
+    }
+
     function renderAdminFeedbackTable() {
       const deptId = state.user.deptId;
-      const rows = pRead(pKey(deptId, 'feedbacks'), []).filter(r => (r.deptId || deptId) === deptId);
-      const studentsMap = pRead(pKey(deptId, 'students'), {});
-      const sessionsMap = new Map(
-        pRead(pKey(deptId, 'sessions'), []).map(s => [String(s.id), s])
-      );
+      const sessions = pRead(pKey(deptId, 'sessions'), []);
+      const activeSess = sessions.find(s => s.active) || null;
+      const allRows = pRead(pKey(deptId, 'feedbacks'), []).filter(r => (r.deptId || deptId) === deptId);
+      const activeKey = activeSess ? (activeSess.sessionKey || buildSessionKey(deptId, activeSess.semester, activeSess.subject, activeSess.presenter)) : '';
+      const rows = state.showAllAdminHistory
+        ? allRows
+        : (activeSess ? allRows.filter(r => r.sessionKey ? r.sessionKey === activeKey : String(r.sessionId) === String(activeSess.id)) : []);
+
+      const btn = document.getElementById('adm-toggle-all-fb-btn');
+      const note = document.getElementById('adm-live-scope-note');
+      if (btn) btn.textContent = state.showAllAdminHistory ? 'Show Live Only' : 'Show All History';
+      if (note) note.textContent = state.showAllAdminHistory
+        ? `Showing all ${allRows.length} historical submissions.`
+        : (activeSess ? `Showing live submissions for ${activeSess.presenter} (${activeSess.subject}).` : 'No active presenter right now. Use Download All CSV or Show All History.');
+
       updateAdminSummaryKpis(deptId);
       document.getElementById('adm-feedback-tbody').innerHTML = rows.length
         ? rows.map(r => {
             const qText = Array.isArray(r.scores) ? r.scores.map(s => `${s.question}: <strong>${s.score}★</strong>`).join(' &bull; ') : '—';
             const pct = Math.round((Number(r.avg || 0) / 5) * 100);
-            const emailKey = String(r.studentEmail || '').trim().toLowerCase();
-            const stuPass = r.studentPassword || (emailKey && studentsMap[emailKey]?.password) || '—';
-            const maskedPass = stuPass === '—' ? '—' : '••••••••';
-            const isRevealed = !!state.revealedPasswords[r.id];
-            const sessRef = sessionsMap.get(String(r.sessionId || ''));
-            const presName = sanitizePresenterName(
-              r.presenter || r.presenterName || sessRef?.presenter || getSubjectPresenter(deptId, r.semester, r.subject),
-              'Presenter'
-            );
+            const presName = sanitizePresenterName(r.presenter || r.presenterName, 'Presenter');
             return `
               <tr class="border-b border-warmBorder/60">
                 <td class="py-2 pr-3 font-mono">${r.id}</td>
@@ -2333,21 +1969,12 @@ async function adminRemoveSession(sessionId) {
                 <td class="pr-3">${r.subject}</td>
                 <td class="pr-3 font-semibold text-charcoal">${r.studentName || 'Student'}</td>
                 <td class="pr-3 text-mutedText">${r.studentEmail || '—'}</td>
-                <td class="pr-3 font-mono text-burgundy font-semibold">
-                  <span>${isRevealed ? stuPass : maskedPass}</span>
-                  ${stuPass !== '—' ? `<button type="button" onclick="toggleAdminPasswordReveal('${r.id}')" class="ml-1.5 text-[10px] underline text-mutedText hover:text-charcoal">${isRevealed ? 'Hide' : 'Show'}</button>` : ''}
-                </td>
                 <td class="pr-3 text-xs">${qText}</td>
                 <td class="pr-3 font-bold">${r.avg}★ (${pct}%)</td>
                 <td><button type="button" onclick="adminDeleteFeedback('${r.id}')" class="px-2.5 py-1 rounded-lg border border-burgundy/30 text-burgundy hover:bg-burgundy hover:text-white text-xs font-semibold">Delete</button></td>
               </tr>`;
           }).join('')
-        : '<tr><td colspan="10" class="py-3 text-mutedText">No feedback submitted yet.</td></tr>';
-    }
-
-    function toggleAdminPasswordReveal(feedbackId) {
-      state.revealedPasswords[feedbackId] = !state.revealedPasswords[feedbackId];
-      renderAdminFeedbackTable();
+        : '<tr><td colspan="9" class="py-3 text-mutedText">No live feedback for the current presenter.</td></tr>';
     }
 
     function adminDeleteFeedback(feedbackId) {
@@ -2355,60 +1982,34 @@ async function adminRemoveSession(sessionId) {
       const deletedIds = new Set(pRead(pKey(deptId, 'deletedFeedbackIds'), []).map(String));
       deletedIds.add(String(feedbackId));
       pWrite(pKey(deptId, 'deletedFeedbackIds'), Array.from(deletedIds));
-      const rows = pRead(pKey(deptId, 'feedbacks'), []).filter(r => r.id !== feedbackId);
-      pWrite(pKey(deptId, 'feedbacks'), rows);
+      pWrite(pKey(deptId, 'feedbacks'), pRead(pKey(deptId, 'feedbacks'), []).filter(r => r.id !== feedbackId));
       broadcastDeptUpdate(deptId, 'feedback_deleted');
-      renderAdminFeedbackTable();
-      renderAdminSessionsList();
-      renderAdminStatsBars();
+      renderAdminConsole();
       showToast(`Deleted feedback ${feedbackId}.`);
     }
 
-    function adminClearFeedbacks() {
+    async function adminClearFeedbacks() {
       const deptId = state.user.deptId;
       pWrite(pKey(deptId, 'feedbacksClearedAt'), Date.now());
       pWrite(pKey(deptId, 'feedbacks'), []);
       broadcastDeptUpdate(deptId, 'feedback_cleared');
-      renderAdminFeedbackTable();
-      renderAdminSessionsList();
-      renderAdminStatsBars();
+      renderAdminConsole();
+      await postAppsScriptPayload({ action: 'clear_feedbacks', course: deptId });
       showToast('Cleared department feedback records.');
     }
 
-    function openRequestDeptModal() {
-      document.getElementById('req-course-name').value = '';
-      const modal = document.getElementById('modal-request-dept');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function closeRequestDeptModal() {
-      const modal = document.getElementById('modal-request-dept');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    function handleRequestDept(e) {
-      e.preventDefault();
-      const course = document.getElementById('req-course-name').value.trim();
-      closeRequestDeptModal();
-      showToast(`Request sent for "${course}".`);
-    }
+    function openRequestDeptModal() { document.getElementById('req-course-name').value = ''; const m = document.getElementById('modal-request-dept'); m.classList.remove('hidden'); m.classList.add('flex'); }
+    function closeRequestDeptModal() { const m = document.getElementById('modal-request-dept'); m.classList.add('hidden'); m.classList.remove('flex'); }
+    function handleRequestDept(e) { e.preventDefault(); const course = document.getElementById('req-course-name').value.trim(); closeRequestDeptModal(); showToast(`Request sent for "${course}".`); }
 
     function showToast(message) {
       const toast = document.getElementById('toast');
       document.getElementById('toast-message').textContent = message;
-      toast.classList.remove('hidden');
-      toast.classList.add('flex');
+      toast.classList.remove('hidden'); toast.classList.add('flex');
       clearTimeout(state.toastTimer);
       state.toastTimer = setTimeout(hideToast, 4000);
     }
-
-    function hideToast() {
-      const toast = document.getElementById('toast');
-      toast.classList.add('hidden');
-      toast.classList.remove('flex');
-    }
+    function hideToast() { const toast = document.getElementById('toast'); toast.classList.add('hidden'); toast.classList.remove('flex'); }
 
     document.addEventListener('DOMContentLoaded', () => {
       seedInitialDemoData();
@@ -2417,25 +2018,16 @@ async function adminRemoveSession(sessionId) {
       document.getElementById('auth-dept')?.addEventListener('change', syncAuthFormUI);
       document.getElementById('auth-email')?.addEventListener('input', syncAuthFormUI);
 
-      // Direct + delegated role button handler so Admin button works reliably on touch & desktop
       document.querySelectorAll('.role-btn[data-role]').forEach(btn => {
-        btn.addEventListener('click', (e) => {
-          e.preventDefault();
-          selectRole(btn.dataset.role);
-        });
+        btn.addEventListener('click', (e) => { e.preventDefault(); selectRole(btn.dataset.role); });
       });
 
-      // Single clean delegated touch + click handler for both inline & modal stars
       let lastStarTouchAt = 0;
       const handleStarEvent = (e) => {
         const btn = e.target.closest('.star-btn[data-q-idx][data-star-val]');
         if (!btn || btn.disabled) return;
-        if (e.type === 'touchend') {
-          e.preventDefault();
-          lastStarTouchAt = Date.now();
-        } else if (e.type === 'click' && Date.now() - lastStarTouchAt < 450) {
-          return;
-        }
+        if (e.type === 'touchend') { e.preventDefault(); lastStarTouchAt = Date.now(); }
+        else if (e.type === 'click' && Date.now() - lastStarTouchAt < 450) return;
         const qIdx = Number(btn.dataset.qIdx);
         const val = Number(btn.dataset.starVal);
         if (btn.classList.contains('modal-star-btn')) setQuestionScore(qIdx, val);
