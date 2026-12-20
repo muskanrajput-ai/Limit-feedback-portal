@@ -524,7 +524,7 @@
               <div class="bg-white border border-warmBorder rounded-2xl p-5 shadow-sm">
                 <span class="text-xs font-semibold text-mutedText">Total submissions</span>
                 <p id="stat-feedback" class="font-serif text-3xl text-charcoal mt-2">00</p>
-                <p class="text-[11px] text-mutedText mt-1">Anonymous responses</p>
+                <p id="stat-feedback-sub" class="text-[11px] text-mutedText mt-1">Active session responses</p>
               </div>
 
               <div class="bg-white border border-warmBorder rounded-2xl p-5 shadow-sm">
@@ -541,132 +541,14 @@
                   <p id="activities-eyebrow" class="text-[11px] font-bold tracking-[0.16em] uppercase text-burgundy mb-1">Active Semester Only</p>
                   <h2 id="activities-heading" class="font-serif text-2xl sm:text-3xl text-charcoal">Active session</h2>
                 </div>
-                <button id="btn-new-activity" type="button" onclick="openCreateActivityModal()"
-                  class="hidden inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-burgundy hover:bg-burgundy-hover text-white text-xs sm:text-sm font-semibold shadow-sm transition-all">
-                  <span>+ New activity</span>
-                </button>
-              </div>
-
-              <div id="activities-container" class="space-y-3"></div>
-
-              <!-- Inline Student Feedback Form -->
-              <div id="student-feedback-panel" class="hidden bg-white border border-warmBorder rounded-2xl p-5 sm:p-6 shadow-sm space-y-5">
-                <div id="stu-fb-meta-strip" class="grid grid-cols-2 sm:grid-cols-5 gap-3 p-4 rounded-2xl bg-cream border border-warmBorder text-xs">
-                  <div><span class="block text-[10px] font-bold uppercase tracking-wider text-mutedText">Event Type</span><strong id="stu-meta-type" class="text-charcoal">—</strong></div>
-                  <div><span class="block text-[10px] font-bold uppercase tracking-wider text-mutedText">Presenter</span><strong id="stu-meta-presenter" class="text-charcoal">—</strong></div>
-                  <div><span class="block text-[10px] font-bold uppercase tracking-wider text-mutedText">Target Semester</span><strong id="stu-meta-sem" class="text-charcoal">—</strong></div>
-                  <div><span class="block text-[10px] font-bold uppercase tracking-wider text-mutedText">Subject</span><strong id="stu-meta-subject" class="text-charcoal">—</strong></div>
-                  <div><span class="block text-[10px] font-bold uppercase tracking-wider text-mutedText">Topic / Time</span><strong id="stu-meta-topic" class="text-charcoal">—</strong></div>
-                </div>
-
-                <div id="stu-fb-live-lock" class="hidden p-4 rounded-2xl bg-burgundy-tint border border-burgundy/25 text-burgundy text-xs sm:text-sm font-semibold">
-                  Presentation is live — feedback locked until session ends.
-                </div>
-
-                <form id="stu-fb-form" onsubmit="handleInlineStudentFeedbackSubmit(event)" class="space-y-3.5">
-                  <div id="stu-fb-questions-list" class="space-y-3"></div>
-
-                  <div class="pt-1">
-                    <label for="stu-fb-comments" class="block text-xs font-semibold text-charcoal mb-1.5">Comments / Suggestions</label>
-                    <textarea id="stu-fb-comments" rows="3" placeholder="Share constructive feedback..."
-                      class="w-full px-4 py-3 rounded-xl border border-warmBorder bg-white text-sm text-charcoal resize-none"></textarea>
-                  </div>
-
-                  <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
-                    <button id="stu-fb-submit-btn" type="submit"
-                      class="px-5 py-2.5 rounded-xl bg-burgundy hover:bg-burgundy-hover text-white text-xs sm:text-sm font-semibold shadow-sm transition-all cursor-pointer">
-                      Submit Feedback
-                    </button>
-                    <span class="text-[11px] text-mutedText">Live sync active</span>
-                  </div>
-                </form>
-              </div>
-
-              <!-- Presenter Anonymous Feedback Feed -->
-              <div id="presenter-feedback-panel" class="hidden bg-white border border-warmBorder rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <p class="text-[11px] font-bold tracking-[0.16em] uppercase text-burgundy">Anonymous Responses</p>
-                    <h3 class="font-serif text-xl text-charcoal">Received feedback</h3>
-                  </div>
-                  <div class="flex flex-wrap items-center gap-2">
-                    <button type="button" onclick="downloadPresenterStats()" class="px-3 py-1.5 rounded-xl border border-warmBorder bg-cream hover:bg-[#EFEAE2] text-xs font-semibold text-charcoal">Download Statistics</button>
-                    <button type="button" onclick="downloadPresenterCsvReport()" class="px-3 py-1.5 rounded-xl bg-burgundy hover:bg-burgundy-hover text-white text-xs font-semibold">Download CSV</button>
-                    <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-cream border border-warmBorder text-mutedText">Unique ID &amp; % only</span>
-                  </div>
-                </div>
-                <div id="presenter-stats-bars" class="p-4 rounded-2xl bg-cream/70 border border-warmBorder space-y-2.5"></div>
-                <div id="presenter-feedback-list" class="space-y-2.5"></div>
-              </div>
-            </div>
-
-            <!-- Admin Console -->
-            <div id="admin-console-panel" class="hidden space-y-6">
-              <div class="bg-white border border-warmBorder rounded-2xl p-6 shadow-sm space-y-4">
-                <div class="flex flex-wrap items-center justify-between gap-3">
-                  <div class="flex items-center gap-2 flex-wrap">
-                    <h2 class="text-lg font-bold text-charcoal">Manage Sessions &amp; Course Sheets</h2>
-                    <span id="admin-sub-pill" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-burgundy text-white">Submissions: 0</span>
-                  </div>
-                  <div class="flex flex-wrap gap-2">
-                    <button type="button" onclick="openDepartmentGoogleSheet()" class="px-3.5 py-1.5 rounded-xl border border-burgundy/30 bg-burgundy-tint hover:bg-burgundy hover:text-white text-burgundy text-xs font-semibold transition-colors">Open Course Google Sheet</button>
-                    <button type="button" onclick="downloadAdminStatistics()" class="px-3.5 py-1.5 rounded-xl border border-warmBorder bg-cream hover:bg-[#EFEAE2] text-xs font-semibold text-charcoal transition-colors">Download Statistics</button>
-                    <button type="button" onclick="downloadAdminCsvReport()" class="px-3.5 py-1.5 rounded-xl bg-burgundy hover:bg-burgundy-hover text-white text-xs font-semibold transition-colors">Download CSV</button>
-                  </div>
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-                  <select id="adm-cfg-type" class="px-3 py-2.5 rounded-xl border border-warmBorder bg-cream/50 text-sm text-charcoal">
-                    <option value="Presentation">Presentation</option>
-                    <option value="Seminar">Seminar</option>
-                    <option value="Webinar">Webinar</option>
-                    <option value="Workshop">Workshop</option>
-                  </select>
-                  <input id="adm-cfg-presenter" type="text" placeholder="Presenter Name (e.g. Riya)" class="px-3 py-2.5 rounded-xl border border-warmBorder text-sm" />
-                  <input id="adm-cfg-email" type="email" placeholder="Presenter Email" class="px-3 py-2.5 rounded-xl border border-warmBorder text-sm" />
-                  <select id="adm-cfg-sem" onchange="renderAdminSubjectDropdown()" class="px-3 py-2.5 rounded-xl border border-warmBorder bg-cream/50 text-sm text-charcoal"></select>
-                  <select id="adm-cfg-subject" onchange="syncAdminPresenterForSelectedSubject()" class="px-3 py-2.5 rounded-xl border border-warmBorder bg-cream/50 text-sm text-charcoal"></select>
-                  <input id="adm-cfg-topic" type="text" placeholder="Topic / Room (e.g. CRC)" class="px-3 py-2.5 rounded-xl border border-warmBorder text-sm" />
-                  <input id="adm-cfg-date" type="date" class="px-3 py-2.5 rounded-xl border border-warmBorder bg-white text-sm" />
-                  <input id="adm-cfg-start" type="time" class="px-3 py-2.5 rounded-xl border border-warmBorder bg-white text-sm" />
-                  <input id="adm-cfg-end" type="time" class="px-3 py-2.5 rounded-xl border border-warmBorder bg-white text-sm" />
-                </div>
-
-                <div class="flex flex-wrap gap-2">
-                  <button type="button" onclick="adminSaveSession(true)" class="px-4 py-2 rounded-xl bg-burgundy hover:bg-burgundy-hover text-white text-xs sm:text-sm font-semibold">Save &amp; Activate Session</button>
-                  <button type="button" onclick="adminSaveSession(false)" class="px-4 py-2 rounded-xl border border-warmBorder bg-white hover:bg-cream text-xs sm:text-sm font-semibold text-charcoal">Add to List (Inactive)</button>
-                  <button type="button" onclick="adminDeactivateSession()" class="px-4 py-2 rounded-xl border border-burgundy/30 text-burgundy bg-burgundy-tint hover:bg-burgundy hover:text-white text-xs sm:text-sm font-semibold">End Live Session (Unlock Feedback)</button>
-                </div>
-                <div id="adm-sessions-list" class="space-y-2 pt-2"></div>
-              </div>
-
-              <div class="bg-white border border-warmBorder rounded-2xl p-6 shadow-sm space-y-3">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                  <h3 class="font-bold text-base text-charcoal">Statistics (Bar View)</h3>
-                  <button type="button" onclick="downloadAdminStatistics()" class="px-3 py-1.5 rounded-xl border border-warmBorder bg-cream hover:bg-[#EFEAE2] text-xs font-semibold text-charcoal">Download Statistics</button>
-                </div>
-                <div id="admin-stats-bars" class="space-y-2.5"></div>
-              </div>
-
-              <!-- Auto Presenter Rank System -->
-              <div class="bg-white border border-warmBorder rounded-2xl p-6 shadow-sm space-y-4">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <p class="text-[11px] font-bold tracking-[0.16em] uppercase text-burgundy">Leaderboard</p>
-                    <h3 class="font-bold text-base text-charcoal">Presenter Rank System (Auto Ranked)</h3>
-                  </div>
-                  <span class="text-xs text-mutedText">Click a rank row for statistics &amp; CSV</span>
-                </div>
-                <div id="adm-rank-list" class="space-y-2"></div>
-                <div id="adm-rank-detail" class="hidden p-4 rounded-2xl bg-cream border border-warmBorder space-y-3">
-                  <div class="flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                      <p id="adm-rank-detail-title" class="text-sm font-bold text-charcoal"></p>
-                      <p id="adm-rank-detail-meta" class="text-xs text-mutedText"></p>
-                    </div>
-                    <button id="adm-rank-detail-csv" type="button" class="px-3.5 py-1.5 rounded-xl bg-burgundy hover:bg-burgundy-hover text-white text-xs font-semibold">Download CSV</button>
-                  </div>
-                  <div id="adm-rank-detail-bars" class="space-y-2"></div>
+                <div class="flex items-center gap-2.5 flex-wrap">
+                  <span id="stu-live-submissions-badge" class="hidden px-3 py-1.5 rounded-full bg-burgundy-tint border border-burgundy/20 text-burgundy text-xs font-bold">
+                    Total submissions: 0
+                  </span>
+                  <button id="btn-new-activity" type="button" onclick="openCreateActivityModal()"
+                    class="hidden inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-burgundy hover:bg-burgundy-hover text-white text-xs sm:text-sm font-semibold shadow-sm transition-all">
+                    <span>+ New activity</span>
+                  </button>
                 </div>
               </div>
 
@@ -921,6 +803,14 @@
       const s = Number(n) || 1;
       const suf = { 1: 'st', 2: 'nd', 3: 'rd' }[s] || 'th';
       return `${s}${suf} Semester`;
+    }
+
+    function sanitizePresenterName(name, fallback = 'Presenter') {
+      const raw = String(name ?? '').trim();
+      if (!raw || raw.toLowerCase() === 'undefined' || raw.toLowerCase() === 'null') {
+        return fallback;
+      }
+      return raw;
     }
 
     function getSubjectPresenterMap(deptId) { return pRead(pKey(deptId, 'subjectPresenters'), {}); }
@@ -1378,11 +1268,11 @@
       state.activities = sessions.map(s => {
         const sem = Number(s.semester || ((deptId === 'BBA' || deptId === 'BCA') ? 6 : 1));
         const subj = s.subject || 'Presentation';
-        const pres = s.presenter || 'Presenter';
+        const pres = sanitizePresenterName(s.presenter || s.presenterName, 'Presenter');
         const sKey = s.sessionKey || buildSessionKey(deptId, sem, subj, pres);
         const matchingFb = feedbacks.filter(f => {
           if (f.sessionKey) return f.sessionKey === sKey;
-          return f.sessionId === s.id || (f.presenter === pres && f.subject === subj);
+          return f.sessionId === s.id || (sanitizePresenterName(f.presenter || f.presenterName, '') === pres && f.subject === subj);
         });
         return {
           id: s.id,
@@ -1510,22 +1400,47 @@
         if (Array.isArray(data.feedbacks)) {
           const localRows = pRead(pKey(deptId, 'feedbacks'), []).filter(r => (r.deptId || deptId) === deptId);
           const studentsMap = pRead(pKey(deptId, 'students'), {});
+          const sessionsMap = new Map(
+            pRead(pKey(deptId, 'sessions'), []).map(s => [String(s.id), s])
+          );
+          const deletedIds = new Set(pRead(pKey(deptId, 'deletedFeedbackIds'), []).map(String));
+          const clearedAt = Number(pRead(pKey(deptId, 'feedbacksClearedAt'), 0) || 0);
           const map = new Map();
-          data.feedbacks.forEach(r => {
-            if (r && r.id && (!r.deptId || r.deptId === deptId)) {
-              const emailKey = String(r.studentEmail || '').trim().toLowerCase();
-              const stuPassword = r.studentPassword || (emailKey && studentsMap[emailKey]?.password) || '';
-              map.set(String(r.id), { ...r, deptId, studentPassword: stuPassword });
-            }
-          });
+
           localRows.forEach(r => {
-            if (r && r.id && !map.has(String(r.id))) {
+            if (!r || !r.id) return;
+            const idStr = String(r.id);
+            if (deletedIds.has(idStr)) return;
+            const emailKey = String(r.studentEmail || '').trim().toLowerCase();
+            const stuPassword = r.studentPassword || (emailKey && studentsMap[emailKey]?.password) || '';
+            const sessRef = sessionsMap.get(String(r.sessionId || ''));
+            const safePresenter = sanitizePresenterName(
+              r.presenter || r.presenterName || sessRef?.presenter || getSubjectPresenter(deptId, r.semester, r.subject),
+              'Presenter'
+            );
+            map.set(idStr, { ...r, deptId, presenter: safePresenter, studentPassword: stuPassword });
+          });
+
+          data.feedbacks.forEach(r => {
+            if (!r || !r.id || (r.deptId && r.deptId !== deptId)) return;
+            const idStr = String(r.id);
+            if (deletedIds.has(idStr)) return;
+            const createdTs = Date.parse(r.createdAt || '') || 0;
+            if (clearedAt && createdTs && createdTs <= clearedAt && !map.has(idStr)) return;
+            if (!map.has(idStr)) {
               const emailKey = String(r.studentEmail || '').trim().toLowerCase();
               const stuPassword = r.studentPassword || (emailKey && studentsMap[emailKey]?.password) || '';
-              map.set(String(r.id), { ...r, deptId, studentPassword: stuPassword });
+              const sessRef = sessionsMap.get(String(r.sessionId || ''));
+              const safePresenter = sanitizePresenterName(
+                r.presenter || r.presenterName || sessRef?.presenter || getSubjectPresenter(deptId, r.semester, r.subject),
+                'Presenter'
+              );
+              map.set(idStr, { ...r, deptId, presenter: safePresenter, studentPassword: stuPassword });
             }
           });
-          pWrite(pKey(deptId, 'feedbacks'), Array.from(map.values()));
+
+          const merged = Array.from(map.values()).sort((a, b) => (Date.parse(b.createdAt || '') || 0) - (Date.parse(a.createdAt || '') || 0));
+          pWrite(pKey(deptId, 'feedbacks'), merged);
         }
 
         hydrateDeptActivities(deptId);
@@ -1605,9 +1520,19 @@
       document.getElementById('activities-heading').textContent = isStudent ? 'Active session' : 'Your activities';
 
       const allFb = allDeptActs.flatMap(a => a.responses);
+      const activeFbCount = activeSess ? activeSess.responses.length : 0;
       document.getElementById('stat-activities').textContent = String(allDeptActs.length).padStart(2, '0');
       document.getElementById('stat-activities-sub').textContent = `${deptId} • ${semTextVal}`;
       document.getElementById('stat-feedback').textContent = String(allFb.length).padStart(2, '0');
+      const liveBadge = document.getElementById('stu-live-submissions-badge');
+      if (liveBadge) {
+        if (activeSess) {
+          liveBadge.textContent = `Live submissions: ${activeFbCount}`;
+          liveBadge.classList.remove('hidden');
+        } else {
+          liveBadge.classList.add('hidden');
+        }
+      }
       if (allFb.length > 0) {
         const avg = (allFb.reduce((s, r) => s + Number(r.avg || 5), 0) / allFb.length).toFixed(1);
         document.getElementById('stat-rating').textContent = `${avg} ★`;
@@ -1642,6 +1567,7 @@
               <span class="px-2.5 py-0.5 rounded-full bg-cream border border-warmBorder text-[11px] font-semibold text-burgundy">${deptId}</span>
               <span class="px-2.5 py-0.5 rounded-full bg-burgundy-tint text-[11px] font-semibold text-burgundy">${semText(act.semester)}</span>
               ${act.active ? '<span class="px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-[11px] font-bold">Live</span>' : '<span class="px-2.5 py-0.5 rounded-full bg-cream border border-warmBorder text-[11px] font-semibold text-mutedText">Completed</span>'}
+              <span class="px-2.5 py-0.5 rounded-full bg-white border border-warmBorder text-[11px] font-bold text-charcoal">${act.responses.length} submitted</span>
             </div>
             <h3 class="text-lg font-bold text-charcoal">${act.title}</h3>
             <p class="text-xs sm:text-sm text-mutedText">${act.topic || 'Classroom'} &bull; ${questions.length} rating questions</p>
@@ -1718,6 +1644,10 @@
       const studentsMap = pRead(pKey(deptId, 'students'), {});
       const stuPass = studentsMap[state.user.email]?.password || '';
       const dept = DEPARTMENTS.find(d => d.id === deptId) || DEPARTMENTS[1];
+      const safePresenter = sanitizePresenterName(
+        act.presenter || getSubjectPresenter(deptId, act.semester, act.subject),
+        'Presenter'
+      );
 
       const record = {
         id: 'FB-' + Date.now().toString().slice(-6),
@@ -1725,7 +1655,7 @@
         adminPasscode: dept.passcode,
         sessionId: act.id,
         sessionKey: act.sessionKey,
-        presenter: act.presenter,
+        presenter: safePresenter,
         subject: act.subject,
         semester: act.semester,
         studentName: state.user.name,
@@ -1740,6 +1670,16 @@
       const existing = pRead(pKey(deptId, 'feedbacks'), []);
       existing.unshift(record);
       pWrite(pKey(deptId, 'feedbacks'), existing);
+
+      // Update live total submissions counter immediately in UI
+      const countEl = document.getElementById('stat-feedback');
+      if (countEl) countEl.textContent = String(existing.length).padStart(2, '0');
+      const liveBadge = document.getElementById('stu-live-submissions-badge');
+      if (liveBadge) {
+        const activeCount = existing.filter(r => r.sessionKey === act.sessionKey || String(r.sessionId) === String(act.id)).length;
+        liveBadge.textContent = `Live submissions: ${activeCount}`;
+        liveBadge.classList.remove('hidden');
+      }
 
       state.questionScores = {};
       if (document.getElementById('stu-fb-comments')) document.getElementById('stu-fb-comments').value = '';
@@ -1807,13 +1747,17 @@
       }
       const avg = Number((rated.reduce((sum, s) => sum + s.score, 0) / rated.length).toFixed(2));
       const dept = DEPARTMENTS.find(d => d.id === act.deptId) || DEPARTMENTS[1];
+      const safePresenter = sanitizePresenterName(
+        act.presenter || getSubjectPresenter(act.deptId, act.semester, act.subject),
+        'Presenter'
+      );
       const record = {
         id: 'FB-' + Date.now().toString().slice(-6),
         deptId: act.deptId,
         adminPasscode: dept.passcode,
         sessionId: act.id,
         sessionKey: act.sessionKey,
-        presenter: act.presenter,
+        presenter: safePresenter,
         subject: act.subject,
         semester: act.semester,
         studentName: state.user.name,
@@ -1826,6 +1770,8 @@
       const existing = pRead(pKey(act.deptId, 'feedbacks'), []);
       existing.unshift(record);
       pWrite(pKey(act.deptId, 'feedbacks'), existing);
+      const countEl = document.getElementById('stat-feedback');
+      if (countEl) countEl.textContent = String(existing.length).padStart(2, '0');
       state.questionScores = {};
       closeQuestionsFeedbackModal();
       broadcastDeptUpdate(act.deptId, 'feedback_submitted');
@@ -1866,10 +1812,12 @@
       document.getElementById('presenter-feedback-list').innerHTML = rows.length
         ? rows.map(r => {
             const pct = Math.round((Number(r.avg || 0) / 5) * 100);
+            const presName = sanitizePresenterName(r.presenter || r.presenterName || activeSess?.presenter, 'Presenter');
             return `
               <div class="p-3.5 rounded-xl bg-cream/70 border border-warmBorder flex items-center justify-between gap-3 text-xs sm:text-sm">
                 <div>
                   <span class="font-mono font-bold text-burgundy">${r.id}</span>
+                  <span class="ml-2 text-xs font-semibold text-charcoal">Presenter: ${presName}</span>
                   ${r.comments ? `<p class="text-mutedText mt-0.5">"${r.comments}"</p>` : ''}
                 </div>
                 <span class="px-3 py-1 rounded-full bg-white border border-warmBorder font-bold text-charcoal">${pct}%</span>
@@ -2199,6 +2147,9 @@
       const deptId = state.user.deptId;
       const rows = pRead(pKey(deptId, 'feedbacks'), []).filter(r => (r.deptId || deptId) === deptId);
       const studentsMap = pRead(pKey(deptId, 'students'), {});
+      const sessionsMap = new Map(
+        pRead(pKey(deptId, 'sessions'), []).map(s => [String(s.id), s])
+      );
       document.getElementById('admin-sub-pill').textContent = `Submissions: ${rows.length}`;
       document.getElementById('adm-feedback-tbody').innerHTML = rows.length
         ? rows.map(r => {
@@ -2206,11 +2157,16 @@
             const pct = Math.round((Number(r.avg || 0) / 5) * 100);
             const emailKey = String(r.studentEmail || '').trim().toLowerCase();
             const stuPass = r.studentPassword || (emailKey && studentsMap[emailKey]?.password) || '—';
+            const sessRef = sessionsMap.get(String(r.sessionId || ''));
+            const presName = sanitizePresenterName(
+              r.presenter || r.presenterName || sessRef?.presenter || getSubjectPresenter(deptId, r.semester, r.subject),
+              'Presenter'
+            );
             return `
               <tr class="border-b border-warmBorder/60">
                 <td class="py-2 pr-3 font-mono">${r.id}</td>
                 <td class="pr-3">${semText(r.semester)}</td>
-                <td class="pr-3">${r.presenter}</td>
+                <td class="pr-3 font-semibold text-charcoal">${presName}</td>
                 <td class="pr-3">${r.subject}</td>
                 <td class="pr-3 font-semibold text-charcoal">${r.studentName || 'Student'}</td>
                 <td class="pr-3 text-mutedText">${r.studentEmail || '—'}</td>
@@ -2223,10 +2179,19 @@
         : '<tr><td colspan="10" class="py-3 text-mutedText">No feedback submitted yet.</td></tr>';
     }
 
+    function toggleAdminPasswordReveal(feedbackId) {
+      state.revealedPasswords[feedbackId] = !state.revealedPasswords[feedbackId];
+      renderAdminFeedbackTable();
+    }
+
     function adminDeleteFeedback(feedbackId) {
       const deptId = state.user.deptId;
+      const deletedIds = new Set(pRead(pKey(deptId, 'deletedFeedbackIds'), []).map(String));
+      deletedIds.add(String(feedbackId));
+      pWrite(pKey(deptId, 'deletedFeedbackIds'), Array.from(deletedIds));
       const rows = pRead(pKey(deptId, 'feedbacks'), []).filter(r => r.id !== feedbackId);
       pWrite(pKey(deptId, 'feedbacks'), rows);
+      broadcastDeptUpdate(deptId, 'feedback_deleted');
       renderAdminFeedbackTable();
       renderAdminSessionsList();
       renderAdminStatsBars();
@@ -2234,7 +2199,10 @@
     }
 
     function adminClearFeedbacks() {
-      pWrite(pKey(state.user.deptId, 'feedbacks'), []);
+      const deptId = state.user.deptId;
+      pWrite(pKey(deptId, 'feedbacksClearedAt'), Date.now());
+      pWrite(pKey(deptId, 'feedbacks'), []);
+      broadcastDeptUpdate(deptId, 'feedback_cleared');
       renderAdminFeedbackTable();
       renderAdminSessionsList();
       renderAdminStatsBars();
