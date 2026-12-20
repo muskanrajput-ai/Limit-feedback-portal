@@ -137,7 +137,10 @@
         </div>
         <div class="leading-tight">
           <span class="block text-[17px] sm:text-xl font-extrabold text-burgundy tracking-tight">Laureate Institute of Management &amp; Information Technology</span>
-          <span class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-burgundy-tint text-burgundy border border-burgundy/15 mt-0.5">LIMIT Feedback Portal</span>
+          <div class="flex items-center gap-2 flex-wrap mt-0.5">
+            <span class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-burgundy-tint text-burgundy border border-burgundy/15">LIMIT Feedback Portal</span>
+            <span id="nav-dept-pill" class="hidden inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-burgundy text-white"></span>
+          </div>
         </div>
       </button>
 
@@ -409,7 +412,7 @@
                     <button type="button" onclick="selectRole('Presenter')" data-role="Presenter"
                       class="role-btn flex items-center justify-center gap-1.5 sm:gap-2 px-2 py-2.5 rounded-xl border text-xs sm:text-sm font-semibold transition-all">
                       <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 13v-1m4 1v-3m4 3V8M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18M3 16h4m10 0h4" />
                       </svg>
                       <span>Presenter</span>
                     </button>
@@ -423,12 +426,18 @@
                   </div>
                 </div>
 
-                <!-- Department Dropdown -->
+                <!-- Department Dropdown (Locked once selected from landing page) -->
                 <div>
                   <label for="auth-dept" class="block text-xs font-semibold text-charcoal mb-1.5">Department</label>
                   <select id="auth-dept" class="w-full px-4 py-3 rounded-xl border border-warmBorder bg-cream/60 text-sm text-charcoal font-medium focus:outline-none focus:ring-2 focus:ring-burgundy/30 focus:border-burgundy transition-all">
                     <!-- Populated dynamically -->
                   </select>
+                  <div id="auth-dept-locked-row" class="hidden items-center justify-between gap-2 px-4 py-3 rounded-xl bg-burgundy-tint border border-burgundy/25 text-sm">
+                    <span id="auth-dept-locked-text" class="font-bold text-burgundy"></span>
+                    <button type="button" onclick="changeDepartmentFromPortal()" class="text-xs font-semibold underline text-burgundy hover:text-burgundy-hover shrink-0">
+                      Change Department
+                    </button>
+                  </div>
                 </div>
 
                 <!-- Email Input -->
@@ -626,7 +635,7 @@
             </div>
 
             <!-- 3 Stat Cards -->
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div id="dash-stats-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div class="bg-white border border-warmBorder rounded-2xl p-5 shadow-sm">
                 <div class="flex items-center justify-between text-xs font-semibold text-mutedText mb-3">
                   <span>Activities</span>
@@ -638,7 +647,7 @@
                 <p id="stat-activities-sub" class="text-[11px] text-mutedText mt-1">B.Pharma</p>
               </div>
 
-              <div class="bg-white border border-warmBorder rounded-2xl p-5 shadow-sm">
+              <div id="stat-card-feedback" class="bg-white border border-warmBorder rounded-2xl p-5 shadow-sm">
                 <div class="flex items-center justify-between text-xs font-semibold text-mutedText mb-3">
                   <span>Feedback received</span>
                   <svg class="w-4 h-4 text-emerald-600/70" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -649,7 +658,7 @@
                 <p class="text-[11px] text-mutedText mt-1">Student responses</p>
               </div>
 
-              <div class="bg-white border border-warmBorder rounded-2xl p-5 shadow-sm">
+              <div id="stat-card-rating" class="bg-white border border-warmBorder rounded-2xl p-5 shadow-sm">
                 <div class="flex items-center justify-between text-xs font-semibold text-mutedText mb-3">
                   <span>Average rating</span>
                   <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -956,7 +965,7 @@
 
   <!-- ===================== APPLICATION JAVASCRIPT ===================== -->
   <script>
-    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxbEYbVPE6dNyOGjT0WXFAI4rpzMx-JzKSGVq6CDdFgkzfVQ6gFo4aBfbBsl4rDzpoS/exec';
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwPJEto2M_QfKTZVk9gs0dOskW80oQeNtc5wm5m9K014BFRX0HZI5Q_-O2na6zfsrKj/exec';
 
     // 1. Department Configuration Data (with Admin Passcodes)
     const DEPARTMENTS = [
@@ -1135,10 +1144,52 @@
     function openAuthView(deptId) {
       if (deptId) {
         state.selectedDeptId = deptId;
+        state.deptLocked = true;
         document.getElementById('auth-dept').value = deptId;
       }
+      syncAuthDeptLockUI();
       selectRole(state.selectedRole);
       showView('view-auth');
+    }
+
+    function syncAuthDeptLockUI() {
+      const selectEl = document.getElementById('auth-dept');
+      const lockedRow = document.getElementById('auth-dept-locked-row');
+      const lockedText = document.getElementById('auth-dept-locked-text');
+      const navPill = document.getElementById('nav-dept-pill');
+      const dept = DEPARTMENTS.find(d => d.id === state.selectedDeptId) || DEPARTMENTS[0];
+
+      if (navPill) {
+        if (state.deptLocked || state.user) {
+          navPill.textContent = dept.name;
+          navPill.classList.remove('hidden');
+        } else {
+          navPill.classList.add('hidden');
+        }
+      }
+
+      if (selectEl && lockedRow && lockedText) {
+        if (state.deptLocked) {
+          selectEl.classList.add('hidden');
+          selectEl.value = dept.id;
+          lockedText.textContent = `${dept.name} — ${dept.fullName}`;
+          lockedRow.classList.remove('hidden');
+          lockedRow.classList.add('flex');
+        } else {
+          selectEl.classList.remove('hidden');
+          lockedRow.classList.add('hidden');
+          lockedRow.classList.remove('flex');
+        }
+      }
+    }
+
+    function changeDepartmentFromPortal() {
+      state.user = null;
+      state.deptLocked = false;
+      updateNavbarAuth();
+      syncAuthDeptLockUI();
+      navigateToSection('departments-section');
+      showToast('Select the department you want to switch to.');
     }
 
     function syncAuthFormUI() {
@@ -1271,7 +1322,9 @@
 
     function signOut() {
       state.user = null;
+      state.deptLocked = false;
       updateNavbarAuth();
+      syncAuthDeptLockUI();
       showView('view-landing');
       showToast('You have signed out of this browser demo.');
     }
@@ -1284,6 +1337,10 @@
       }
 
       const dept = DEPARTMENTS.find(d => d.id === state.user.deptId) || DEPARTMENTS[0];
+      state.selectedDeptId = dept.id;
+      state.deptLocked = true;
+      syncAuthDeptLockUI();
+      hydrateDeptFromStorage(dept.id);
 
       // Sidebar info
       const badge = document.getElementById('dash-sidebar-badge');
@@ -1308,109 +1365,154 @@
       const newActBtn = document.getElementById('btn-new-activity');
       const stdContent = document.getElementById('dashboard-standard-content');
       const admConsole = document.getElementById('admin-console-panel');
+      const fbCard = document.getElementById('stat-card-feedback');
+      const ratingCard = document.getElementById('stat-card-rating');
+      const statsGrid = document.getElementById('dash-stats-grid');
+
       if (state.user.role === 'Admin') {
         if (stdContent) stdContent.classList.add('hidden');
         if (admConsole) admConsole.classList.remove('hidden');
+        if (fbCard) fbCard.classList.remove('hidden');
+        if (ratingCard) ratingCard.classList.remove('hidden');
+        if (statsGrid) statsGrid.className = 'grid grid-cols-1 sm:grid-cols-3 gap-4';
         renderAdminConsole();
       } else {
         if (stdContent) stdContent.classList.remove('hidden');
         if (admConsole) admConsole.classList.add('hidden');
+        const isStudent = state.user.role === 'Student';
+        if (fbCard) fbCard.classList.toggle('hidden', isStudent);
+        if (ratingCard) ratingCard.classList.toggle('hidden', isStudent);
+        if (statsGrid) statsGrid.className = isStudent ? 'grid grid-cols-1 gap-4 max-w-sm' : 'grid grid-cols-1 sm:grid-cols-3 gap-4';
         if (newActBtn) {
-          if (state.user.role === 'Student') newActBtn.classList.add('hidden');
+          if (isStudent) newActBtn.classList.add('hidden');
           else { newActBtn.classList.remove('hidden'); newActBtn.classList.add('inline-flex'); }
         }
         document.getElementById('activity-search').value = '';
         renderDashboardActivities();
       }
       showView('view-dashboard');
+      syncLiveDeptData(dept.id);
     }
 
-    function renderAdminConsole() {
-      if (!state.user) return;
-      const dept = DEPARTMENTS.find(d => d.id === state.user.deptId) || DEPARTMENTS[0];
-      const semOpts = Array.from({ length: dept.semCount }, (_, i) => i + 1)
-        .map(n => `<option value="${n}">${semText(n)}</option>`).join('');
-      const cfgSem = document.getElementById('adm-cfg-sem');
-      const subjSem = document.getElementById('adm-subj-sem');
-      if (cfgSem && !cfgSem.innerHTML) cfgSem.innerHTML = semOpts;
-      if (subjSem && !subjSem.innerHTML) subjSem.innerHTML = semOpts;
+    function hydrateDeptFromStorage(deptId) {
+      const savedSessions = pRead(pKey(deptId, 'sessions'), []);
+      const savedFeedbacks = pRead(pKey(deptId, 'feedbacks'), []);
+      const sessionActivities = savedSessions.map(s => ({
+        id: s.id,
+        title: `${s.subject || 'Session'} — ${s.presenter}`,
+        type: s.type || 'Presentation',
+        desc: [s.topic, semText(s.semester), s.date ? `${s.date} ${s.start || ''}` : ''].filter(Boolean).join(' • ') || 'Live session',
+        deptId,
+        createdBy: s.presenter,
+        active: !!s.active,
+        responses: savedFeedbacks.filter(f => f.presenter === s.presenter && f.subject === s.subject).map(f => ({
+          studentName: 'Anonymous',
+          rating: Number(f.avg || 5),
+          comment: f.comments || ''
+        }))
+      }));
+      const customActs = state.activities.filter(a => a.deptId !== deptId || String(a.id).startsWith('ACT-'));
+      state.activities = [...sessionActivities, ...customActs];
+    }
 
-      renderAdminSubjectDropdown();
-      renderAdminSubjectManager();
-      renderAdminQuestions();
+    async function syncLiveDeptData(deptId) {
+      if (!deptId || !APPS_SCRIPT_URL) return;
+      try {
+        const res = await fetch(`${APPS_SCRIPT_URL}?action=get_session&course=${encodeURIComponent(deptId)}&_=${Date.now()}`, { cache: 'no-store' });
+        const data = await res.json();
+        if (!data || !data.ok) return;
+        const remoteList = Array.isArray(data.sessionsList) ? data.sessionsList : [];
+        const remoteSess = (data.session && (data.session.presenter || data.session.presenterName))
+          ? data.session
+          : (remoteList.find(s => s && s.active) || null);
+
+        const normalizedList = remoteList.map(s => ({
+          id: s.id || ('SESS-' + Date.now()),
+          type: s.type || s.sessionType || 'Presentation',
+          presenter: s.presenter || s.presenterName || 'Presenter',
+          email: s.email || s.presenterEmail || '',
+          semester: Number(s.semester || 1),
+          subject: s.subject || 'General',
+          topic: s.topic || '',
+          date: s.date || '',
+          start: s.start || s.startTime || '',
+          end: s.end || s.endTime || '',
+          active: remoteSess ? (String(s.id) === String(remoteSess.id) || (s.presenter || s.presenterName) === (remoteSess.presenter || remoteSess.presenterName)) : false
+        }));
+
+        if (normalizedList.length || remoteSess) {
+          pWrite(pKey(deptId, 'sessions'), normalizedList.length ? normalizedList : [{
+            id: remoteSess.id || ('SESS-' + Date.now()),
+            type: remoteSess.type || remoteSess.sessionType || 'Presentation',
+            presenter: remoteSess.presenter || remoteSess.presenterName || 'Presenter',
+            email: remoteSess.email || remoteSess.presenterEmail || '',
+            semester: Number(remoteSess.semester || 1),
+            subject: remoteSess.subject || 'General',
+            topic: remoteSess.topic || '',
+            date: remoteSess.date || '',
+            start: remoteSess.start || remoteSess.startTime || '',
+            end: remoteSess.end || remoteSess.endTime || '',
+            active: true
+          }]);
+        } else {
+          pWrite(pKey(deptId, 'sessions'), []);
+        }
+
+        if (Array.isArray(data.feedbacks)) {
+          const localRows = pRead(pKey(deptId, 'feedbacks'), []);
+          const map = new Map();
+          data.feedbacks.forEach(r => { if (r && r.id) map.set(String(r.id), r); });
+          localRows.forEach(r => { if (r && r.id && !map.has(String(r.id))) map.set(String(r.id), r); });
+          pWrite(pKey(deptId, 'feedbacks'), Array.from(map.values()));
+        }
+        hydrateDeptFromStorage(deptId);
+        if (state.view === 'view-dashboard' && state.user && state.user.deptId === deptId) {
+          if (state.user.role === 'Admin') renderAdminConsole();
+          else renderDashboardActivities();
+        }
+      } catch (_) {}
+    }
+
+    setInterval(() => {
+      if (state.user && state.user.deptId && state.view === 'view-dashboard') {
+        syncLiveDeptData(state.user.deptId);
+      }
+    }, 2000);
+
+    async function adminSaveSession(activate) {
+      const deptId = state.user.deptId;
+      const presenter = document.getElementById('adm-cfg-presenter').value.trim();
+      if (!presenter) return showToast('Enter Presenter Name.');
+      const sess = {
+        id: 'SESS-' + Date.now(),
+        type: document.getElementById('adm-cfg-type').value,
+        presenter,
+        presenterName: presenter,
+        email: document.getElementById('adm-cfg-email').value.trim().toLowerCase(),
+        semester: Number(document.getElementById('adm-cfg-sem').value),
+        subject: document.getElementById('adm-cfg-subject').value,
+        topic: document.getElementById('adm-cfg-topic').value.trim(),
+        date: document.getElementById('adm-cfg-date').value,
+        start: document.getElementById('adm-cfg-start').value,
+        end: document.getElementById('adm-cfg-end').value,
+        active: !!activate
+      };
+      let list = pRead(pKey(deptId, 'sessions'), []);
+      if (activate) list = list.map(s => ({ ...s, active: false }));
+      list.unshift(sess);
+      pWrite(pKey(deptId, 'sessions'), list);
       renderAdminSessionsList();
-      renderAdminFeedbackTable();
-      renderAdminPasswordsTable();
-    }
-
-    function renderAdminSubjectDropdown() {
-      const deptId = state.user.deptId;
-      const sem = document.getElementById('adm-cfg-sem')?.value || '1';
-      const subjs = (pRead(pKey(deptId, 'subjects'), {}))[sem] || [];
-      const sel = document.getElementById('adm-cfg-subject');
-      if (!sel) return;
-      sel.innerHTML = subjs.length
-        ? subjs.map(s => `<option value="${s}">${s}</option>`).join('')
-        : '<option value="General">General (Add subjects in Manager)</option>';
-    }
-
-    function renderAdminSubjectManager() {
-      const deptId = state.user.deptId;
-      const sem = document.getElementById('adm-subj-sem')?.value || '1';
-      const subjs = (pRead(pKey(deptId, 'subjects'), {}))[sem] || [];
-      const box = document.getElementById('adm-subj-list');
-      if (!box) return;
-      box.innerHTML = subjs.length
-        ? subjs.map(s => `<span class="px-3 py-1 rounded-full bg-cream border border-warmBorder text-xs font-semibold flex items-center gap-2">${s}<button type="button" onclick="adminRemoveSubject('${sem}','${s.replace(/'/g,"\\'")}')" class="text-burgundy font-bold">×</button></span>`).join('')
-        : '<span class="text-xs text-mutedText">No subjects added for this semester yet.</span>';
-    }
-
-    function adminAddSubject() {
-      const deptId = state.user.deptId;
-      const sem = document.getElementById('adm-subj-sem').value;
-      const name = document.getElementById('adm-new-subj').value.trim();
-      if (!name) return;
-      const map = pRead(pKey(deptId, 'subjects'), {});
-      map[sem] = map[sem] || [];
-      if (!map[sem].includes(name)) map[sem].push(name);
-      pWrite(pKey(deptId, 'subjects'), map);
-      document.getElementById('adm-new-subj').value = '';
-      renderAdminSubjectManager();
-      renderAdminSubjectDropdown();
-      showToast(`Subject "${name}" added.`);
-    }
-
-    function adminRemoveSubject(sem, name) {
-      const deptId = state.user.deptId;
-      const map = pRead(pKey(deptId, 'subjects'), {});
-      map[sem] = (map[sem] || []).filter(s => s !== name);
-      pWrite(pKey(deptId, 'subjects'), map);
-      renderAdminSubjectManager();
-      renderAdminSubjectDropdown();
-    }
-
-    function renderAdminQuestions() {
-      const deptId = state.user.deptId;
-      const qs = pRead(pKey(deptId, 'questions'), DEFAULT_QUESTIONS);
-      const box = document.getElementById('adm-q-list');
-      if (!box) return;
-      box.innerHTML = qs.map((q, i) => `
-        <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-cream border border-warmBorder text-xs font-medium">
-          <span>${q}</span>
-          <button type="button" onclick="adminRemoveQuestion(${i})" class="text-burgundy font-bold">Remove</button>
-        </div>
-      `).join('');
-    }
-
-    function adminAddQuestion() {
-      const deptId = state.user.deptId;
-      const val = document.getElementById('adm-new-q').value.trim();
-      if (!val) return;
-      const qs = pRead(pKey(deptId, 'questions'), DEFAULT_QUESTIONS.slice());
-      qs.push(val);
-      pWrite(pKey(deptId, 'questions'), qs);
-      document.getElementById('adm-new-q').value = '';
-      renderAdminQuestions();
+      hydrateDeptFromStorage(deptId);
+      try {
+        await fetch(APPS_SCRIPT_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'save_session', course: deptId, session: activate ? sess : null, sessionsList: list })
+        });
+      } catch (_) {}
+      setTimeout(() => syncLiveDeptData(deptId), 600);
+      showToast(activate ? `${presenter} session activated & synced.` : `${presenter} added to list.`);
     }
 
     function adminRemoveQuestion(i) {
@@ -1567,8 +1669,9 @@
               <div class="flex flex-wrap items-center gap-2">
                 <span class="px-2.5 py-0.5 rounded-full bg-cream border border-warmBorder text-[11px] font-semibold text-burgundy">${act.deptId}</span>
                 ${act.type ? `<span class="px-2.5 py-0.5 rounded-full bg-burgundy-tint border border-burgundy/15 text-[11px] font-semibold text-burgundy">${act.type}</span>` : ''}
-                <span class="text-xs text-mutedText">${respCount} response${respCount === 1 ? '' : 's'}</span>
-                ${avg ? `<span class="text-xs font-semibold text-amber-600">• ${avg} ★</span>` : ''}
+                ${act.active ? `<span class="px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-[11px] font-bold">Live</span>` : ''}
+                ${state.user.role === 'Admin' ? `<span class="text-xs text-mutedText">${respCount} response${respCount === 1 ? '' : 's'}</span>` : ''}
+                ${state.user.role === 'Admin' && avg ? `<span class="text-xs font-semibold text-amber-600">• ${avg} ★</span>` : ''}
               </div>
               <h3 class="text-base font-bold text-charcoal">${act.title}</h3>
               <p class="text-sm text-mutedText">${act.desc}</p>
@@ -1576,10 +1679,7 @@
             <div class="shrink-0">
               ${state.user.role === 'Student' ? `
                 <button onclick="openFeedbackModal('${act.id}')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-burgundy hover:bg-burgundy-hover text-white text-xs font-semibold transition-colors">
-                  <span>Give feedback</span>
-                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
-                  </svg>
+                  Give feedback
                 </button>
               ` : `
                 <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-cream border border-warmBorder text-xs font-semibold text-mutedText">
@@ -1635,6 +1735,34 @@
     }
 
     // 8. Student Feedback Modal
+    function renderFeedbackStars() {
+      const row = document.getElementById('fb-star-row');
+      if (!row) return;
+      row.innerHTML = [1, 2, 3, 4, 5].map(val => {
+        const active = val <= state.activeFeedbackRating;
+        return `
+          <button type="button" onclick="setFeedbackRating(${val})"
+            class="p-2 rounded-xl border transition-all ${active ? 'bg-amber-50 border-amber-400 text-amber-500' : 'bg-white border-warmBorder text-[#C9BEB2] hover:text-amber-400'}"
+            aria-label="Rate ${val} out of 5 stars">
+            <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24">
+              <path d="M12 2.25l2.92 5.92 6.53.95-4.72 4.6 1.11 6.5L12 17.77l-5.84 3.08 1.11-6.5-4.72-4.6 6.53-.95L12 2.25z" />
+            </svg>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function setFeedbackRating(val) {
+      state.activeFeedbackRating = val;
+      renderFeedbackStars();
+    }
+
+    function closeFeedbackModal() {
+      const modal = document.getElementById('modal-feedback');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
     function openFeedbackModal(activityId) {
       const act = state.activities.find(a => a.id === activityId);
       if (!act) return;
@@ -1648,34 +1776,38 @@
       modal.classList.add('flex');
     }
 
-    function closeFeedbackModal() {
-      const modal = document.getElementById('modal-feedback');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    function renderFeedbackStars() {
-      const row = document.getElementById('fb-star-row');
-      row.innerHTML = [1, 2, 3, 4, 5].map(val => `
-        <button type="button" onclick="state.activeFeedbackRating=${val}; renderFeedbackStars();"
-          class="p-1 transition-transform hover:scale-110 ${val <= state.activeFeedbackRating ? 'text-amber-500' : 'text-[#D8CFC4]'}">
-          <svg class="w-8 h-8 fill-current" viewBox="0 0 20 20">
-            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-          </svg>
-        </button>
-      `).join('');
-    }
-
-    function handleFeedbackSubmit(e) {
+    async function handleFeedbackSubmit(e) {
       e.preventDefault();
       const act = state.activities.find(a => a.id === state.activeFeedbackActivityId);
       if (!act) return;
       const comment = document.getElementById('fb-modal-comment').value.trim();
+      const rating = state.activeFeedbackRating;
       act.responses.push({
         studentName: state.user ? state.user.name : 'Student',
-        rating: state.activeFeedbackRating,
+        rating,
         comment
       });
+      const deptId = act.deptId || (state.user && state.user.deptId) || 'BCA';
+      const record = {
+        id: 'FB-' + Date.now().toString().slice(-6),
+        presenter: act.createdBy || 'Presenter',
+        semester: state.user?.semester || 1,
+        subject: act.title.split(' — ')[0] || act.type || 'Session',
+        avg: Number(rating).toFixed(2),
+        comments: comment,
+        createdAt: new Date().toLocaleString()
+      };
+      const existing = pRead(pKey(deptId, 'feedbacks'), []);
+      existing.push(record);
+      pWrite(pKey(deptId, 'feedbacks'), existing);
+      try {
+        await fetch(APPS_SCRIPT_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'submit_feedback', course: deptId, record })
+        });
+      } catch (_) {}
       closeFeedbackModal();
       renderDashboardActivities();
       showToast('Thank you! Your feedback has been recorded.');
