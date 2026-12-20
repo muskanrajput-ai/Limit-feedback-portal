@@ -2162,16 +2162,24 @@ const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyKpJru9wmDMeHj
       await postAppsScriptPayload({ action: 'save_session', course: deptId, session: list.find(s => s.active) || null, sessionsList: list });
       showToast(makeActive ? 'Session activated.' : 'Session deactivated.');
     }
-
-    function adminRemoveSession(sessionId) {
-      const deptId = state.user.deptId;
-      const list = pRead(pKey(deptId, 'sessions'), []).filter(s => String(s.id) !== String(sessionId));
-      pWrite(pKey(deptId, 'sessions'), list);
-      renderAdminSessionsList();
-      renderAdminStatsBars();
-      showToast('Session removed.');
-    }
-
+async function adminRemoveSession(sessionId) {
+  const deptId = state.user.deptId;
+  const list = pRead(pKey(deptId, 'sessions'), []).filter(s => String(s.id) !== String(sessionId));
+  pWrite(pKey(deptId, 'sessions'), list);
+  broadcastDeptUpdate(deptId, 'session_removed');
+  renderAdminSessionsList();
+  renderAdminStatsBars();
+  hydrateDeptActivities(deptId);
+  // Google Sheet me bhi updated list save karein taaki 1.5s baad wapas na aaye
+  await postAppsScriptPayload({
+    action: 'save_session',
+    course: deptId,
+    session: list.find(s => s.active) || null,
+    sessionsList: list
+  });
+  showToast('Session permanently removed.');
+}
+   
     function renderAdminStatsBars() {
       const deptId = state.user.deptId;
       const rows = pRead(pKey(deptId, 'feedbacks'), []).filter(r => (r.deptId || deptId) === deptId);
@@ -2180,41 +2188,44 @@ const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyKpJru9wmDMeHj
       renderAdminRankSystem();
     }
 
-    function renderAdminRankSystem() {
-      const deptId = state.user.deptId;
-      const sessions = pRead(pKey(deptId, 'sessions'), []).filter(s => (s.deptId || deptId) === deptId);
-      const feedbacks = pRead(pKey(deptId, 'feedbacks'), []).filter(f => (f.deptId || deptId) === deptId);
-      const rankListEl = document.getElementById('adm-rank-list');
+   function renderAdminRankSystem() {
+  const deptId = state.user.deptId;
+  const sessions = pRead(pKey(deptId, 'sessions'), []).filter(s => (s.deptId || deptId) === deptId);
+  const feedbacks = pRead(pKey(deptId, 'feedbacks'), []).filter(f => (f.deptId || deptId) === deptId);
+  const rankListEl = document.getElementById('adm-rank-list');
 
-      const ranked = sessions.map(s => {
-        const sKey = s.sessionKey || buildSessionKey(deptId, s.semester, s.subject, s.presenter);
-        const matched = feedbacks.filter(f => f.sessionKey ? f.sessionKey === sKey : (f.sessionId === s.id || (f.presenter === s.presenter && f.subject === s.subject)));
-        const count = matched.length;
-        const avg = count ? matched.reduce((sum, r) => sum + Number(r.avg || 0), 0) / count : 0;
-        const pct = count ? Math.round((avg / 5) * 100) : 0;
-        return { session: s, count, avg, pct };
-      }).sort((a, b) => (b.avg - a.avg) || (b.count - a.count));
+  const ranked = sessions.map(s => {
+    const sKey = s.sessionKey || buildSessionKey(deptId, s.semester, s.subject, s.presenter);
+    const matched = feedbacks.filter(f =>
+      f.sessionKey ? f.sessionKey === sKey : (f.sessionId === s.id || (f.presenter === s.presenter && f.subject === s.subject))
+    );
+    const count = matched.length;
+    const avg = count ? matched.reduce((sum, r) => sum + Number(r.avg || 0), 0) / count : 0;
+    const pct = count ? Math.round((avg / 5) * 100) : 0;
+    return { session: s, count, avg, pct };
+  }).sort((a, b) => (b.avg - a.avg) || (b.count - a.count));
 
-      rankListEl.innerHTML = ranked.length
-        ? ranked.map((item, idx) => {
-            const s = item.session;
-            const selected = String(state.selectedRankSessionId) === String(s.id);
-            return `
-              <div onclick="selectRankedPresenter('${s.id}')"
-                class="cursor-pointer p-3.5 rounded-xl border ${selected ? 'border-burgundy bg-burgundy-tint/60' : 'border-warmBorder bg-cream/60 hover:bg-cream'} flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs sm:text-sm">
-                <div class="flex items-center gap-3">
-                  <span class="w-7 h-7 rounded-lg bg-burgundy text-white font-bold flex items-center justify-center text-xs">#${idx + 1}</span>
-                  <div>
-                    <strong>${s.presenter}</strong> <span class="text-mutedText">&bull; ${s.subject} (${semText(s.semester)})</span>
-                    <div class="text-[11px] text-mutedText">${item.count} submission(s) &bull; Avg ${item.avg.toFixed(2)}★ &bull; ${item.pct}%</div>
-                  </div>
-                </div>
-                <button type="button" onclick="event.stopPropagation(); downloadSessionCsv('${s.id}')" class="px-3 py-1 rounded-lg bg-burgundy hover:bg-burgundy-hover text-white text-xs font-semibold">Download CSV</button>
-              </div>`;
-          }).join('')
-        : '<p class="text-xs text-mutedText">No presenters ranked yet.</p>';
-    }
-
+  rankListEl.innerHTML = ranked.length
+    ? ranked.map((item, idx) => {
+        const s = item.session;
+        const selected = String(state.selectedRankSessionId) === String(s.id);
+        return `
+          <div class="p-3.5 rounded-xl border ${selected ? 'border-burgundy bg-burgundy-tint/60' : 'border-warmBorder bg-cream/60 hover:bg-cream'} flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs sm:text-sm">
+            <div class="flex items-center gap-3">
+              <span class="w-8 h-8 rounded-lg bg-burgundy text-white font-bold flex items-center justify-center text-xs shrink-0">#${idx + 1}</span>
+              <div>
+                <strong>${s.presenter}</strong> <span class="text-mutedText">&bull; ${s.subject} (${semText(s.semester)})</span>
+                <div class="text-[11px] text-mutedText">${item.count} submission(s) &bull; Avg ${item.avg.toFixed(2)}★ &bull; ${item.pct}%</div>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="selectRankedPresenter('${s.id}')" class="px-3 py-1.5 rounded-lg border border-burgundy/30 bg-white hover:bg-burgundy-tint text-burgundy text-xs font-semibold">View Statistics</button>
+              <button type="button" onclick="downloadSessionCsv('${s.id}')" class="px-3 py-1.5 rounded-lg bg-burgundy hover:bg-burgundy-hover text-white text-xs font-semibold">Download CSV</button>
+            </div>
+          </div>`;
+      }).join('')
+    : '<p class="text-xs text-mutedText">No presenters ranked yet.</p>';
+}
     function selectRankedPresenter(sessionId) {
       state.selectedRankSessionId = sessionId;
       renderAdminRankSystem();
