@@ -1521,11 +1521,14 @@
       state.activeSessionId = act.id;
       const list = document.getElementById('stu-fb-questions-list');
       list.innerHTML = questions.map((q, idx) => {
-        const current = state.questionScores[idx] || 0;
+        const current = Number(state.questionScores[idx] || 0);
         const badgeText = current >= 1 ? `${current} / 5 ★` : 'Not rated';
         const stars = [1, 2, 3, 4, 5].map(n => `
-          <button type="button" ${isLocked ? 'disabled' : ''} onclick="setInlineQuestionScore(${idx}, ${n})"
-            class="w-9 h-9 rounded-xl border text-base font-bold transition-all ${n <= current ? 'bg-amber-50 border-amber-400 text-amber-500' : 'bg-white border-warmBorder text-[#C9BEB2]'} ${isLocked ? 'opacity-60 cursor-not-allowed' : ''}">★</button>
+          <button type="button" ${isLocked ? 'disabled' : ''}
+            data-q-idx="${idx}" data-star-val="${n}"
+            onclick="setInlineQuestionScore(${idx}, ${n})"
+            style="touch-action: manipulation; -webkit-tap-highlight-color: transparent;"
+            class="stu-star-btn w-10 h-10 sm:w-9 sm:h-9 rounded-xl border text-base font-bold transition-all select-none ${n <= current ? 'bg-amber-50 border-amber-400 text-amber-500' : 'bg-white border-warmBorder text-[#C9BEB2]'} ${isLocked ? 'opacity-60 cursor-not-allowed' : 'active:scale-95'}">★</button>
         `).join('');
         return `
           <div class="p-4 rounded-2xl bg-cream/60 border border-warmBorder space-y-2.5">
@@ -1533,15 +1536,19 @@
               <span class="text-sm font-semibold text-charcoal">${q}</span>
               <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${current >= 1 ? 'bg-amber-100 text-amber-800' : 'bg-white border border-warmBorder text-mutedText'}">${badgeText}</span>
             </div>
-            <div class="flex items-center gap-1.5">${stars}</div>
+            <div class="flex items-center gap-1.5 flex-wrap">${stars}</div>
           </div>`;
       }).join('');
     }
 
     function setInlineQuestionScore(idx, score) {
-      state.questionScores[idx] = Number(score);
-      const act = state.activities.find(a => a.id === state.activeSessionId);
-      if (!act) return;
+      const qIdx = Number(idx);
+      const val = Number(score);
+      if (Number.isNaN(qIdx) || Number.isNaN(val)) return;
+      state.questionScores[qIdx] = val;
+      const act = state.activities.find(a => a.id === state.activeSessionId) || state.activities.find(a => a.active);
+      if (!act || act.active) return;
+      state.activeSessionId = act.id;
       const questions = pRead(pKey(act.deptId, 'questions'), DEFAULT_QUESTIONS);
       renderInlineStudentFeedback(act, questions);
     }
@@ -1745,25 +1752,33 @@
     function renderQuestionRatingRows(questions) {
       const list = document.getElementById('qfb-questions-list');
       list.innerHTML = questions.map((q, idx) => {
-        const current = state.questionScores[idx] || 0;
+        const current = Number(state.questionScores[idx] || 0);
         const stars = [1, 2, 3, 4, 5].map(n => `
-          <button type="button" onclick="setQuestionScore(${idx}, ${n})"
-            class="w-8 h-8 rounded-lg border text-sm font-bold transition-all ${n <= current ? 'bg-amber-50 border-amber-400 text-amber-500' : 'bg-white border-warmBorder text-[#C9BEB2]'}">★</button>
+          <button type="button"
+            data-q-idx="${idx}" data-star-val="${n}"
+            onclick="setQuestionScore(${idx}, ${n})"
+            style="touch-action: manipulation; -webkit-tap-highlight-color: transparent;"
+            class="modal-star-btn w-9 h-9 sm:w-8 sm:h-8 rounded-lg border text-sm font-bold transition-all select-none active:scale-95 ${n <= current ? 'bg-amber-50 border-amber-400 text-amber-500' : 'bg-white border-warmBorder text-[#C9BEB2]'}">★</button>
         `).join('');
         return `
           <div class="p-3.5 rounded-xl bg-cream/70 border border-warmBorder flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <span class="text-xs sm:text-sm font-semibold text-charcoal">${q}</span>
-            <div class="flex items-center gap-1">${stars}</div>
+            <div class="flex items-center gap-1 flex-wrap">${stars}</div>
           </div>`;
       }).join('');
 
-      const ratedCount = Object.values(state.questionScores).filter(v => v >= 1).length;
+      const ratedCount = Object.values(state.questionScores).filter(v => Number(v) >= 1).length;
       document.getElementById('qfb-rated-counter').textContent = `Rated ${ratedCount} / ${questions.length} questions`;
     }
 
     function setQuestionScore(idx, score) {
-      state.questionScores[idx] = score;
-      const act = state.activities.find(a => a.id === state.activeSessionId);
+      const qIdx = Number(idx);
+      const val = Number(score);
+      if (Number.isNaN(qIdx) || Number.isNaN(val)) return;
+      state.questionScores[qIdx] = val;
+      const act = state.activities.find(a => a.id === state.activeSessionId) || state.activities.find(a => !a.active);
+      if (!act) return;
+      state.activeSessionId = act.id;
       const questions = pRead(pKey(act.deptId, 'questions'), DEFAULT_QUESTIONS);
       renderQuestionRatingRows(questions);
     }
@@ -2555,6 +2570,23 @@
       selectRole('Student');
       document.getElementById('auth-dept')?.addEventListener('change', syncAuthFormUI);
       document.getElementById('auth-email')?.addEventListener('input', syncAuthFormUI);
+
+      // Mobile-friendly delegation so star taps never get swallowed by scroll/polling
+      let lastStarTapAt = 0;
+      const handleDelegatedStarTap = (e) => {
+        const stuBtn = e.target.closest('.stu-star-btn');
+        const modalBtn = e.target.closest('.modal-star-btn');
+        const btn = stuBtn || modalBtn;
+        if (!btn || btn.disabled) return;
+        const now = Date.now();
+        if (now - lastStarTapAt < 180) return;
+        lastStarTapAt = now;
+        const qIdx = Number(btn.dataset.qIdx);
+        const val = Number(btn.dataset.starVal);
+        if (stuBtn) setInlineQuestionScore(qIdx, val);
+        else if (modalBtn) setQuestionScore(qIdx, val);
+      };
+      document.addEventListener('touchend', handleDelegatedStarTap, { passive: true });
     });
   </script>
 </body>
