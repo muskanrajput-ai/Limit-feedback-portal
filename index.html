@@ -587,6 +587,8 @@
                   <div>
                     <p class="text-[11px] font-bold tracking-[0.16em] uppercase text-burgundy">Anonymous Responses</p>
                     <h3 class="font-serif text-xl text-charcoal">Received feedback</h3>
+<h3 class="font-serif text-xl text-charcoal">Received feedback</h3>
+<select id="presenter-session-select" onchange="onPresenterSessionSelect()" class="mt-2 px-3 py-1.5 rounded-xl border border-warmBorder bg-cream text-xs font-semibold text-charcoal"></select>
                   </div>
                   <div class="flex flex-wrap items-center gap-2">
                     <button type="button" onclick="downloadPresenterStats()" class="px-3 py-1.5 rounded-xl border border-warmBorder bg-cream hover:bg-[#EFEAE2] text-xs font-semibold text-charcoal">Download Statistics</button>
@@ -697,6 +699,7 @@
                         <th class="pr-3">Subject</th>
                         <th class="pr-3">Feedbacker Name</th>
                         <th class="pr-3">Feedbacker Email</th>
+<th class="pr-3">Student Password</th>
                         <th class="pr-3">All Questions Detail</th>
                         <th class="pr-3">Overall / Avg</th>
                         <th>Action</th>
@@ -909,7 +912,14 @@
     function getSubjectPresenter(deptId, semester, subject) {
       return getSubjectPresenterMap(deptId)[buildSessionKey(deptId, semester, subject)] || '';
     }
-
+function isPresenterOwnSession(deptId, sessionOrAct, user) {
+  if (!sessionOrAct || !user) return false;
+  const sessions = pRead(pKey(deptId, 'sessions'), []);
+  const fullSess = sessions.find(s => String(s.id) === String(sessionOrAct.id)) || sessionOrAct;
+  const sessEmail = String(fullSess.email || '').trim().toLowerCase();
+  const userEmail = String(user.email || '').trim().toLowerCase();
+  return !!(sessEmail && userEmail && sessEmail === userEmail);
+}
     function seedInitialDemoData() {
       const bcaSessionsKey = pKey('BCA', 'sessions');
       if (!localStorage.getItem(bcaSessionsKey)) {
@@ -1592,19 +1602,60 @@
       }).join('');
     }
 
-    function renderPresenterAnonymousFeedback(activeSess) {
-      const panel = document.getElementById('presenter-feedback-panel');
-      if (!panel) return;
-      panel.classList.remove('hidden');
-      const deptId = state.user.deptId;
-      const questions = pRead(pKey(deptId, 'questions'), DEFAULT_QUESTIONS);
-      const rows = activeSess ? activeSess.responses : [];
-      document.getElementById('presenter-stats-bars').innerHTML = buildQuestionStatsBarsHtml(rows, questions);
-      document.getElementById('presenter-feedback-list').innerHTML = rows.length
-        ? rows.map(r => `<div class="p-3.5 rounded-xl bg-cream/70 border border-warmBorder flex items-center justify-between gap-3 text-xs sm:text-sm"><div><span class="font-mono font-bold text-burgundy">${r.id}</span><span class="ml-2 font-semibold text-charcoal">${r.subject}</span>${r.comments ? `<p class="text-mutedText mt-0.5">"${r.comments}"</p>` : ''}</div><span class="px-3 py-1 rounded-full bg-white border border-warmBorder font-bold text-charcoal">${Math.round((Number(r.avg || 0) / 5) * 100)}%</span></div>`).join('')
-        : '<p class="text-xs text-mutedText">No live responses yet.</p>';
-    }
+   function onPresenterSessionSelect() {
+  const deptId = state.user.deptId;
+  const allDeptActs = state.activities.filter(a => a.deptId === deptId);
+  renderPresenterAnonymousFeedback(allDeptActs.find(a => a.active) || null, allDeptActs);
+}
 
+function renderPresenterAnonymousFeedback(activeSess, allDeptActs = []) {
+  const panel = document.getElementById('presenter-feedback-panel');
+  if (!panel) return;
+  panel.classList.remove('hidden');
+
+  const deptId = state.user.deptId;
+  const myEmail = String(state.user.email || '').trim().toLowerCase();
+  const myName = String(state.user.name || '').trim().toLowerCase();
+  const sessions = pRead(pKey(deptId, 'sessions'), []).filter(s =>
+    (s.deptId || deptId) === deptId &&
+    ((myEmail && String(s.email || '').trim().toLowerCase() === myEmail) ||
+     (myName && String(s.presenter || '').trim().toLowerCase() === myName))
+  );
+
+  const sel = document.getElementById('presenter-session-select');
+  if (sel) {
+    const prev = sel.value;
+    sel.innerHTML = sessions.length
+      ? sessions.map(s => `<option value="${s.id}">${s.subject} — ${semText(s.semester)} (${s.active ? 'Live' : 'Past'})</option>`).join('')
+      : `<option value="">No presentations found</option>`;
+    if (sessions.some(s => String(s.id) === String(prev))) sel.value = prev;
+    else if (activeSess && sessions.some(s => String(s.id) === String(activeSess.id))) sel.value = activeSess.id;
+  }
+
+  const chosenId = sel?.value || activeSess?.id;
+  const chosenSess = sessions.find(s => String(s.id) === String(chosenId)) || null;
+  const feedbacks = pRead(pKey(deptId, 'feedbacks'), []).filter(f => (f.deptId || deptId) === deptId);
+  const rows = chosenSess
+    ? feedbacks.filter(f => {
+        const sKey = chosenSess.sessionKey || buildSessionKey(deptId, chosenSess.semester, chosenSess.subject, chosenSess.presenter);
+        return f.sessionKey ? f.sessionKey === sKey : String(f.sessionId) === String(chosenSess.id);
+      })
+    : [];
+
+  const questions = pRead(pKey(deptId, 'questions'), DEFAULT_QUESTIONS);
+  document.getElementById('presenter-stats-bars').innerHTML = buildQuestionStatsBarsHtml(rows, questions);
+  document.getElementById('presenter-feedback-list').innerHTML = rows.length
+    ? rows.map(r => `
+        <div class="p-3.5 rounded-xl bg-cream/70 border border-warmBorder flex items-center justify-between gap-3 text-xs sm:text-sm">
+          <div>
+            <span class="font-mono font-bold text-burgundy">${r.id}</span>
+            <span class="ml-2 font-semibold text-charcoal">${r.subject}</span>
+            ${r.comments ? `<p class="text-mutedText mt-0.5">"${r.comments}"</p>` : ''}
+          </div>
+          <span class="px-3 py-1 rounded-full bg-white border border-warmBorder font-bold text-charcoal">${Math.round((Number(r.avg || 0) / 5) * 100)}%</span>
+        </div>`).join('')
+    : '<p class="text-xs text-mutedText">Is presentation ke liye abhi koi feedback nahi aaya hai.</p>';
+}
     function downloadPresenterStats() { downloadAdminStatistics(); }
     function downloadPresenterCsvReport() { downloadAdminCsvReport(); }
 
@@ -1962,6 +2013,9 @@ function onAdminSubjectChange() {
             const qText = Array.isArray(r.scores) ? r.scores.map(s => `${s.question}: <strong>${s.score}★</strong>`).join(' &bull; ') : '—';
             const pct = Math.round((Number(r.avg || 0) / 5) * 100);
             const presName = sanitizePresenterName(r.presenter || r.presenterName, 'Presenter');
+const presName = sanitizePresenterName(r.presenter || r.presenterName, 'Presenter');
+const stuPass = (students[String(r.studentEmail || '').toLowerCase()] || {}).password || '—';
+return `
             return `
               <tr class="border-b border-warmBorder/60">
                 <td class="py-2 pr-3 font-mono">${r.id}</td>
@@ -1970,6 +2024,7 @@ function onAdminSubjectChange() {
                 <td class="pr-3">${r.subject}</td>
                 <td class="pr-3 font-semibold text-charcoal">${r.studentName || 'Student'}</td>
                 <td class="pr-3 text-mutedText">${r.studentEmail || '—'}</td>
+<td class="pr-3 font-mono text-xs text-burgundy">${stuPass}</td>
                 <td class="pr-3 text-xs">${qText}</td>
                 <td class="pr-3 font-bold">${r.avg}★ (${pct}%)</td>
                 <td><button type="button" onclick="adminDeleteFeedback('${r.id}')" class="px-2.5 py-1 rounded-lg border border-burgundy/30 text-burgundy hover:bg-burgundy hover:text-white text-xs font-semibold">Delete</button></td>
