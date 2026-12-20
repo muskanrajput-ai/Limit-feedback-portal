@@ -552,6 +552,124 @@
                 </div>
               </div>
 
+              <div id="activities-container" class="space-y-3"></div>
+
+              <!-- Inline Student Feedback Form -->
+              <div id="student-feedback-panel" class="hidden bg-white border border-warmBorder rounded-2xl p-5 sm:p-6 shadow-sm space-y-5">
+                <div id="stu-fb-meta-strip" class="grid grid-cols-2 sm:grid-cols-5 gap-3 p-4 rounded-2xl bg-cream border border-warmBorder text-xs">
+                  <div><span class="block text-[10px] font-bold uppercase tracking-wider text-mutedText">Event Type</span><strong id="stu-meta-type" class="text-charcoal">—</strong></div>
+                  <div><span class="block text-[10px] font-bold uppercase tracking-wider text-mutedText">Presenter</span><strong id="stu-meta-presenter" class="text-charcoal">—</strong></div>
+                  <div><span class="block text-[10px] font-bold uppercase tracking-wider text-mutedText">Target Semester</span><strong id="stu-meta-sem" class="text-charcoal">—</strong></div>
+                  <div><span class="block text-[10px] font-bold uppercase tracking-wider text-mutedText">Subject</span><strong id="stu-meta-subject" class="text-charcoal">—</strong></div>
+                  <div><span class="block text-[10px] font-bold uppercase tracking-wider text-mutedText">Topic / Time</span><strong id="stu-meta-topic" class="text-charcoal">—</strong></div>
+                </div>
+
+                <form id="stu-fb-form" onsubmit="handleInlineStudentFeedbackSubmit(event)" class="space-y-3.5">
+                  <div id="stu-fb-questions-list" class="space-y-3"></div>
+
+                  <div class="pt-1">
+                    <label for="stu-fb-comments" class="block text-xs font-semibold text-charcoal mb-1.5">Comments / Suggestions</label>
+                    <textarea id="stu-fb-comments" rows="3" placeholder="Share constructive feedback..."
+                      class="w-full px-4 py-3 rounded-xl border border-warmBorder bg-white text-sm text-charcoal resize-none"></textarea>
+                  </div>
+
+                  <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+                    <button id="stu-fb-submit-btn" type="submit"
+                      class="px-5 py-2.5 rounded-xl bg-burgundy hover:bg-burgundy-hover text-white text-xs sm:text-sm font-semibold shadow-sm transition-all">
+                      Submit Feedback
+                    </button>
+                    <span class="text-[11px] text-mutedText">Live sync active</span>
+                  </div>
+                </form>
+              </div>
+
+              <!-- Presenter Anonymous Feedback Feed -->
+              <div id="presenter-feedback-panel" class="hidden bg-white border border-warmBorder rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <p class="text-[11px] font-bold tracking-[0.16em] uppercase text-burgundy">Anonymous Responses</p>
+                    <h3 class="font-serif text-xl text-charcoal">Received feedback</h3>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="downloadPresenterStats()" class="px-3 py-1.5 rounded-xl border border-warmBorder bg-cream hover:bg-[#EFEAE2] text-xs font-semibold text-charcoal">Download Statistics</button>
+                    <button type="button" onclick="downloadPresenterCsvReport()" class="px-3 py-1.5 rounded-xl bg-burgundy hover:bg-burgundy-hover text-white text-xs font-semibold">Download CSV</button>
+                    <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-cream border border-warmBorder text-mutedText">Unique ID &amp; % only</span>
+                  </div>
+                </div>
+                <div id="presenter-stats-bars" class="p-4 rounded-2xl bg-cream/70 border border-warmBorder space-y-2.5"></div>
+                <div id="presenter-feedback-list" class="space-y-2.5"></div>
+              </div>
+            </div>
+
+            <!-- Admin Console -->
+            <div id="admin-console-panel" class="hidden space-y-6">
+              <div class="bg-white border border-warmBorder rounded-2xl p-6 shadow-sm space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <h2 class="text-lg font-bold text-charcoal">Manage Sessions &amp; Course Sheets</h2>
+                    <span id="admin-sub-pill" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-burgundy text-white">Submissions: 0</span>
+                  </div>
+                  <div class="flex flex-wrap gap-2">
+                    <button type="button" onclick="openDepartmentGoogleSheet()" class="px-3.5 py-1.5 rounded-xl border border-burgundy/30 bg-burgundy-tint hover:bg-burgundy hover:text-white text-burgundy text-xs font-semibold transition-colors">Open Course Google Sheet</button>
+                    <button type="button" onclick="downloadAdminStatistics()" class="px-3.5 py-1.5 rounded-xl border border-warmBorder bg-cream hover:bg-[#EFEAE2] text-xs font-semibold text-charcoal transition-colors">Download Statistics</button>
+                    <button type="button" onclick="downloadAdminCsvReport()" class="px-3.5 py-1.5 rounded-xl bg-burgundy hover:bg-burgundy-hover text-white text-xs font-semibold transition-colors">Download CSV</button>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                  <select id="adm-cfg-type" class="px-3 py-2.5 rounded-xl border border-warmBorder bg-cream/50 text-sm text-charcoal">
+                    <option value="Presentation">Presentation</option>
+                    <option value="Seminar">Seminar</option>
+                    <option value="Webinar">Webinar</option>
+                    <option value="Workshop">Workshop</option>
+                  </select>
+                  <input id="adm-cfg-presenter" type="text" placeholder="Presenter Name (e.g. Riya)" class="px-3 py-2.5 rounded-xl border border-warmBorder text-sm" />
+                  <input id="adm-cfg-email" type="email" placeholder="Presenter Email" class="px-3 py-2.5 rounded-xl border border-warmBorder text-sm" />
+                  <select id="adm-cfg-sem" onchange="renderAdminSubjectDropdown()" class="px-3 py-2.5 rounded-xl border border-warmBorder bg-cream/50 text-sm text-charcoal"></select>
+                  <select id="adm-cfg-subject" onchange="syncAdminPresenterForSelectedSubject()" class="px-3 py-2.5 rounded-xl border border-warmBorder bg-cream/50 text-sm text-charcoal"></select>
+                  <input id="adm-cfg-topic" type="text" placeholder="Topic / Room (e.g. CRC)" class="px-3 py-2.5 rounded-xl border border-warmBorder text-sm" />
+                  <input id="adm-cfg-date" type="date" class="px-3 py-2.5 rounded-xl border border-warmBorder bg-white text-sm" />
+                  <input id="adm-cfg-start" type="time" class="px-3 py-2.5 rounded-xl border border-warmBorder bg-white text-sm" />
+                  <input id="adm-cfg-end" type="time" class="px-3 py-2.5 rounded-xl border border-warmBorder bg-white text-sm" />
+                </div>
+
+                <div class="flex flex-wrap gap-2">
+                  <button type="button" onclick="adminSaveSession(true)" class="px-4 py-2 rounded-xl bg-burgundy hover:bg-burgundy-hover text-white text-xs sm:text-sm font-semibold">Save &amp; Activate Session</button>
+                  <button type="button" onclick="adminSaveSession(false)" class="px-4 py-2 rounded-xl border border-warmBorder bg-white hover:bg-cream text-xs sm:text-sm font-semibold text-charcoal">Add to List (Inactive)</button>
+                  <button type="button" onclick="adminDeactivateSession()" class="px-4 py-2 rounded-xl border border-burgundy/30 text-burgundy bg-burgundy-tint hover:bg-burgundy hover:text-white text-xs sm:text-sm font-semibold">End Live Session (Unlock Feedback)</button>
+                </div>
+                <div id="adm-sessions-list" class="space-y-2 pt-2"></div>
+              </div>
+
+              <div class="bg-white border border-warmBorder rounded-2xl p-6 shadow-sm space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <h3 class="font-bold text-base text-charcoal">Statistics (Bar View)</h3>
+                  <button type="button" onclick="downloadAdminStatistics()" class="px-3 py-1.5 rounded-xl border border-warmBorder bg-cream hover:bg-[#EFEAE2] text-xs font-semibold text-charcoal">Download Statistics</button>
+                </div>
+                <div id="admin-stats-bars" class="space-y-2.5"></div>
+              </div>
+
+              <div class="bg-white border border-warmBorder rounded-2xl p-6 shadow-sm space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <p class="text-[11px] font-bold tracking-[0.16em] uppercase text-burgundy">Leaderboard</p>
+                    <h3 class="font-bold text-base text-charcoal">Presenter Rank System (Auto Ranked)</h3>
+                  </div>
+                  <span class="text-xs text-mutedText">Click a rank row for statistics &amp; CSV</span>
+                </div>
+                <div id="adm-rank-list" class="space-y-2"></div>
+                <div id="adm-rank-detail" class="hidden p-4 rounded-2xl bg-cream border border-warmBorder space-y-3">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <p id="adm-rank-detail-title" class="text-sm font-bold text-charcoal"></p>
+                      <p id="adm-rank-detail-meta" class="text-xs text-mutedText"></p>
+                    </div>
+                    <button id="adm-rank-detail-csv" type="button" class="px-3.5 py-1.5 rounded-xl bg-burgundy hover:bg-burgundy-hover text-white text-xs font-semibold">Download CSV</button>
+                  </div>
+                  <div id="adm-rank-detail-bars" class="space-y-2"></div>
+                </div>
+              </div>
+
               <div class="bg-white border border-warmBorder rounded-2xl p-6 shadow-sm space-y-3">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <h3 class="font-bold text-base text-charcoal">Per-Question Feedback Report (Admin View)</h3>
@@ -567,13 +685,9 @@
                         <th class="pr-3">Subject</th>
                         <th class="pr-3">Feedbacker Name</th>
                         <th class="pr-3">Feedbacker Email</th>
-                        <th class="pr-3">Question 1</th>
-                        <th class="pr-3">Question 2</th>
-                        <th class="pr-3">Question 3</th>
-                        <th class="pr-3">Question 4</th>
-                        <th class="pr-3">Question 5</th>
-                        <th class="pr-3">Overall Rating</th>
                         <th class="pr-3">Password</th>
+                        <th class="pr-3">All Questions Detail</th>
+                        <th class="pr-3">Overall / Avg</th>
                         <th>Action</th>
                       </tr>
                     </thead>
@@ -1892,6 +2006,7 @@
     function renderAdminConsole() {
       const deptId = state.user.deptId;
       const dept = DEPARTMENTS.find(d => d.id === deptId) || DEPARTMENTS[1];
+      hydrateDeptActivities(deptId);
       const semSel = document.getElementById('adm-cfg-sem');
       if (semSel && !semSel.options.length) {
         semSel.innerHTML = Array.from({ length: dept.semCount }, (_, i) => i + 1)
@@ -1901,6 +2016,41 @@
       renderAdminSessionsList();
       renderAdminStatsBars();
       renderAdminFeedbackTable();
+      updateAdminSummaryKpis(deptId);
+    }
+
+    function updateAdminSummaryKpis(deptId) {
+      const sessions = pRead(pKey(deptId, 'sessions'), []).filter(s => (s.deptId || deptId) === deptId);
+      const feedbacks = pRead(pKey(deptId, 'feedbacks'), []).filter(f => (f.deptId || deptId) === deptId);
+      const activeSess = sessions.find(s => s.active);
+      const semTextVal = (deptId === 'BBA' || deptId === 'BCA')
+        ? '6th Semester'
+        : (activeSess ? semText(activeSess.semester) : semText(1));
+
+      const actEl = document.getElementById('stat-activities');
+      const actSubEl = document.getElementById('stat-activities-sub');
+      const fbEl = document.getElementById('stat-feedback');
+      const fbSubEl = document.getElementById('stat-feedback-sub');
+      const ratingEl = document.getElementById('stat-rating');
+      const ratingSubEl = document.getElementById('stat-rating-sub');
+      const pillEl = document.getElementById('admin-sub-pill');
+
+      if (actEl) actEl.textContent = String(sessions.length).padStart(2, '0');
+      if (actSubEl) actSubEl.textContent = `${deptId} • ${semTextVal}`;
+      if (fbEl) fbEl.textContent = String(feedbacks.length).padStart(2, '0');
+      if (fbSubEl) fbSubEl.textContent = activeSess ? `Active: ${activeSess.presenter}` : 'Department responses';
+      if (pillEl) pillEl.textContent = `Submissions: ${feedbacks.length}`;
+
+      if (ratingEl && ratingSubEl) {
+        if (feedbacks.length > 0) {
+          const avg = (feedbacks.reduce((s, r) => s + Number(r.avg || 0), 0) / feedbacks.length).toFixed(1);
+          ratingEl.textContent = `${avg} ★`;
+          ratingSubEl.textContent = `From ${feedbacks.length} submission(s)`;
+        } else {
+          ratingEl.innerHTML = '&mdash;';
+          ratingSubEl.textContent = 'Awaiting responses';
+        }
+      }
     }
 
     function syncAdminPresenterForSelectedSubject() {
@@ -2150,13 +2300,15 @@
       const sessionsMap = new Map(
         pRead(pKey(deptId, 'sessions'), []).map(s => [String(s.id), s])
       );
-      document.getElementById('admin-sub-pill').textContent = `Submissions: ${rows.length}`;
+      updateAdminSummaryKpis(deptId);
       document.getElementById('adm-feedback-tbody').innerHTML = rows.length
         ? rows.map(r => {
             const qText = Array.isArray(r.scores) ? r.scores.map(s => `${s.question}: <strong>${s.score}★</strong>`).join(' &bull; ') : '—';
             const pct = Math.round((Number(r.avg || 0) / 5) * 100);
             const emailKey = String(r.studentEmail || '').trim().toLowerCase();
             const stuPass = r.studentPassword || (emailKey && studentsMap[emailKey]?.password) || '—';
+            const maskedPass = stuPass === '—' ? '—' : '••••••••';
+            const isRevealed = !!state.revealedPasswords[r.id];
             const sessRef = sessionsMap.get(String(r.sessionId || ''));
             const presName = sanitizePresenterName(
               r.presenter || r.presenterName || sessRef?.presenter || getSubjectPresenter(deptId, r.semester, r.subject),
@@ -2170,7 +2322,10 @@
                 <td class="pr-3">${r.subject}</td>
                 <td class="pr-3 font-semibold text-charcoal">${r.studentName || 'Student'}</td>
                 <td class="pr-3 text-mutedText">${r.studentEmail || '—'}</td>
-                <td class="pr-3 font-mono text-burgundy font-semibold">${stuPass}</td>
+                <td class="pr-3 font-mono text-burgundy font-semibold">
+                  <span>${isRevealed ? stuPass : maskedPass}</span>
+                  ${stuPass !== '—' ? `<button type="button" onclick="toggleAdminPasswordReveal('${r.id}')" class="ml-1.5 text-[10px] underline text-mutedText hover:text-charcoal">${isRevealed ? 'Hide' : 'Show'}</button>` : ''}
+                </td>
                 <td class="pr-3 text-xs">${qText}</td>
                 <td class="pr-3 font-bold">${r.avg}★ (${pct}%)</td>
                 <td><button type="button" onclick="adminDeleteFeedback('${r.id}')" class="px-2.5 py-1 rounded-lg border border-burgundy/30 text-burgundy hover:bg-burgundy hover:text-white text-xs font-semibold">Delete</button></td>
@@ -2250,6 +2405,14 @@
       selectRole('Student');
       document.getElementById('auth-dept')?.addEventListener('change', syncAuthFormUI);
       document.getElementById('auth-email')?.addEventListener('input', syncAuthFormUI);
+
+      // Direct + delegated role button handler so Admin button works reliably on touch & desktop
+      document.querySelectorAll('.role-btn[data-role]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.preventDefault();
+          selectRole(btn.dataset.role);
+        });
+      });
 
       // Single clean delegated touch + click handler for both inline & modal stars
       let lastStarTouchAt = 0;
