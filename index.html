@@ -924,6 +924,22 @@ function isActivePresenterEmail(deptId, email) {
   const activeEmail = String(activeSess.email || activeSess.presenterEmail || '').trim().toLowerCase();
   return !!(activeEmail && activeEmail === e);
 }
+function hasStudentAlreadySubmitted(deptId, sessionOrAct, studentEmail) {
+  const email = String(studentEmail || '').trim().toLowerCase();
+  if (!sessionOrAct || !email) return false;
+  const feedbacks = pRead(pKey(deptId, 'feedbacks'), []).filter(f => f && (f.deptId || deptId) === deptId);
+  const sKey = sessionOrAct.sessionKey || buildSessionKey(deptId, sessionOrAct.semester, sessionOrAct.subject, sessionOrAct.presenter);
+  const sId = String(sessionOrAct.id || '');
+  return feedbacks.some(f => {
+    const fEmail = String(f.studentEmail || '').trim().toLowerCase();
+    if (fEmail !== email) return false;
+    if (f.sessionKey && sKey && f.sessionKey === sKey) return true;
+    if (f.sessionId && sId && String(f.sessionId) === sId) return true;
+    return sanitizePresenterName(f.presenter, '') === sanitizePresenterName(sessionOrAct.presenter, '') &&
+           String(f.subject || '').trim() === String(sessionOrAct.subject || '').trim() &&
+           Number(f.semester || 0) === Number(sessionOrAct.semester || 0);
+  });
+}
 function isPresenterOwnSession(deptId, sessionOrAct, user) {
   if (!sessionOrAct || !user) return false;
   const sessions = pRead(pKey(deptId, 'sessions'), []);
@@ -1379,7 +1395,18 @@ function isPresenterOwnSession(deptId, sessionOrAct, user) {
             }
           });
 
-          const merged = Array.from(map.values()).sort((a, b) => (Date.parse(b.createdAt || '') || 0) - (Date.parse(a.createdAt || '') || 0));
+          const seenStuSess = new Set();
+          const merged = Array.from(map.values())
+            .sort((a, b) => (Date.parse(a.createdAt || '') || 0) - (Date.parse(b.createdAt || '') || 0))
+            .filter(r => {
+              const e = String(r.studentEmail || '').trim().toLowerCase();
+              const sk = r.sessionKey || buildSessionKey(deptId, r.semester, r.subject, r.presenter);
+              const k = `${e}::${sk}`;
+              if (e && seenStuSess.has(k)) return false;
+              if (e) seenStuSess.add(k);
+              return true;
+            })
+            .sort((a, b) => (Date.parse(b.createdAt || '') || 0) - (Date.parse(a.createdAt || '') || 0));
           pWrite(pKey(deptId, 'feedbacks'), merged);
         }
 
@@ -1519,11 +1546,18 @@ function isPresenterOwnSession(deptId, sessionOrAct, user) {
       const timeStr = [act.date, act.start && act.end ? `${act.start} - ${act.end}` : act.start].filter(Boolean).join(' • ');
       document.getElementById('stu-meta-topic').textContent = [act.topic, timeStr].filter(Boolean).join(' • ') || '—';
 
-      const blocked = isPresenterOwnSession(act.deptId, act, state.user);
+      const isOwn = isPresenterOwnSession(act.deptId, act, state.user);
+      const alreadyDone = !isOwn && hasStudentAlreadySubmitted(act.deptId, act, state.user?.email);
+      const blocked = isOwn || alreadyDone;
       const warnEl = document.getElementById('stu-self-feedback-warning');
       const submitBtn = document.getElementById('stu-fb-submit-btn');
       const commentsEl = document.getElementById('stu-fb-comments');
-      warnEl?.classList.toggle('hidden', !blocked);
+      if (warnEl) {
+        warnEl.textContent = isOwn
+          ? 'You cannot submit feedback on your own live presentation.'
+          : 'You have already submitted feedback for this live presenter. Duplicate submissions are not allowed.';
+        warnEl.classList.toggle('hidden', !blocked);
+      }
       if (submitBtn) submitBtn.disabled = !!blocked;
       if (commentsEl) commentsEl.disabled = !!blocked;
 
@@ -1566,15 +1600,11 @@ function isPresenterOwnSession(deptId, sessionOrAct, user) {
       const rated = scores.filter(s => s.score >= 1);
       if (rated.length < questions.length) return showToast(`Please rate all ${questions.length} questions.`);
 
+      if (hasStudentAlreadySubmitted(deptId, act, state.user.email)) {
+        return showToast('You have already submitted feedback for this live presenter. Duplicate feedback is not allowed.');
+      }
       const existing = pRead(pKey(deptId, 'feedbacks'), []);
       const nowMs = Date.now();
-      const isDup = existing.some(r =>
-        (r.deptId || deptId) === deptId &&
-        String(r.studentEmail || '').toLowerCase() === state.user.email.toLowerCase() &&
-        (r.sessionKey || '') === (act.sessionKey || '') &&
-        Math.abs((Date.parse(r.createdAt || '') || 0) - nowMs) < 10000
-      );
-      if (isDup) return showToast('Duplicate submission blocked.');
 
       state.isSubmittingFeedback = true;
       const avg = Number((rated.reduce((sum, s) => sum + s.score, 0) / rated.length).toFixed(2));
@@ -1633,6 +1663,7 @@ function isPresenterOwnSession(deptId, sessionOrAct, user) {
       const act = state.activities.find(a => a.id === state.modalActivityId && a.active);
       if (!act || !state.user) return;
       if (isPresenterOwnSession(act.deptId, act, state.user)) return showToast('You cannot submit feedback on your own live presentation.');
+      if (hasStudentAlreadySubmitted(act.deptId, act, state.user.email)) return showToast('You have already submitted feedback for this live presenter. Duplicate feedback is not allowed.');
       const questions = pRead(pKey(act.deptId, 'questions'), DEFAULT_QUESTIONS);
       const scores = questions.map((q, idx) => ({ question: q, score: Number(state.questionScores[idx] || 0) }));
       if (scores.filter(s => s.score >= 1).length < questions.length) return showToast(`Please rate all ${questions.length} questions.`);
@@ -1706,19 +1737,74 @@ function renderPresenterAnonymousFeedback(activeSess, allDeptActs = []) {
   const questions = pRead(pKey(deptId, 'questions'), DEFAULT_QUESTIONS);
   document.getElementById('presenter-stats-bars').innerHTML = buildQuestionStatsBarsHtml(rows, questions);
   document.getElementById('presenter-feedback-list').innerHTML = rows.length
-    ? rows.map(r => `
-        <div class="p-3.5 rounded-xl bg-cream/70 border border-warmBorder flex items-center justify-between gap-3 text-xs sm:text-sm">
-          <div>
-            <span class="font-mono font-bold text-burgundy">${r.id}</span>
-            <span class="ml-2 font-semibold text-charcoal">${r.subject}</span>
-            ${r.comments ? `<p class="text-mutedText mt-0.5">"${r.comments}"</p>` : ''}
+    ? rows.map((r, i) => {
+        const qBreakdown = Array.isArray(r.scores)
+          ? r.scores.map(s => `<span class="inline-block px-2 py-0.5 rounded-md bg-white border border-warmBorder text-[11px] font-medium text-charcoal">${s.question}: <strong class="text-burgundy">${s.score}★</strong></span>`).join(' ')
+          : '';
+        return `
+        <div class="p-3.5 rounded-xl bg-cream/70 border border-warmBorder flex flex-col gap-2 text-xs sm:text-sm">
+          <div class="flex items-center justify-between gap-3">
+            <div>
+              <span class="font-mono font-bold text-burgundy">Response #${i + 1}</span>
+              <span class="ml-2 font-semibold text-charcoal">${r.subject}</span>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-white border border-warmBorder font-bold text-charcoal">${Number(r.avg || 0).toFixed(2)}★ (${Math.round((Number(r.avg || 0) / 5) * 100)}%)</span>
           </div>
-          <span class="px-3 py-1 rounded-full bg-white border border-warmBorder font-bold text-charcoal">${Math.round((Number(r.avg || 0) / 5) * 100)}%</span>
-        </div>`).join('')
+          ${qBreakdown ? `<div class="flex flex-wrap gap-1.5">${qBreakdown}</div>` : ''}
+          ${r.comments ? `<p class="text-mutedText text-xs mt-0.5">"${r.comments}"</p>` : ''}
+        </div>`;
+      }).join('')
     : '<p class="text-xs text-mutedText">No feedback has been received for this presentation yet.</p>';
 }
-    function downloadPresenterStats() { downloadAdminStatistics(); }
-    function downloadPresenterCsvReport() { downloadAdminCsvReport(); }
+    function downloadPresenterStats() {
+      const dept = DEPARTMENTS.find(d => d.id === state.user.deptId) || DEPARTMENTS[1];
+      const rows = getSelectedPresenterFeedbackRows();
+      const questions = pRead(pKey(dept.id, 'questions'), DEFAULT_QUESTIONS);
+      const lines = ['Course,Question,AvgRating,Percentage'].concat(
+        questions.map((q, idx) => {
+          const vals = rows.map(r => (Array.isArray(r.scores) ? Number((r.scores.find(s => s.question === q) || r.scores[idx] || {}).score || 0) : Number(r.avg || 0)));
+          const avg = vals.length ? (vals.reduce((a, b) => a + b, 0) / vals.length) : 0;
+          return `"${dept.id}","${q}",${avg.toFixed(2)},${Math.round((avg / 5) * 100)}%`;
+        })
+      );
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `${dept.id}_presenter_anonymous_stats.csv`; a.click();
+      showToast('Downloaded anonymous statistics CSV.');
+    }
+
+    function downloadPresenterCsvReport() {
+      const dept = DEPARTMENTS.find(d => d.id === state.user.deptId) || DEPARTMENTS[1];
+      const rows = getSelectedPresenterFeedbackRows();
+      const questions = pRead(pKey(dept.id, 'questions'), DEFAULT_QUESTIONS);
+      const header = ['UniqueID', 'Presenter', 'Semester', 'Subject', ...questions, 'Avg', 'OverallPercent', 'Comments'].join(',');
+      const lines = [header].concat(
+        rows.map(r => {
+          const qVals = questions.map((q, idx) => Array.isArray(r.scores) ? Number((r.scores.find(s => s.question === q) || r.scores[idx] || {}).score || 0) : '');
+          const pct = Math.round((Number(r.avg || 0) / 5) * 100) + '%';
+          return [r.id, r.presenter, r.semester, r.subject, ...qVals, r.avg, pct, r.comments || ''].map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',');
+        })
+      );
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `${dept.id}_presenter_anonymous_report.csv`; a.click();
+      showToast('Downloaded anonymous feedback CSV (no student name/email).');
+    }
+
+    function getSelectedPresenterFeedbackRows() {
+      const deptId = state.user.deptId;
+      const myEmail = String(state.user.email || '').trim().toLowerCase();
+      const myName = String(state.user.name || '').trim().toLowerCase();
+      const sessions = pRead(pKey(deptId, 'sessions'), []).filter(s =>
+        (s.deptId || deptId) === deptId &&
+        ((myEmail && String(s.email || '').trim().toLowerCase() === myEmail) ||
+         (myName && String(s.presenter || '').trim().toLowerCase() === myName))
+      );
+      const chosenId = document.getElementById('presenter-session-select')?.value;
+      const chosenSess = sessions.find(s => String(s.id) === String(chosenId)) || sessions.find(s => s.active) || sessions[0] || null;
+      if (!chosenSess) return [];
+      const feedbacks = pRead(pKey(deptId, 'feedbacks'), []).filter(f => (f.deptId || deptId) === deptId);
+      const sKey = chosenSess.sessionKey || buildSessionKey(deptId, chosenSess.semester, chosenSess.subject, chosenSess.presenter);
+      return feedbacks.filter(f => f.sessionKey ? f.sessionKey === sKey : String(f.sessionId) === String(chosenSess.id));
+    }
 
     function openCreateActivityModal() { const m = document.getElementById('modal-create-activity'); m.classList.remove('hidden'); m.classList.add('flex'); }
     function closeCreateActivityModal() { const m = document.getElementById('modal-create-activity'); m.classList.add('hidden'); m.classList.remove('flex'); }
