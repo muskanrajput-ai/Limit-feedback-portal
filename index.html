@@ -562,6 +562,10 @@
                   <div><span class="block text-[10px] font-bold uppercase tracking-wider text-mutedText">Topic / Time</span><strong id="stu-meta-topic" class="text-charcoal">—</strong></div>
                 </div>
 
+                <div id="stu-self-feedback-warning" class="hidden p-4 rounded-2xl bg-amber-50 border border-amber-300 text-amber-900 text-xs sm:text-sm font-semibold">
+                  You cannot submit feedback on your own live presentation.
+                </div>
+
                 <form id="stu-fb-form" onsubmit="handleInlineStudentFeedbackSubmit(event)" autocomplete="off" class="space-y-3.5">
                   <div id="stu-fb-questions-list" class="space-y-3"></div>
 
@@ -587,7 +591,6 @@
                   <div>
                     <p class="text-[11px] font-bold tracking-[0.16em] uppercase text-burgundy">Anonymous Responses</p>
                     <h3 class="font-serif text-xl text-charcoal">Received feedback</h3>
-<h3 class="font-serif text-xl text-charcoal">Received feedback</h3>
 <select id="presenter-session-select" onchange="onPresenterSessionSelect()" class="mt-2 px-3 py-1.5 rounded-xl border border-warmBorder bg-cream text-xs font-semibold text-charcoal"></select>
                   </div>
                   <div class="flex flex-wrap items-center gap-2">
@@ -912,6 +915,15 @@
     function getSubjectPresenter(deptId, semester, subject) {
       return getSubjectPresenterMap(deptId)[buildSessionKey(deptId, semester, subject)] || '';
     }
+function isActivePresenterEmail(deptId, email) {
+  const e = String(email || '').trim().toLowerCase();
+  if (!e) return false;
+  const sessions = pRead(pKey(deptId, 'sessions'), []);
+  const activeSess = sessions.find(s => s && s.active && (s.deptId || deptId) === deptId);
+  if (!activeSess) return false;
+  const activeEmail = String(activeSess.email || activeSess.presenterEmail || '').trim().toLowerCase();
+  return !!(activeEmail && activeEmail === e);
+}
 function isPresenterOwnSession(deptId, sessionOrAct, user) {
   if (!sessionOrAct || !user) return false;
   const sessions = pRead(pKey(deptId, 'sessions'), []);
@@ -1077,9 +1089,40 @@ function isPresenterOwnSession(deptId, sessionOrAct, user) {
         }
         if (passLabel) passLabel.textContent = isFirstTimeStudent ? 'Set Password (first time only)' : 'Password';
         document.getElementById('auth-submit-text').textContent = isFirstTimeStudent ? 'Set Password & Continue to Feedback' : 'Continue to Feedback';
+        const submitBtn = document.querySelector('#auth-form button[type="submit"]');
+        let presWarn = document.getElementById('auth-presenter-block-warning');
+        if (!presWarn) {
+          const emailEl = document.getElementById('auth-email');
+          if (emailEl && emailEl.parentNode) {
+            presWarn = document.createElement('p');
+            presWarn.id = 'auth-presenter-block-warning';
+            presWarn.className = 'hidden mt-2 text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-300 rounded-lg px-3 py-2';
+            presWarn.textContent = 'You are currently a Presenter, so you cannot submit feedback right now.';
+            emailEl.parentNode.appendChild(presWarn);
+          }
+        }
+        const blockedAsPresenter = isActivePresenterEmail(dept.id, enteredEmail);
+        if (presWarn) presWarn.classList.toggle('hidden', !blockedAsPresenter);
+        if (submitBtn) {
+          submitBtn.disabled = blockedAsPresenter;
+          submitBtn.classList.toggle('opacity-50', blockedAsPresenter);
+          submitBtn.classList.toggle('cursor-not-allowed', blockedAsPresenter);
+        }
       } else if (state.selectedRole === 'Presenter') {
+        document.getElementById('auth-presenter-block-warning')?.classList.add('hidden');
+        const submitBtn = document.querySelector('#auth-form button[type="submit"]');
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+        }
         document.getElementById('auth-submit-text').textContent = 'Verify OTP & Enter';
       } else {
+        document.getElementById('auth-presenter-block-warning')?.classList.add('hidden');
+        const submitBtn = document.querySelector('#auth-form button[type="submit"]');
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+        }
         if (passLabel) passLabel.textContent = `${dept.name} Admin Passcode`;
         document.getElementById('auth-submit-text').textContent = `Login as ${dept.name} Admin`;
       }
@@ -1182,6 +1225,9 @@ function isPresenterOwnSession(deptId, sessionOrAct, user) {
         const stuName = (document.getElementById('auth-stu-name')?.value || '').trim();
         const confirm = document.getElementById('auth-password-confirm')?.value || '';
         if (!email) return showToast('Please enter your email address.');
+        if (isActivePresenterEmail(deptId, email)) {
+          return showToast('You are currently a Presenter, so you cannot register or submit feedback with this email.');
+        }
         if (students[email]) {
           const existing = students[email];
           if (!pass) return showToast('Please enter your password.');
@@ -1231,7 +1277,7 @@ function isPresenterOwnSession(deptId, sessionOrAct, user) {
         });
         return {
           id: s.id, sessionKey: sKey, title: `${subj} — ${pres}`,
-          presenter: pres, subject: subj, semester: sem, type: s.type || 'Presentation',
+          presenter: pres, email: String(s.email || s.presenterEmail || '').trim().toLowerCase(), subject: subj, semester: sem, type: s.type || 'Presentation',
           topic: s.topic || '', date: s.date || '', start: s.start || '', end: s.end || '',
           deptId, active: !!s.active, responses: matchingFb
         };
@@ -1436,6 +1482,7 @@ function isPresenterOwnSession(deptId, sessionOrAct, user) {
       }
 
       const questions = pRead(pKey(deptId, 'questions'), DEFAULT_QUESTIONS);
+      const isOwnLive = isStudent && activeSess && isPresenterOwnSession(deptId, activeSess, state.user);
       container.innerHTML = visibleActs.map(act => `
         <div class="bg-white border border-warmBorder rounded-2xl p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div class="space-y-1.5">
@@ -1450,7 +1497,9 @@ function isPresenterOwnSession(deptId, sessionOrAct, user) {
           </div>
           <div class="shrink-0">
             ${isStudent
-              ? `<button type="button" onclick="openQuestionsFeedbackModal('${act.id}')" class="px-4 py-2.5 rounded-xl bg-burgundy hover:bg-burgundy-hover text-white text-xs font-semibold">Rate Questions (${questions.length}) →</button>`
+              ? (isOwnLive
+                  ? `<span class="px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-xs font-semibold">Self-feedback blocked</span>`
+                  : `<button type="button" onclick="openQuestionsFeedbackModal('${act.id}')" class="px-4 py-2.5 rounded-xl bg-burgundy hover:bg-burgundy-hover text-white text-xs font-semibold">Rate Questions (${questions.length}) →</button>`)
               : `<span class="px-3 py-1.5 rounded-xl bg-cream border border-warmBorder text-xs font-semibold text-mutedText">Live Session</span>`}
           </div>
         </div>`).join('');
@@ -1470,13 +1519,21 @@ function isPresenterOwnSession(deptId, sessionOrAct, user) {
       const timeStr = [act.date, act.start && act.end ? `${act.start} - ${act.end}` : act.start].filter(Boolean).join(' • ');
       document.getElementById('stu-meta-topic').textContent = [act.topic, timeStr].filter(Boolean).join(' • ') || '—';
 
+      const blocked = isPresenterOwnSession(act.deptId, act, state.user);
+      const warnEl = document.getElementById('stu-self-feedback-warning');
+      const submitBtn = document.getElementById('stu-fb-submit-btn');
+      const commentsEl = document.getElementById('stu-fb-comments');
+      warnEl?.classList.toggle('hidden', !blocked);
+      if (submitBtn) submitBtn.disabled = !!blocked;
+      if (commentsEl) commentsEl.disabled = !!blocked;
+
       state.activeSessionId = act.id;
       document.getElementById('stu-fb-questions-list').innerHTML = questions.map((q, idx) => {
         const current = state.questionScores[idx] || 0;
         const badgeText = current >= 1 ? `${current} / 5 ★` : 'Not rated';
         const stars = [1, 2, 3, 4, 5].map(n => `
-          <button type="button" data-q-idx="${idx}" data-star-val="${n}"
-            class="star-btn stu-star-btn w-10 h-10 sm:w-9 sm:h-9 rounded-xl border text-base font-bold transition-all ${n <= current ? 'bg-amber-50 border-amber-400 text-amber-500' : 'bg-white border-warmBorder text-[#C9BEB2]'}">★</button>
+          <button type="button" ${blocked ? 'disabled' : ''} data-q-idx="${idx}" data-star-val="${n}"
+            class="star-btn stu-star-btn w-10 h-10 sm:w-9 sm:h-9 rounded-xl border text-base font-bold transition-all ${n <= current ? 'bg-amber-50 border-amber-400 text-amber-500' : 'bg-white border-warmBorder text-[#C9BEB2]'} ${blocked ? 'opacity-50 cursor-not-allowed' : ''}">★</button>
         `).join('');
         return `
           <div class="p-4 rounded-2xl bg-cream/60 border border-warmBorder space-y-2.5">
@@ -1490,9 +1547,10 @@ function isPresenterOwnSession(deptId, sessionOrAct, user) {
     }
 
     function setInlineQuestionScore(idx, score) {
-      state.questionScores[idx] = Number(score) || 0;
       const act = state.activities.find(a => a.active);
-      if (act) renderInlineStudentFeedback(act, pRead(pKey(act.deptId, 'questions'), DEFAULT_QUESTIONS));
+      if (!act || isPresenterOwnSession(act.deptId, act, state.user)) return showToast('You cannot give feedback on your own live presentation.');
+      state.questionScores[idx] = Number(score) || 0;
+      renderInlineStudentFeedback(act, pRead(pKey(act.deptId, 'questions'), DEFAULT_QUESTIONS));
     }
 
     async function handleInlineStudentFeedbackSubmit(e) {
@@ -1501,6 +1559,7 @@ function isPresenterOwnSession(deptId, sessionOrAct, user) {
       const deptId = state.user.deptId;
       const act = state.activities.find(a => a.active);
       if (!act) return showToast('No active session available.');
+      if (isPresenterOwnSession(deptId, act, state.user)) return showToast('You cannot submit feedback on your own live presentation.');
 
       const questions = pRead(pKey(deptId, 'questions'), DEFAULT_QUESTIONS);
       const scores = questions.map((q, idx) => ({ question: q, score: Number(state.questionScores[idx] || 0) }));
@@ -1545,6 +1604,7 @@ function isPresenterOwnSession(deptId, sessionOrAct, user) {
     function openQuestionsFeedbackModal(actId) {
       const act = state.activities.find(a => a.id === actId && a.active);
       if (!act) return;
+      if (isPresenterOwnSession(act.deptId, act, state.user)) return showToast('You cannot give feedback on your own live presentation.');
       state.modalActivityId = act.id;
       const questions = pRead(pKey(act.deptId, 'questions'), DEFAULT_QUESTIONS);
       document.getElementById('qfb-meta').textContent = `${act.deptId} • ${semText(act.semester)}`;
@@ -1572,6 +1632,7 @@ function isPresenterOwnSession(deptId, sessionOrAct, user) {
       e.preventDefault();
       const act = state.activities.find(a => a.id === state.modalActivityId && a.active);
       if (!act || !state.user) return;
+      if (isPresenterOwnSession(act.deptId, act, state.user)) return showToast('You cannot submit feedback on your own live presentation.');
       const questions = pRead(pKey(act.deptId, 'questions'), DEFAULT_QUESTIONS);
       const scores = questions.map((q, idx) => ({ question: q, score: Number(state.questionScores[idx] || 0) }));
       if (scores.filter(s => s.score >= 1).length < questions.length) return showToast(`Please rate all ${questions.length} questions.`);
@@ -1654,7 +1715,7 @@ function renderPresenterAnonymousFeedback(activeSess, allDeptActs = []) {
           </div>
           <span class="px-3 py-1 rounded-full bg-white border border-warmBorder font-bold text-charcoal">${Math.round((Number(r.avg || 0) / 5) * 100)}%</span>
         </div>`).join('')
-    : '<p class="text-xs text-mutedText">Is presentation ke liye abhi koi feedback nahi aaya hai.</p>';
+    : '<p class="text-xs text-mutedText">No feedback has been received for this presentation yet.</p>';
 }
     function downloadPresenterStats() { downloadAdminStatistics(); }
     function downloadPresenterCsvReport() { downloadAdminCsvReport(); }
@@ -1992,6 +2053,7 @@ function onAdminSubjectChange() {
 
     function renderAdminFeedbackTable() {
       const deptId = state.user.deptId;
+      const students = pRead(pKey(deptId, 'students'), {});
       const sessions = pRead(pKey(deptId, 'sessions'), []);
       const activeSess = sessions.find(s => s.active) || null;
       const allRows = pRead(pKey(deptId, 'feedbacks'), []).filter(r => (r.deptId || deptId) === deptId);
@@ -2013,9 +2075,7 @@ function onAdminSubjectChange() {
             const qText = Array.isArray(r.scores) ? r.scores.map(s => `${s.question}: <strong>${s.score}★</strong>`).join(' &bull; ') : '—';
             const pct = Math.round((Number(r.avg || 0) / 5) * 100);
             const presName = sanitizePresenterName(r.presenter || r.presenterName, 'Presenter');
-const presName = sanitizePresenterName(r.presenter || r.presenterName, 'Presenter');
-const stuPass = (students[String(r.studentEmail || '').toLowerCase()] || {}).password || '—';
-return `
+            const stuPass = (students[String(r.studentEmail || '').toLowerCase()] || {}).password || '—';
             return `
               <tr class="border-b border-warmBorder/60">
                 <td class="py-2 pr-3 font-mono">${r.id}</td>
@@ -2030,7 +2090,7 @@ return `
                 <td><button type="button" onclick="adminDeleteFeedback('${r.id}')" class="px-2.5 py-1 rounded-lg border border-burgundy/30 text-burgundy hover:bg-burgundy hover:text-white text-xs font-semibold">Delete</button></td>
               </tr>`;
           }).join('')
-        : '<tr><td colspan="9" class="py-3 text-mutedText">No live feedback for the current presenter.</td></tr>';
+        : '<tr><td colspan="10" class="py-3 text-mutedText">No live feedback for the current presenter.</td></tr>';
     }
 
     function adminDeleteFeedback(feedbackId) {
