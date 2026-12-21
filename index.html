@@ -1338,26 +1338,47 @@ function isPresenterOwnSession(deptId, sessionOrAct, user) {
         const removedSessionIds = new Set(pRead(pKey(deptId, 'removedSessionIds'), []).map(String));
 
         const prevActive = pRead(pKey(deptId, 'sessions'), []).find(s => s && s.active);
-        let normalized = (remoteList.length ? remoteList : (remoteSess ? [remoteSess] : []))
-          .filter(s => s && !removedSessionIds.has(String(s.id || '')))
-          .map(s => {
-            const sem = Number(s.semester || ((deptId === 'BBA' || deptId === 'BCA') ? 6 : 1));
-            const subj = s.subject || 'General';
-            const pres = sanitizePresenterName(s.presenter || s.presenterName, 'Presenter');
-            const sKey = s.sessionKey || buildSessionKey(deptId, sem, subj, pres);
-            if (pres) setSubjectPresenter(deptId, sem, subj, pres);
-            return {
-              id: s.id || ('SESS-' + Date.now()), deptId, sessionKey: sKey,
-              type: s.type || s.sessionType || 'Presentation', presenter: pres,
-              email: s.email || s.presenterEmail || '', semester: sem, subject: subj,
-              topic: s.topic || '', date: s.date || '', start: s.start || s.startTime || '', end: s.end || s.endTime || '',
-              active: !!s.active
-            };
-          });
+        const localSessions = pRead(pKey(deptId, 'sessions'), []).filter(s => s && !removedSessionIds.has(String(s.id || '')));
+        const sessMap = new Map();
+        localSessions.forEach(s => {
+          const sem = Number(s.semester || ((deptId === 'BBA' || deptId === 'BCA') ? 6 : 1));
+          const subj = s.subject || 'General';
+          const pres = sanitizePresenterName(s.presenter || s.presenterName, 'Presenter');
+          const sKey = s.sessionKey || buildSessionKey(deptId, sem, subj, pres);
+          sessMap.set(String(s.id), { ...s, deptId, sessionKey: sKey, presenter: pres, semester: sem, subject: subj });
+        });
 
-        const activeId = remoteSess && !removedSessionIds.has(String(remoteSess.id || ''))
-          ? (normalized.find(s => String(s.id) === String(remoteSess.id))?.id || normalized.find(s => s.sessionKey === (remoteSess.sessionKey || buildSessionKey(deptId, Number(remoteSess.semester || 6), remoteSess.subject || 'General', sanitizePresenterName(remoteSess.presenter || remoteSess.presenterName, 'Presenter'))))?.id || null)
-          : null;
+        const remoteSessions = (remoteList.length ? remoteList : (remoteSess ? [remoteSess] : []))
+          .filter(s => s && !removedSessionIds.has(String(s.id || '')));
+        remoteSessions.forEach(s => {
+          const sem = Number(s.semester || ((deptId === 'BBA' || deptId === 'BCA') ? 6 : 1));
+          const subj = s.subject || 'General';
+          const pres = sanitizePresenterName(s.presenter || s.presenterName, 'Presenter');
+          const sKey = s.sessionKey || buildSessionKey(deptId, sem, subj, pres);
+          if (pres) setSubjectPresenter(deptId, sem, subj, pres);
+          const id = String(s.id || ('SESS-' + Date.now()));
+          const existing = sessMap.get(id) || {};
+          sessMap.set(id, {
+            ...existing,
+            id, deptId, sessionKey: sKey,
+            type: s.type || s.sessionType || existing.type || 'Presentation',
+            presenter: pres || existing.presenter || 'Presenter',
+            email: s.email || s.presenterEmail || existing.email || '',
+            semester: sem, subject: subj,
+            topic: s.topic || existing.topic || '',
+            date: s.date || existing.date || '',
+            start: s.start || s.startTime || existing.start || '',
+            end: s.end || s.endTime || existing.end || '',
+            active: !!s.active
+          });
+        });
+
+        let normalized = Array.from(sessMap.values());
+        const activeRemote = remoteSess && !removedSessionIds.has(String(remoteSess.id || '')) ? remoteSess : null;
+        const activeLocal = localSessions.find(s => s.active) || null;
+        const activeId = activeRemote
+          ? (normalized.find(s => String(s.id) === String(activeRemote.id))?.id || activeLocal?.id || null)
+          : (activeLocal?.id || null);
         normalized = enforceSingleActiveSession_(normalized, activeId);
         pWrite(pKey(deptId, 'sessions'), normalized);
 
@@ -1882,7 +1903,7 @@ function onAdminSubjectChange() {
   const subj = document.getElementById('adm-cfg-subject')?.value || '';
   const mapped = getSubjectPresenter(deptId, sem, subj);
   const presInput = document.getElementById('adm-cfg-presenter');
-  if (presInput && mapped && !presInput.matches(':focus')) {
+  if (presInput && mapped && !presInput.matches(':focus') && !presInput.value.trim()) {
     presInput.value = mapped;
   }
   renderAdminSessionsList();
@@ -1943,6 +1964,7 @@ function onAdminSubjectChange() {
       pWrite(pKey(deptId, 'sessions'), list);
       broadcastDeptUpdate(deptId, 'session_saved');
       renderAdminConsole();
+      clearAdminSessionForm();
       await postAppsScriptPayload({ action: 'save_session', course: deptId, session: list.find(s => s.active) || null, sessionsList: list });
       showToast(activate ? `${presenter} is now LIVE for ${subject}.` : `${presenter} added (Inactive).`);
     }
@@ -1957,12 +1979,18 @@ function onAdminSubjectChange() {
       showToast(`Live session ended for ${deptId}.`);
     }
 
+    function clearAdminSessionForm() {
+      const ids = ['adm-cfg-presenter', 'adm-cfg-email', 'adm-cfg-topic', 'adm-cfg-date', 'adm-cfg-start', 'adm-cfg-end', 'adm-new-subject'];
+      ids.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+    }
     function renderAdminSessionsList() {
       const deptId = state.user.deptId;
       const sem = Number(document.getElementById('adm-cfg-sem')?.value || 6);
       const selectedSubj = document.getElementById('adm-cfg-subject')?.value || '';
-      const allList = enforceSingleActiveSession_(pRead(pKey(deptId, 'sessions'), []).filter(s => (s.deptId || deptId) === deptId));
-      const filteredList = allList.filter(s => s.active || (Number(s.semester) === sem && (!selectedSubj || s.subject === selectedSubj)));
+      const filteredList = enforceSingleActiveSession_(pRead(pKey(deptId, 'sessions'), []).filter(s => (s.deptId || deptId) === deptId));
       const feedbacks = pRead(pKey(deptId, 'feedbacks'), []).filter(f => (f.deptId || deptId) === deptId);
       const listEl = document.getElementById('adm-sessions-list');
 
@@ -2050,7 +2078,7 @@ function onAdminSubjectChange() {
             return `
               <div class="p-3.5 rounded-xl border ${selected ? 'border-burgundy bg-burgundy-tint/60' : 'border-warmBorder bg-cream/60 hover:bg-cream'} flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs sm:text-sm">
                 <div class="flex items-center gap-3">
-                  <span class="w-8 h-8 rounded-lg bg-burgundy text-white font-bold flex items-center justify-center text-xs shrink-0">#${idx + 1}</span>
+                  <span class="px-2.5 h-8 rounded-lg ${idx === 0 ? 'bg-amber-500 text-white' : idx === 1 ? 'bg-slate-600 text-white' : idx === 2 ? 'bg-amber-800 text-white' : 'bg-burgundy text-white'} font-bold flex items-center justify-center text-xs shrink-0">${idx === 0 ? '1st' : idx === 1 ? '2nd' : idx === 2 ? '3rd' : '#' + (idx + 1)}</span>
                   <div>
                     <strong>${s.presenter}</strong> <span class="text-mutedText">&bull; ${s.subject} (${semText(s.semester)})</span>
                     <div class="text-[11px] text-mutedText">${item.count} submission(s) &bull; Avg ${item.avg.toFixed(2)}★ &bull; ${item.pct}%</div>
