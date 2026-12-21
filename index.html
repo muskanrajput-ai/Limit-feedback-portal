@@ -124,7 +124,7 @@
           <span class="block text-[13px] sm:text-lg font-extrabold text-burgundy tracking-tight">Laureate Institute of Management &amp; Information Technology</span>
           <div class="flex items-center gap-2 flex-wrap mt-0.5">
             <span class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-burgundy-tint text-burgundy border border-burgundy/15">LIMIT Feedback Portal</span>
-            <span id="nav-dept-pill" class="hidden inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-burgundy text-white"></span>
+            <span id="nav-dept-pill" class="hidden"></span>
           </div>
         </div>
       </button>
@@ -507,7 +507,7 @@
                 </p>
               </div>
               <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-white border border-warmBorder text-xs font-semibold text-mutedText shrink-0 w-fit shadow-sm">
-                <span>20 Dec 2026</span>
+                <span>21 Dec 2026</span>
               </div>
             </div>
 
@@ -591,7 +591,7 @@
                   <div>
                     <p class="text-[11px] font-bold tracking-[0.16em] uppercase text-burgundy">Anonymous Responses</p>
                     <h3 class="font-serif text-xl text-charcoal">Received feedback</h3>
-<select id="presenter-session-select" onchange="onPresenterSessionSelect()" class="mt-2 px-3 py-1.5 rounded-xl border border-warmBorder bg-cream text-xs font-semibold text-charcoal"></select>
+                    <select id="presenter-session-select" onchange="onPresenterSessionSelect()" class="mt-2 px-3 py-1.5 rounded-xl border border-warmBorder bg-cream text-xs font-semibold text-charcoal"></select>
                   </div>
                   <div class="flex flex-wrap items-center gap-2">
                     <button type="button" onclick="downloadPresenterStats()" class="px-3 py-1.5 rounded-xl border border-warmBorder bg-cream hover:bg-[#EFEAE2] text-xs font-semibold text-charcoal">Download Statistics</button>
@@ -649,7 +649,30 @@
                   <button type="button" onclick="adminSaveSession(false)" class="px-4 py-2 rounded-xl border border-warmBorder bg-white hover:bg-cream text-xs sm:text-sm font-semibold text-charcoal">Add to List (Inactive)</button>
                   <button type="button" onclick="adminDeactivateSession()" class="px-4 py-2 rounded-xl border border-burgundy/30 text-burgundy bg-burgundy-tint hover:bg-burgundy hover:text-white text-xs sm:text-sm font-semibold">End Live Session</button>
                 </div>
-                <div id="adm-sessions-list" class="space-y-2 pt-2"></div>
+
+                <!-- IMPORTANT: Dual Dropdown Filter directly under "End Live Session" -->
+                <div class="pt-4 border-t border-warmBorder space-y-3">
+                  <div class="p-3.5 rounded-2xl bg-cream/80 border border-warmBorder space-y-2.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <p class="text-xs font-bold text-charcoal">
+                        View Presenters for Subject: <span id="adm-sessions-subject-label" class="text-burgundy">Web Technologies</span>
+                      </p>
+                      <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-white border border-warmBorder text-mutedText">Only selected subject shown</span>
+                    </div>
+                    <div class="flex flex-col sm:flex-row sm:items-center gap-2.5 pt-1">
+                      <select id="adm-sessions-sem-select" onchange="onFilterSemesterChange(this.value)"
+                        class="w-full sm:w-48 px-3.5 py-2 rounded-xl border border-burgundy/40 bg-white text-xs sm:text-sm font-semibold text-charcoal focus:outline-none focus:border-burgundy shadow-sm">
+                      </select>
+                      <select id="adm-sessions-subject-select" onchange="selectAdminSubjectTab(this.value)"
+                        class="w-full sm:w-60 px-3.5 py-2 rounded-xl border border-burgundy/40 bg-white text-xs sm:text-sm font-semibold text-charcoal focus:outline-none focus:border-burgundy shadow-sm">
+                      </select>
+                      <input id="adm-presenter-search" type="text" oninput="renderAdminSessionsList()" autocomplete="off"
+                        placeholder="Search presenter name..."
+                        class="w-full sm:w-64 px-3.5 py-2 rounded-xl border border-warmBorder bg-white text-xs sm:text-sm text-charcoal focus:outline-none focus:border-burgundy" />
+                    </div>
+                  </div>
+                  <div id="adm-sessions-list" class="space-y-2 pt-1"></div>
+                </div>
               </div>
 
               <div class="bg-white border border-warmBorder rounded-2xl p-6 shadow-sm space-y-3">
@@ -663,11 +686,14 @@
               <div class="bg-white border border-warmBorder rounded-2xl p-6 shadow-sm space-y-4">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <p class="text-[11px] font-bold tracking-[0.16em] uppercase text-burgundy">Leaderboard</p>
-                    <h3 class="font-bold text-base text-charcoal">Presenter Rank System (Auto Ranked)</h3>
+                    <p class="text-[11px] font-bold tracking-[0.16em] uppercase text-burgundy">Leaderboard &bull; Subject-wise Ranking</p>
+                    <h3 class="font-bold text-base text-charcoal">
+                      Presenter Rank System — <span id="adm-rank-subject-badge" class="inline-block px-2.5 py-0.5 rounded-full bg-burgundy-tint text-burgundy text-xs font-bold">Web Technologies</span>
+                    </h3>
                   </div>
                   <span class="text-xs text-mutedText">Click View Statistics for 5-question graph &amp; Download CSV</span>
                 </div>
+                <div id="adm-rank-subject-tabs" class="flex flex-wrap gap-1.5 pb-1"></div>
                 <div id="adm-rank-list" class="space-y-2"></div>
                 <div id="adm-rank-detail" class="hidden p-4 rounded-2xl bg-cream border border-warmBorder space-y-3">
                   <div class="flex flex-wrap items-center justify-between gap-2">
@@ -702,7 +728,7 @@
                         <th class="pr-3">Subject</th>
                         <th class="pr-3">Feedbacker Name</th>
                         <th class="pr-3">Feedbacker Email</th>
-<th class="pr-3">Student Password</th>
+                        <th class="pr-3">Student Password</th>
                         <th class="pr-3">All Questions Detail</th>
                         <th class="pr-3">Overall / Avg</th>
                         <th>Action</th>
@@ -915,49 +941,62 @@
     function getSubjectPresenter(deptId, semester, subject) {
       return getSubjectPresenterMap(deptId)[buildSessionKey(deptId, semester, subject)] || '';
     }
-function isActivePresenterEmail(deptId, email) {
-  const e = String(email || '').trim().toLowerCase();
-  if (!e) return false;
-  const sessions = pRead(pKey(deptId, 'sessions'), []);
-  const activeSess = sessions.find(s => s && s.active && (s.deptId || deptId) === deptId);
-  if (!activeSess) return false;
-  const activeEmail = String(activeSess.email || activeSess.presenterEmail || '').trim().toLowerCase();
-  return !!(activeEmail && activeEmail === e);
-}
-function hasStudentAlreadySubmitted(deptId, sessionOrAct, studentEmail) {
-  const email = String(studentEmail || '').trim().toLowerCase();
-  if (!sessionOrAct || !email) return false;
-  const feedbacks = pRead(pKey(deptId, 'feedbacks'), []).filter(f => f && (f.deptId || deptId) === deptId);
-  const sKey = sessionOrAct.sessionKey || buildSessionKey(deptId, sessionOrAct.semester, sessionOrAct.subject, sessionOrAct.presenter);
-  const sId = String(sessionOrAct.id || '');
-  return feedbacks.some(f => {
-    const fEmail = String(f.studentEmail || '').trim().toLowerCase();
-    if (fEmail !== email) return false;
-    if (f.sessionKey && sKey && f.sessionKey === sKey) return true;
-    if (f.sessionId && sId && String(f.sessionId) === sId) return true;
-    return sanitizePresenterName(f.presenter, '') === sanitizePresenterName(sessionOrAct.presenter, '') &&
-           String(f.subject || '').trim() === String(sessionOrAct.subject || '').trim() &&
-           Number(f.semester || 0) === Number(sessionOrAct.semester || 0);
-  });
-}
-function isPresenterOwnSession(deptId, sessionOrAct, user) {
-  if (!sessionOrAct || !user) return false;
-  const sessions = pRead(pKey(deptId, 'sessions'), []);
-  const fullSess = sessions.find(s => String(s.id) === String(sessionOrAct.id)) || sessionOrAct;
-  const sessEmail = String(fullSess.email || '').trim().toLowerCase();
-  const userEmail = String(user.email || '').trim().toLowerCase();
-  return !!(sessEmail && userEmail && sessEmail === userEmail);
-}
+
+    function isActivePresenterEmail(deptId, email) {
+      const e = String(email || '').trim().toLowerCase();
+      if (!e) return false;
+      const sessions = pRead(pKey(deptId, 'sessions'), []);
+      const activeSess = sessions.find(s => s && s.active && (s.deptId || deptId) === deptId);
+      if (!activeSess) return false;
+      const activeEmail = String(activeSess.email || activeSess.presenterEmail || '').trim().toLowerCase();
+      return !!(activeEmail && activeEmail === e);
+    }
+
+    function hasStudentAlreadySubmitted(deptId, sessionOrAct, studentEmail) {
+      const email = String(studentEmail || '').trim().toLowerCase();
+      if (!sessionOrAct || !email) return false;
+      const feedbacks = pRead(pKey(deptId, 'feedbacks'), []).filter(f => f && (f.deptId || deptId) === deptId);
+      const sKey = sessionOrAct.sessionKey || buildSessionKey(deptId, sessionOrAct.semester, sessionOrAct.subject, sessionOrAct.presenter);
+      const sId = String(sessionOrAct.id || '');
+      return feedbacks.some(f => {
+        const fEmail = String(f.studentEmail || '').trim().toLowerCase();
+        if (fEmail !== email) return false;
+        if (f.sessionKey && sKey && f.sessionKey === sKey) return true;
+        if (f.sessionId && sId && String(f.sessionId) === sId) return true;
+        return sanitizePresenterName(f.presenter, '') === sanitizePresenterName(sessionOrAct.presenter, '') &&
+               String(f.subject || '').trim() === String(sessionOrAct.subject || '').trim() &&
+               Number(f.semester || 0) === Number(sessionOrAct.semester || 0);
+      });
+    }
+
+    function isPresenterOwnSession(deptId, sessionOrAct, user) {
+      if (!sessionOrAct || !user) return false;
+      const sessions = pRead(pKey(deptId, 'sessions'), []);
+      const fullSess = sessions.find(s => String(s.id) === String(sessionOrAct.id)) || sessionOrAct;
+      const sessEmail = String(fullSess.email || '').trim().toLowerCase();
+      const userEmail = String(user.email || '').trim().toLowerCase();
+      return !!(sessEmail && userEmail && sessEmail === userEmail);
+    }
+
     function seedInitialDemoData() {
       const bcaSessionsKey = pKey('BCA', 'sessions');
       if (!localStorage.getItem(bcaSessionsKey)) {
-        pWrite(bcaSessionsKey, [{
-          id: 'SESS-BCA-6-RIYA', deptId: 'BCA',
-          sessionKey: buildSessionKey('BCA', 6, 'Web Technologies', 'Riya'),
-          type: 'Presentation', presenter: 'Riya', email: 'riya@limit.edu',
-          semester: 6, subject: 'Web Technologies', topic: 'CRC Hall',
-          date: '2026-12-20', start: '17:00', end: '18:00', active: true
-        }]);
+        pWrite(bcaSessionsKey, [
+          {
+            id: 'SESS-BCA-6-RIYA', deptId: 'BCA',
+            sessionKey: buildSessionKey('BCA', 6, 'Web Technologies', 'Riya'),
+            type: 'Presentation', presenter: 'Riya', email: 'riya@limit.edu',
+            semester: 6, subject: 'Web Technologies', topic: 'CRC Hall',
+            date: '2026-12-21', start: '17:00', end: '18:00', active: true
+          },
+          {
+            id: 'SESS-BCA-6-AMAN', deptId: 'BCA',
+            sessionKey: buildSessionKey('BCA', 6, 'Cloud Computing', 'Aman'),
+            type: 'Seminar', presenter: 'Aman', email: 'aman@limit.edu',
+            semester: 6, subject: 'Cloud Computing', topic: 'Room 204',
+            date: '2026-12-21', start: '11:00', end: '12:00', active: false
+          }
+        ]);
       }
 
       DEPARTMENTS.forEach(d => {
@@ -1060,8 +1099,8 @@ function isPresenterOwnSession(deptId, sessionOrAct, user) {
       const navPill = document.getElementById('nav-dept-pill');
       const dept = DEPARTMENTS.find(d => d.id === state.selectedDeptId) || DEPARTMENTS[0];
       if (navPill) {
-        if (state.deptLocked || state.user) { navPill.textContent = dept.name; navPill.classList.remove('hidden'); }
-        else navPill.classList.add('hidden');
+        navPill.classList.add('hidden');
+        navPill.textContent = '';
       }
       if (selectEl && lockedRow && lockedText) {
         if (state.deptLocked) {
@@ -1213,9 +1252,11 @@ function isPresenterOwnSession(deptId, sessionOrAct, user) {
       const deptId = document.getElementById('auth-dept').value;
       if (!email) return showToast('Enter presenter email first.');
       const code = String(Math.floor(100000 + Math.random() * 900000));
-      sessionStorage.setItem('limit_presenter_otp', JSON.stringify({ email, code, expires: Date.now() + 120000 }));
+      const otpPayload = { email, code, expires: Date.now() + 15 * 60 * 1000 };
+      sessionStorage.setItem('limit_presenter_otp', JSON.stringify(otpPayload));
+      try { localStorage.setItem('limit_presenter_otp_' + email, JSON.stringify(otpPayload)); } catch (_) {}
       try { await fetch(`${APPS_SCRIPT_URL}?action=send_otp&email=${encodeURIComponent(email)}&otp=${encodeURIComponent(code)}&course=${encodeURIComponent(deptId)}`, { mode: 'no-cors' }); } catch (_) {}
-      showToast(`OTP sent to ${email} (valid 2 mins).`);
+      showToast(`OTP sent to ${email}: ${code} (valid 15 mins).`);
     }
 
     function handleAuthSubmit(e) {
@@ -1230,8 +1271,14 @@ function isPresenterOwnSession(deptId, sessionOrAct, user) {
         state.user = { name: 'Admin', email: email || `admin@${dept.id.toLowerCase()}.edu`, role: 'Admin', deptId };
       } else if (state.selectedRole === 'Presenter') {
         const otpVal = (document.getElementById('auth-otp-input')?.value || '').trim();
-        const savedOtp = JSON.parse(sessionStorage.getItem('limit_presenter_otp') || 'null');
-        if (!savedOtp || Date.now() > savedOtp.expires || otpVal !== savedOtp.code) return showToast('Send / Get OTP first and enter the 6-digit code.');
+        let savedOtp = JSON.parse(sessionStorage.getItem('limit_presenter_otp') || 'null');
+        if (!savedOtp) {
+          try { savedOtp = JSON.parse(localStorage.getItem('limit_presenter_otp_' + email) || 'null'); } catch (_) {}
+        }
+        const emailMatch = savedOtp && (!savedOtp.email || savedOtp.email.toLowerCase() === email);
+        if (!savedOtp || !emailMatch || Date.now() > savedOtp.expires || otpVal !== savedOtp.code) {
+          return showToast('Send / Get OTP first and enter the 6-digit code.');
+        }
         const sessions = pRead(pKey(deptId, 'sessions'), []);
         const matchedSession = sessions.find(s => String(s.email || '').trim().toLowerCase() === email);
         state.user = { name: matchedSession?.presenter || email.split('@')[0] || 'Presenter', email, role: 'Presenter', deptId, verifiedOtp: true };
@@ -1373,7 +1420,13 @@ function isPresenterOwnSession(deptId, sessionOrAct, user) {
           });
         });
 
-        let normalized = Array.from(sessMap.values());
+        const dedupSessMap = new Map();
+        Array.from(sessMap.values()).forEach(s => {
+          const k = `${String(s.presenter || '').trim().toLowerCase()}::${String(s.subject || '').trim().toLowerCase()}::${Number(s.semester || 0)}`;
+          const prev = dedupSessMap.get(k);
+          if (!prev || s.active) dedupSessMap.set(k, s);
+        });
+        let normalized = Array.from(dedupSessMap.values());
         const activeRemote = remoteSess && !removedSessionIds.has(String(remoteSess.id || '')) ? remoteSess : null;
         const activeLocal = localSessions.find(s => s.active) || null;
         const activeId = activeRemote
@@ -1434,7 +1487,7 @@ function isPresenterOwnSession(deptId, sessionOrAct, user) {
         hydrateDeptActivities(deptId);
         if (state.view === 'view-dashboard' && state.user && state.user.deptId === deptId) {
           const isTypingPresenter = document.activeElement && document.activeElement.id === 'adm-cfg-presenter';
-        if (state.user.role === 'Admin' && !isTypingPresenter) renderAdminConsole();
+          if (state.user.role === 'Admin' && !isTypingPresenter) renderAdminConsole();
           else renderDashboardActivities();
         }
       } catch (_) {
@@ -1715,68 +1768,69 @@ function isPresenterOwnSession(deptId, sessionOrAct, user) {
       }).join('');
     }
 
-   function onPresenterSessionSelect() {
-  const deptId = state.user.deptId;
-  const allDeptActs = state.activities.filter(a => a.deptId === deptId);
-  renderPresenterAnonymousFeedback(allDeptActs.find(a => a.active) || null, allDeptActs);
-}
+    function onPresenterSessionSelect() {
+      const deptId = state.user.deptId;
+      const allDeptActs = state.activities.filter(a => a.deptId === deptId);
+      renderPresenterAnonymousFeedback(allDeptActs.find(a => a.active) || null, allDeptActs);
+    }
 
-function renderPresenterAnonymousFeedback(activeSess, allDeptActs = []) {
-  const panel = document.getElementById('presenter-feedback-panel');
-  if (!panel) return;
-  panel.classList.remove('hidden');
+    function renderPresenterAnonymousFeedback(activeSess, allDeptActs = []) {
+      const panel = document.getElementById('presenter-feedback-panel');
+      if (!panel) return;
+      panel.classList.remove('hidden');
 
-  const deptId = state.user.deptId;
-  const myEmail = String(state.user.email || '').trim().toLowerCase();
-  const myName = String(state.user.name || '').trim().toLowerCase();
-  const sessions = pRead(pKey(deptId, 'sessions'), []).filter(s =>
-    (s.deptId || deptId) === deptId &&
-    ((myEmail && String(s.email || '').trim().toLowerCase() === myEmail) ||
-     (myName && String(s.presenter || '').trim().toLowerCase() === myName))
-  );
+      const deptId = state.user.deptId;
+      const myEmail = String(state.user.email || '').trim().toLowerCase();
+      const myName = String(state.user.name || '').trim().toLowerCase();
+      const sessions = pRead(pKey(deptId, 'sessions'), []).filter(s =>
+        (s.deptId || deptId) === deptId &&
+        ((myEmail && String(s.email || '').trim().toLowerCase() === myEmail) ||
+         (myName && String(s.presenter || '').trim().toLowerCase() === myName))
+      );
 
-  const sel = document.getElementById('presenter-session-select');
-  if (sel) {
-    const prev = sel.value;
-    sel.innerHTML = sessions.length
-      ? sessions.map(s => `<option value="${s.id}">${s.subject} — ${semText(s.semester)} (${s.active ? 'Live' : 'Past'})</option>`).join('')
-      : `<option value="">No presentations found</option>`;
-    if (sessions.some(s => String(s.id) === String(prev))) sel.value = prev;
-    else if (activeSess && sessions.some(s => String(s.id) === String(activeSess.id))) sel.value = activeSess.id;
-  }
+      const sel = document.getElementById('presenter-session-select');
+      if (sel) {
+        const prev = sel.value;
+        sel.innerHTML = sessions.length
+          ? sessions.map(s => `<option value="${s.id}">${s.subject} — ${semText(s.semester)} (${s.active ? 'Live' : 'Past'})</option>`).join('')
+          : `<option value="">No presentations found</option>`;
+        if (sessions.some(s => String(s.id) === String(prev))) sel.value = prev;
+        else if (activeSess && sessions.some(s => String(s.id) === String(activeSess.id))) sel.value = activeSess.id;
+      }
 
-  const chosenId = sel?.value || activeSess?.id;
-  const chosenSess = sessions.find(s => String(s.id) === String(chosenId)) || null;
-  const feedbacks = pRead(pKey(deptId, 'feedbacks'), []).filter(f => (f.deptId || deptId) === deptId);
-  const rows = chosenSess
-    ? feedbacks.filter(f => {
-        const sKey = chosenSess.sessionKey || buildSessionKey(deptId, chosenSess.semester, chosenSess.subject, chosenSess.presenter);
-        return f.sessionKey ? f.sessionKey === sKey : String(f.sessionId) === String(chosenSess.id);
-      })
-    : [];
+      const chosenId = sel?.value || activeSess?.id;
+      const chosenSess = sessions.find(s => String(s.id) === String(chosenId)) || null;
+      const feedbacks = pRead(pKey(deptId, 'feedbacks'), []).filter(f => (f.deptId || deptId) === deptId);
+      const rows = chosenSess
+        ? feedbacks.filter(f => {
+            const sKey = chosenSess.sessionKey || buildSessionKey(deptId, chosenSess.semester, chosenSess.subject, chosenSess.presenter);
+            return f.sessionKey ? f.sessionKey === sKey : String(f.sessionId) === String(chosenSess.id);
+          })
+        : [];
 
-  const questions = pRead(pKey(deptId, 'questions'), DEFAULT_QUESTIONS);
-  document.getElementById('presenter-stats-bars').innerHTML = buildQuestionStatsBarsHtml(rows, questions);
-  document.getElementById('presenter-feedback-list').innerHTML = rows.length
-    ? rows.map((r, i) => {
-        const qBreakdown = Array.isArray(r.scores)
-          ? r.scores.map(s => `<span class="inline-block px-2 py-0.5 rounded-md bg-white border border-warmBorder text-[11px] font-medium text-charcoal">${s.question}: <strong class="text-burgundy">${s.score}★</strong></span>`).join(' ')
-          : '';
-        return `
-        <div class="p-3.5 rounded-xl bg-cream/70 border border-warmBorder flex flex-col gap-2 text-xs sm:text-sm">
-          <div class="flex items-center justify-between gap-3">
-            <div>
-              <span class="font-mono font-bold text-burgundy">Response #${i + 1}</span>
-              <span class="ml-2 font-semibold text-charcoal">${r.subject}</span>
-            </div>
-            <span class="px-3 py-1 rounded-full bg-white border border-warmBorder font-bold text-charcoal">${Number(r.avg || 0).toFixed(2)}★ (${Math.round((Number(r.avg || 0) / 5) * 100)}%)</span>
-          </div>
-          ${qBreakdown ? `<div class="flex flex-wrap gap-1.5">${qBreakdown}</div>` : ''}
-          ${r.comments ? `<p class="text-mutedText text-xs mt-0.5">"${r.comments}"</p>` : ''}
-        </div>`;
-      }).join('')
-    : '<p class="text-xs text-mutedText">No feedback has been received for this presentation yet.</p>';
-}
+      const questions = pRead(pKey(deptId, 'questions'), DEFAULT_QUESTIONS);
+      document.getElementById('presenter-stats-bars').innerHTML = buildQuestionStatsBarsHtml(rows, questions);
+      document.getElementById('presenter-feedback-list').innerHTML = rows.length
+        ? rows.map((r, i) => {
+            const qBreakdown = Array.isArray(r.scores)
+              ? r.scores.map(s => `<span class="inline-block px-2 py-0.5 rounded-md bg-white border border-warmBorder text-[11px] font-medium text-charcoal">${s.question}: <strong class="text-burgundy">${s.score}★</strong></span>`).join(' ')
+              : '';
+            return `
+            <div class="p-3.5 rounded-xl bg-cream/70 border border-warmBorder flex flex-col gap-2 text-xs sm:text-sm">
+              <div class="flex items-center justify-between gap-3">
+                <div>
+                  <span class="font-mono font-bold text-burgundy">Response #${i + 1}</span>
+                  <span class="ml-2 font-semibold text-charcoal">${r.subject}</span>
+                </div>
+                <span class="px-3 py-1 rounded-full bg-white border border-warmBorder font-bold text-charcoal">${Number(r.avg || 0).toFixed(2)}★ (${Math.round((Number(r.avg || 0) / 5) * 100)}%)</span>
+              </div>
+              ${qBreakdown ? `<div class="flex flex-wrap gap-1.5">${qBreakdown}</div>` : ''}
+              ${r.comments ? `<p class="text-mutedText text-xs mt-0.5">"${r.comments}"</p>` : ''}
+            </div>`;
+          }).join('')
+        : '<p class="text-xs text-mutedText">No feedback has been received for this presentation yet.</p>';
+    }
+
     function downloadPresenterStats() {
       const dept = DEPARTMENTS.find(d => d.id === state.user.deptId) || DEPARTMENTS[1];
       const rows = getSelectedPresenterFeedbackRows();
@@ -1836,7 +1890,7 @@ function renderPresenterAnonymousFeedback(activeSess, allDeptActs = []) {
       const type = document.getElementById('new-act-type').value;
       const desc = document.getElementById('new-act-desc').value.trim();
       const list = pRead(pKey(deptId, 'sessions'), []);
-      list.unshift({ id: 'SESS-' + Date.now(), deptId, sessionKey: buildSessionKey(deptId, 6, title, state.user.name), type, presenter: state.user.name, email: state.user.email, semester: 6, subject: title, topic: desc, date: '2026-12-20', active: false });
+      list.unshift({ id: 'SESS-' + Date.now(), deptId, sessionKey: buildSessionKey(deptId, 6, title, state.user.name), type, presenter: state.user.name, email: state.user.email, semester: 6, subject: title, topic: desc, date: '2026-12-21', active: false });
       pWrite(pKey(deptId, 'sessions'), enforceSingleActiveSession_(list));
       closeCreateActivityModal(); hydrateDeptActivities(deptId); renderDashboardActivities();
       showToast('Activity created.');
@@ -1854,6 +1908,7 @@ function renderPresenterAnonymousFeedback(activeSess, allDeptActs = []) {
           .map(n => `<option value="${n}" ${n === (prevSem <= dept.semCount ? prevSem : dept.defaultSem) ? 'selected' : ''}>${semText(n)}</option>`).join('');
       }
       renderAdminSubjectDropdown();
+      renderAdminSubjectTabs();
       renderAdminSessionsList();
       renderAdminStatsBars();
       renderAdminFeedbackTable();
@@ -1897,18 +1952,81 @@ function renderPresenterAnonymousFeedback(activeSess, allDeptActs = []) {
       if (list.includes(target)) sel.value = target;
       onAdminSubjectChange();
     }
-function onAdminSubjectChange() {
-  const deptId = state.user.deptId;
-  const sem = Number(document.getElementById('adm-cfg-sem')?.value || 6);
-  const subj = document.getElementById('adm-cfg-subject')?.value || '';
-  const mapped = getSubjectPresenter(deptId, sem, subj);
-  const presInput = document.getElementById('adm-cfg-presenter');
-  if (presInput && mapped && !presInput.matches(':focus') && !presInput.value.trim()) {
-    presInput.value = mapped;
-  }
-  renderAdminSessionsList();
-}
-       function adminAddSubject() {
+
+    function onFilterSemesterChange(newSem) {
+      const cfgSem = document.getElementById('adm-cfg-sem');
+      if (cfgSem) {
+        cfgSem.value = String(newSem);
+        renderAdminSubjectDropdown();
+      }
+    }
+
+    function selectAdminSubjectTab(subj) {
+      const sel = document.getElementById('adm-cfg-subject');
+      if (sel) {
+        sel.value = subj;
+        onAdminSubjectChange();
+      }
+    }
+
+    function renderAdminSubjectTabs() {
+      const deptId = state.user.deptId;
+      const dept = DEPARTMENTS.find(d => d.id === deptId) || DEPARTMENTS[1];
+      const sem = Number(document.getElementById('adm-cfg-sem')?.value || 6);
+      const selectedSubj = document.getElementById('adm-cfg-subject')?.value || '';
+
+      const fSemSel = document.getElementById('adm-sessions-sem-select');
+      if (fSemSel) {
+        fSemSel.innerHTML = Array.from({ length: dept.semCount }, (_, i) => i + 1)
+          .map(n => `<option value="${n}" ${n === sem ? 'selected' : ''}>${semText(n)}</option>`).join('');
+      }
+      const map = pRead(pKey(deptId, 'subjects'), {});
+      const list = Array.isArray(map[sem]) && map[sem].length ? map[sem] : ['General'];
+
+      const sLabel = document.getElementById('adm-sessions-subject-label');
+      if (sLabel) sLabel.textContent = `${selectedSubj} (${semText(sem)})`;
+
+      const rBadge = document.getElementById('adm-rank-subject-badge');
+      if (rBadge) rBadge.textContent = `${selectedSubj} (${semText(sem)})`;
+
+      const buildTabs = () => list.map(subj => {
+        const isActive = String(subj).trim().toLowerCase() === String(selectedSubj).trim().toLowerCase();
+        const safeSubj = subj.replace(/'/g, "\\'");
+        return `<button type="button" onclick="selectAdminSubjectTab('${safeSubj}')"
+          class="px-3 py-1.5 rounded-full text-xs font-semibold transition-all border ${isActive
+            ? 'bg-burgundy text-white border-burgundy shadow-sm'
+            : 'bg-white text-mutedText border-warmBorder hover:bg-cream hover:text-charcoal'}">${subj}</button>`;
+      }).join('');
+
+      const sSelect = document.getElementById('adm-sessions-subject-select');
+      if (sSelect) {
+        sSelect.innerHTML = list.map(subj => `<option value="${subj}">${subj}</option>`).join('');
+        if (list.includes(selectedSubj)) sSelect.value = selectedSubj;
+      }
+
+      const rTabs = document.getElementById('adm-rank-subject-tabs');
+      if (rTabs) rTabs.innerHTML = buildTabs();
+    }
+
+    function onAdminSubjectChange() {
+      const deptId = state.user.deptId;
+      const sem = Number(document.getElementById('adm-cfg-sem')?.value || 6);
+      const subj = document.getElementById('adm-cfg-subject')?.value || '';
+      const mapped = getSubjectPresenter(deptId, sem, subj);
+      const presInput = document.getElementById('adm-cfg-presenter');
+      if (presInput && !presInput.matches(':focus')) {
+        presInput.value = mapped || '';
+      }
+      const searchEl = document.getElementById('adm-presenter-search');
+      if (searchEl) searchEl.value = '';
+      state.selectedRankSessionId = null;
+      document.getElementById('adm-rank-detail')?.classList.add('hidden');
+      renderAdminSubjectTabs();
+      renderAdminSessionsList();
+      renderAdminRankSystem();
+    }
+
+    function adminAddSubject() {
       const deptId = state.user.deptId;
       const sem = Number(document.getElementById('adm-cfg-sem')?.value || 6);
       const input = document.getElementById('adm-new-subject');
@@ -1959,7 +2077,19 @@ function onAdminSubjectChange() {
       };
 
       let list = pRead(pKey(deptId, 'sessions'), []).filter(s => (s.deptId || deptId) === deptId);
-      list.unshift(sess);
+      const existingIdx = list.findIndex(s =>
+        String(s.presenter || '').trim().toLowerCase() === presenter.toLowerCase() &&
+        String(s.subject || '').trim().toLowerCase() === String(subject || '').trim().toLowerCase() &&
+        Number(s.semester || 0) === Number(sem || 0)
+      );
+      if (existingIdx >= 0) {
+        const prev = list[existingIdx];
+        sess.id = prev.id;
+        sess.sessionKey = prev.sessionKey || sess.sessionKey;
+        list[existingIdx] = { ...prev, ...sess, active: !!activate };
+      } else {
+        list.unshift(sess);
+      }
       list = enforceSingleActiveSession_(list, activate ? sess.id : (list.find(s => s.active)?.id || null));
       pWrite(pKey(deptId, 'sessions'), list);
       broadcastDeptUpdate(deptId, 'session_saved');
@@ -1986,11 +2116,19 @@ function onAdminSubjectChange() {
         if (el) el.value = '';
       });
     }
+
     function renderAdminSessionsList() {
       const deptId = state.user.deptId;
       const sem = Number(document.getElementById('adm-cfg-sem')?.value || 6);
       const selectedSubj = document.getElementById('adm-cfg-subject')?.value || '';
-      const filteredList = enforceSingleActiveSession_(pRead(pKey(deptId, 'sessions'), []).filter(s => (s.deptId || deptId) === deptId));
+      const searchQ = (document.getElementById('adm-presenter-search')?.value || '').trim().toLowerCase();
+      const allDeptSess = enforceSingleActiveSession_(pRead(pKey(deptId, 'sessions'), []).filter(s => (s.deptId || deptId) === deptId));
+      const filteredList = allDeptSess.filter(s => {
+        const matchSubj = Number(s.semester || 0) === sem && String(s.subject || '').trim().toLowerCase() === String(selectedSubj).trim().toLowerCase();
+        if (!matchSubj) return false;
+        if (!searchQ) return true;
+        return String(s.presenter || '').toLowerCase().includes(searchQ) || String(s.email || '').toLowerCase().includes(searchQ);
+      });
       const feedbacks = pRead(pKey(deptId, 'feedbacks'), []).filter(f => (f.deptId || deptId) === deptId);
       const listEl = document.getElementById('adm-sessions-list');
 
@@ -2058,7 +2196,13 @@ function onAdminSubjectChange() {
 
     function renderAdminRankSystem() {
       const deptId = state.user.deptId;
-      const sessions = pRead(pKey(deptId, 'sessions'), []).filter(s => (s.deptId || deptId) === deptId);
+      const sem = Number(document.getElementById('adm-cfg-sem')?.value || 6);
+      const selectedSubj = document.getElementById('adm-cfg-subject')?.value || '';
+      const sessions = pRead(pKey(deptId, 'sessions'), []).filter(s =>
+        (s.deptId || deptId) === deptId &&
+        Number(s.semester || 0) === sem &&
+        String(s.subject || '').trim().toLowerCase() === String(selectedSubj).trim().toLowerCase()
+      );
       const feedbacks = pRead(pKey(deptId, 'feedbacks'), []).filter(f => (f.deptId || deptId) === deptId);
       const rankListEl = document.getElementById('adm-rank-list');
 
@@ -2090,7 +2234,7 @@ function onAdminSubjectChange() {
                 </div>
               </div>`;
           }).join('')
-        : '<p class="text-xs text-mutedText">No presenters ranked yet.</p>';
+        : `<p class="text-xs text-mutedText">No presenters in ${selectedSubj || 'this subject'} (${semText(sem)}) yet.</p>`;
     }
 
     function selectRankedPresenter(sessionId) {
@@ -2198,7 +2342,7 @@ function onAdminSubjectChange() {
                 <td class="pr-3">${r.subject}</td>
                 <td class="pr-3 font-semibold text-charcoal">${r.studentName || 'Student'}</td>
                 <td class="pr-3 text-mutedText">${r.studentEmail || '—'}</td>
-<td class="pr-3 font-mono text-xs text-burgundy">${stuPass}</td>
+                <td class="pr-3 font-mono text-xs text-burgundy">${stuPass}</td>
                 <td class="pr-3 text-xs">${qText}</td>
                 <td class="pr-3 font-bold">${r.avg}★ (${pct}%)</td>
                 <td><button type="button" onclick="adminDeleteFeedback('${r.id}')" class="px-2.5 py-1 rounded-lg border border-burgundy/30 text-burgundy hover:bg-burgundy hover:text-white text-xs font-semibold">Delete</button></td>
