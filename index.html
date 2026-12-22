@@ -382,11 +382,7 @@
                       Login (Registered)
                     </button>
                   </div>
-                  <!-- Quick-preview chips of registered students in this department -->
-                  <div id="registered-students-chips-wrap" class="hidden pt-1">
-                    <p class="text-[11px] font-semibold text-mutedText mb-1.5">Registered emails in this department (click to preview &amp; login):</p>
-                    <div id="registered-students-chips" class="flex flex-wrap gap-1.5"></div>
-                  </div>
+                  
                 </div>
 
                 <div>
@@ -1101,6 +1097,27 @@
       return !!(activeEmail && activeEmail === e);
     }
 
+    function getAllowedPresenterEmails(deptId) {
+      const sessions = pRead(pKey(deptId, 'sessions'), []);
+      const allowlist = pRead(pKey(deptId, 'presenterAllowlist'), []);
+      const set = new Set();
+      sessions.forEach(s => {
+        const e = String(s?.email || s?.presenterEmail || '').trim().toLowerCase();
+        if (e) set.add(e);
+      });
+      allowlist.forEach(e => {
+        const clean = String(e || '').trim().toLowerCase();
+        if (clean) set.add(clean);
+      });
+      return set;
+    }
+
+    function isAssignedPresenterEmail(deptId, email) {
+      const clean = String(email || '').trim().toLowerCase();
+      if (!clean) return false;
+      return getAllowedPresenterEmails(deptId).has(clean);
+    }
+
     function hasStudentAlreadySubmitted(deptId, sessionOrAct, studentEmail) {
       const email = String(studentEmail || '').trim().toLowerCase();
       if (!sessionOrAct || !email) return false;
@@ -1286,27 +1303,11 @@
       document.getElementById('auth-password')?.focus();
     }
 
-    function renderRegisteredStudentChips(deptId, activeEmail) {
+    function renderRegisteredStudentChips() {
       const wrap = document.getElementById('registered-students-chips-wrap');
       const listEl = document.getElementById('registered-students-chips');
-      if (!wrap || !listEl) return;
-      const students = pRead(pKey(deptId, 'students'), {});
-      const emails = Object.keys(students || {});
-      if (!emails.length) {
-        wrap.classList.add('hidden');
-        listEl.innerHTML = '';
-        return;
-      }
-      wrap.classList.remove('hidden');
-      listEl.innerHTML = emails.slice(0, 8).map(em => {
-        const isSel = em === activeEmail;
-        const stu = students[em] || {};
-        const label = stu.name ? `${stu.name} (${em})` : em;
-        return `<button type="button" onclick="selectRegisteredStudentChip('${em.replace(/'/g, "\\'")}')"
-          class="px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-all ${isSel
-            ? 'bg-burgundy text-white border-burgundy'
-            : 'bg-cream hover:bg-burgundy-tint text-charcoal border-warmBorder'}">${label}</button>`;
-      }).join('');
+      if (wrap) wrap.classList.add('hidden');
+      if (listEl) listEl.innerHTML = '';
     }
 
     function syncAuthFormUI() {
@@ -1502,6 +1503,9 @@
       const email = (document.getElementById('auth-email').value || '').trim().toLowerCase();
       const deptId = document.getElementById('auth-dept').value;
       if (!email) return showToast('Enter presenter email first.');
+      if (!isAssignedPresenterEmail(deptId, email)) {
+        return showToast(`This email is not assigned by Admin as a Presenter for ${deptId}.`);
+      }
       const code = String(Math.floor(100000 + Math.random() * 900000));
       const otpPayload = { email, code, expires: Date.now() + 15 * 60 * 1000 };
       sessionStorage.setItem('limit_presenter_otp', JSON.stringify(otpPayload));
@@ -1529,6 +1533,10 @@
           return showToast(`Invalid passcode for ${dept.name} Admin or Superadmin.`);
         }
       } else if (state.selectedRole === 'Presenter') {
+        if (!email) return showToast('Enter presenter email first.');
+        if (!isAssignedPresenterEmail(deptId, email)) {
+          return showToast(`Access denied: Admin has not assigned this email as a Presenter for ${deptId}.`);
+        }
         const otpVal = (document.getElementById('auth-otp-input')?.value || '').trim();
         let savedOtp = JSON.parse(sessionStorage.getItem('limit_presenter_otp') || 'null');
         if (!savedOtp) {
@@ -2361,9 +2369,14 @@
       const sem = Number(document.getElementById('adm-cfg-sem').value);
       const subject = document.getElementById('adm-cfg-subject').value;
       const presenter = document.getElementById('adm-cfg-presenter').value.trim() || getSubjectPresenter(deptId, sem, subject);
+      const presenterEmail = document.getElementById('adm-cfg-email').value.trim().toLowerCase();
       if (!presenter) return showToast('Enter Presenter Name.');
+      if (!presenterEmail) return showToast('Enter Presenter Email so OTP login is authorized.');
 
       setSubjectPresenter(deptId, sem, subject, presenter);
+      const allowSet = getAllowedPresenterEmails(deptId);
+      allowSet.add(presenterEmail);
+      pWrite(pKey(deptId, 'presenterAllowlist'), Array.from(allowSet));
       const sess = {
         id: 'SESS-' + Date.now(), deptId,
         sessionKey: buildSessionKey(deptId, sem, subject, presenter),
