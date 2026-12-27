@@ -2958,7 +2958,58 @@
       renderSuperadminConsole();
       showToast(`Deleted ${feedbackId} from ${deptId}.`);
     }
+function populateAdminPresenterDropdown() {
+  const sel = document.getElementById('admin-presenter-filter');
+  if (!sel) return;
 
+  const activeDept = (window.currentDept && window.currentDept.id) || 'BCA';
+  const feedbacks = pRead(pKey(activeDept, 'feedbacks'), []);
+
+  // Sirf wahi presenters jo abhi feedbacks me hain
+  const names = new Set();
+  feedbacks.forEach(f => {
+    if (f && f.presenter) names.add(sanitizePresenterName(f.presenter, ''));
+  });
+  names.delete('');
+
+  const currentVal = sel.value;
+  sel.innerHTML = '<option value="">All Presenters</option>';
+  Array.from(names).sort().forEach(name => {
+    const opt = document.createElement('option');
+    opt.value = name;
+    opt.textContent = name;
+    sel.appendChild(opt);
+  });
+
+  if (currentVal && names.has(currentVal)) sel.value = currentVal;
+  updateAdminPresenterCount();
+}
+
+function updateAdminPresenterCount() {
+  const sel = document.getElementById('admin-presenter-filter');
+  const badge = document.getElementById('admin-presenter-submissions-badge');
+  if (!sel || !badge) return;
+
+  const activeDept = (window.currentDept && window.currentDept.id) || 'BCA';
+  const feedbacks = pRead(pKey(activeDept, 'feedbacks'), []);
+  const selected = sel.value;
+
+  if (!selected) {
+    badge.textContent = `Total submissions: ${feedbacks.length}`;
+    return;
+  }
+
+  const count = feedbacks.filter(f =>
+    f && sanitizePresenterName(f.presenter, '').toLowerCase() === selected.toLowerCase()
+  ).length;
+
+  badge.textContent = `${selected} — Total submissions: ${count}`;
+}
+
+// Page load hote hi dropdown fill karne ke liye
+document.addEventListener('DOMContentLoaded', () => {
+  setTimeout(populateAdminPresenterDropdown, 300);
+});
     function downloadAllDepartmentsCsv() {
       const lines = ['Dept,UniqueID,Semester,Presenter,Subject,StudentName,StudentEmail,Avg,Comments'];
       DEPARTMENTS.forEach(d => {
@@ -3017,6 +3068,7 @@
       document.addEventListener('touchend', handleStarEvent, { passive: false });
       document.addEventListener('click', handleStarEvent);
     });
+
   </script>
 </body>
 </html>
