@@ -104,6 +104,7 @@
       user-select: none;
     }
   </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-burgundy selection:text-white">
 
@@ -669,6 +670,7 @@
                   <div class="flex flex-wrap gap-2">
                     <button type="button" onclick="openDepartmentGoogleSheet()" class="px-3.5 py-1.5 rounded-xl border border-burgundy/30 bg-burgundy-tint hover:bg-burgundy hover:text-white text-burgundy text-xs font-semibold transition-colors">Open Course Google Sheet</button>
                     <button type="button" onclick="downloadAdminStatistics()" class="px-3.5 py-1.5 rounded-xl border border-warmBorder bg-cream hover:bg-[#EFEAE2] text-xs font-semibold text-charcoal transition-colors">Download Statistics</button>
+                    <button type="button" onclick="downloadExcel(state.user.deptId)" class="px-3.5 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold">Download Excel</button>
                     <button type="button" onclick="downloadAdminCsvReport()" class="px-3.5 py-1.5 rounded-xl bg-burgundy hover:bg-burgundy-hover text-white text-xs font-semibold transition-colors">Download All CSV</button>
                   </div>
                 </div>
@@ -818,6 +820,7 @@
                     <h2 class="text-xl font-bold text-charcoal">Superadmin Overview</h2>
                   </div>
                   <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="downloadExcel(document.getElementById('sa-dept-filter').value)" class="px-3.5 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold">Download Excel</button>
                     <button type="button" onclick="downloadAllDepartmentsCsv()" class="px-3.5 py-1.5 rounded-xl bg-burgundy hover:bg-burgundy-hover text-white text-xs font-semibold">Download All Depts CSV</button>
                   </div>
                 </div>
@@ -1087,6 +1090,7 @@
   </div>
 
   <script>
+    const OTP_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwN7K4MiLZKbJ7gHIM46CiH0npt3X_LiLosjwxEOtcAjf76ViRNWxivMJtvEZoC7GQ/exec';
     const APPS_SCRIPT_URL = ''; // Static mode: Apps Script disabled
 
     const DEPT_SHEET_CONFIG = {
@@ -1536,7 +1540,7 @@
       const token = 'RST-' + Date.now().toString(36).toUpperCase();
       state.resetToken = { email, deptId, otp, token, expires: Date.now() + 15 * 60 * 1000 };
       sessionStorage.setItem('limit_reset_token', JSON.stringify(state.resetToken));
-      try { await fetch(`${APPS_SCRIPT_URL}?action=forgot_password&email=${encodeURIComponent(email)}&course=${encodeURIComponent(deptId)}&otp=${encodeURIComponent(otp)}&token=${encodeURIComponent(token)}`, { mode: 'no-cors' }); } catch (_) {}
+      try { await fetch(`${OTP_SCRIPT_URL}?action=forgot_password&email=${encodeURIComponent(email)}&course=${encodeURIComponent(deptId)}&otp=${encodeURIComponent(otp)}&token=${encodeURIComponent(token)}`, { mode: 'no-cors' }); } catch (_) {}
       document.getElementById('gmail-card-to').textContent = email;
       document.getElementById('gmail-card-dept').textContent = deptId;
       document.getElementById('gmail-card-otp').textContent = otp;
@@ -1593,8 +1597,13 @@
       const otpPayload = { email, code, expires: Date.now() + 15 * 60 * 1000 };
       sessionStorage.setItem('limit_presenter_otp', JSON.stringify(otpPayload));
       try { localStorage.setItem('limit_presenter_otp_' + email, JSON.stringify(otpPayload)); } catch (_) {}
-      try { await fetch(`${APPS_SCRIPT_URL}?action=send_otp&email=${encodeURIComponent(email)}&otp=${encodeURIComponent(code)}&course=${encodeURIComponent(deptId)}`, { mode: 'no-cors' }); } catch (_) {}
-      showToast(`OTP sent to ${email}: ${code} (valid 15 mins).`);
+      if (!OTP_SCRIPT_URL) return showToast(`Email is not set up yet. Test OTP: ${code} (valid 15 mins).`);
+      try {
+        await fetch(`${OTP_SCRIPT_URL}?action=send_otp&email=${encodeURIComponent(email)}&otp=${encodeURIComponent(code)}`, { mode: 'no-cors' });
+        showToast(`OTP sent to ${email}. Please check your inbox and spam folder.`);
+      } catch (_) {
+        showToast('The OTP could not be sent. Please check your internet connection.');
+      }
     }
 
     function handleAuthSubmit(e) {
@@ -3152,6 +3161,34 @@ function updateAdminPresenterCount() {
 document.addEventListener('DOMContentLoaded', () => {
   setTimeout(populateAdminPresenterDropdown, 300);
 });
+    function downloadExcel(scope) {
+      if (typeof XLSX === 'undefined') return showToast('Excel export needs an internet connection. Please reload and try again.');
+      const depts = DEPARTMENTS.filter(d => scope === 'ALL' || d.id === scope);
+      const list = (d, name) => pRead(pKey(d.id, name), []).filter(x => !x.deptId || x.deptId === d.id);
+      const sheets = {
+        Feedback: depts.flatMap(d => list(d, 'feedbacks').map(r => ({
+          Department: d.id, ID: r.id, Semester: r.semester, Subject: r.subject, Presenter: r.presenter,
+          'Student Name': r.studentName || '', 'Student Email': r.studentEmail || '',
+          Ratings: (r.scores || []).map(x => `${x.question}: ${x.score}`).join(', '),
+          Average: Number(r.avg || 0), Comments: r.comments || '', 'Submitted At': r.createdAt || ''
+        }))),
+        Presentations: depts.flatMap(d => list(d, 'sessions').map(x => ({
+          Department: d.id, Semester: x.semester, Subject: x.subject, Presenter: x.presenter,
+          'Presenter Email': x.email || '', Topic: x.topic || '', Date: x.date || ''
+        }))),
+        Students: depts.flatMap(d => Object.entries(pRead(pKey(d.id, 'students'), {})).map(([email, x]) => ({
+          Department: d.id, Name: x.name || '', Email: email, Semester: x.semester || ''
+        }))),
+        Admins: depts.flatMap(d => pRead(pKey(d.id, 'admins'), []).map(a => ({
+          Department: d.id, Email: a.email, 'Last Sign-in': a.lastLogin
+        })))
+      };
+      const book = XLSX.utils.book_new();
+      Object.entries(sheets).forEach(([name, rows]) => XLSX.utils.book_append_sheet(book, XLSX.utils.json_to_sheet(rows), name));
+      XLSX.writeFile(book, `LIMIT_${scope}_data.xlsx`);
+      showToast('Excel file downloaded.');
+    }
+
     function downloadAllDepartmentsCsv() {
       const lines = ['Dept,UniqueID,Semester,Presenter,Subject,StudentName,StudentEmail,Avg,Comments'];
       DEPARTMENTS.forEach(d => {
