@@ -2483,11 +2483,6 @@
       const deptId = state.user.deptId;
       const sem = Number(document.getElementById('adm-cfg-sem')?.value || 6);
       const subj = document.getElementById('adm-cfg-subject')?.value || '';
-      const mapped = getSubjectPresenter(deptId, sem, subj);
-      const presInput = document.getElementById('adm-cfg-presenter');
-      if (presInput && !presInput.matches(':focus')) {
-        presInput.value = mapped || '';
-      }
       const searchEl = document.getElementById('adm-presenter-search');
       if (searchEl) searchEl.value = '';
       state.selectedRankSessionId = null;
@@ -2541,7 +2536,7 @@
       const typedName = document.getElementById('adm-cfg-presenter').value.trim();
       const presenterClass = document.getElementById('adm-cfg-class').value.trim();
       if (isEvent && !typedName) return showToast('Enter Presenter Name.');
-      const baseName = typedName || getSubjectPresenter(deptId, sem, subject);
+      const baseName = typedName;
       const presenter = isEvent && presenterClass ? `${baseName} (${presenterClass})` : baseName;
       const presenterEmail = document.getElementById('adm-cfg-email').value.trim().toLowerCase();
       if (!presenter) return showToast('Enter Presenter Name.');
