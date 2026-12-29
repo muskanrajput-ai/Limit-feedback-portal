@@ -1142,9 +1142,9 @@
       return raw;
     }
 
-    function enforceSingleActiveSession_(list, activeId = null) {
+    function enforceSingleActiveSession_(list, activeId) {
       let chosenId = activeId;
-      if (!chosenId) {
+      if (chosenId === undefined) {
         const liveOnes = list.filter(s => s && s.active);
         chosenId = liveOnes.length ? liveOnes[0].id : null;
       }
@@ -1757,6 +1757,7 @@
 
     async function postAppsScriptPayload(payload) {
       payload = { ...payload, key: getSheetKey() };
+      if (payload.action === 'save_session') state.sessionChangedAt = Date.now();
       // a sheet cell is small, so only the live session keeps its photo
       if (payload.sessionsList) payload.sessionsList = payload.sessionsList.map(s => (s.active ? s : { ...s, photo: '' }));
       try {
@@ -1845,7 +1846,8 @@
         const activeId = activeRemote
           ? (normalized.find(s => String(s.id) === String(activeRemote.id))?.id || activeLocal?.id || null)
           : (!getSheetKey() && remoteList.length ? null : (activeLocal?.id || null));
-        normalized = enforceSingleActiveSession_(normalized, activeId);
+        const justChanged = Date.now() - (state.sessionChangedAt || 0) < 30000;
+        normalized = enforceSingleActiveSession_(normalized, justChanged ? (activeLocal?.id || null) : activeId);
         pWrite(pKey(deptId, 'sessions'), normalized);
 
         const nextActive = normalized.find(s => s.active);
@@ -2718,6 +2720,14 @@
       broadcastDeptUpdate(deptId, 'session_toggle');
       renderAdminConsole();
       await postAppsScriptPayload({ action: 'save_session', course: deptId, session: list.find(s => s.active) || null, sessionsList: list });
+      let saved = false;
+      try {
+        const check = await callScript({ action: 'get_session', course: deptId });
+        const liveId = (list.find(s => s.active) || {}).id || '';
+        const sheetLive = ((check && check.sessionsList) || []).find(s => s.active);
+        saved = !!(check && check.ok) && String((sheetLive || {}).id || '') === String(liveId);
+      } catch (_) {}
+      if (!saved) return showToast('WARNING: this change was NOT saved to the Google Sheet. Sign in again and retry.');
       showToast(makeActive ? 'Session activated (others set inactive).' : 'Session deactivated.');
     }
 
